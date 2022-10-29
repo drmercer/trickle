@@ -1,6 +1,7 @@
 import { Task } from "./types/task";
 import { query } from "./_generated/server";
 
-export default query(async ({ db }): Promise<Task[]> => {
-  return await db.query("tasks").collect() as Task[];
+export default query(async ({ db }, projectId: string): Promise<Task[]> => {
+  const tasks = await db.query("tasks").collect() as Task[];
+  return tasks.filter(t => t.projectId === projectId);
 });

@@ -6,11 +6,11 @@ import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
   const router = useRouter();
-  const { pid } = router.query;
+  const projectId = String(router.query.pid);
 
   const [newTaskText, setNewTaskText] = useState('New task');
 
-  const tasks = useTaskList();
+  const tasks = useTaskList(projectId);
 
   const addTask = useTaskAdd();
 
@@ -22,7 +22,7 @@ export default function Home() {
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <h1>Project tasks list</h1>
-      <p>Project ID: <code>{pid}</code></p>
+      <p>Project ID: <code>{projectId}</code></p>
       <ul>
         {tasks?.map((t, i) =>
           <li key={i}>
@@ -33,7 +33,7 @@ export default function Home() {
       <div>
         Add a task:
         <input type="text" value={newTaskText} onInput={e => setNewTaskText(e.currentTarget.value)} />
-        <button onClick={() => addTask(newTaskText)}>Add &quot;{newTaskText}&quot;</button>
+        <button onClick={() => addTask(projectId, newTaskText)}>Add &quot;{newTaskText}&quot;</button>
       </div>
     </div>
   )

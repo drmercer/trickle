@@ -1,14 +1,14 @@
 import Head from 'next/head';
-import { useState } from 'react';
-import { useMutation, useQuery } from '../convex/_generated/react';
+import { useRouter } from 'next/router';
+import { randomProjectId } from '../src/utils/id';
 import styles from '../styles/Home.module.css';
 
 export default function Home() {
-  const [newTaskText, setNewTaskText] = useState('New task');
+  const router = useRouter();
 
-  const tasks = useQuery('listTasks');
-
-  const addTask = useMutation('addTask');
+  function createNewProject() {
+    router.push('/project/' + randomProjectId());
+  }
 
   return (
     <div className={styles.container}>
@@ -17,18 +17,9 @@ export default function Home() {
         <meta name="description" content="Convex starter site" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <ul>
-        {tasks?.map((t, i) =>
-          <li key={i}>
-            {t.text}
-          </li>
-        )}
-      </ul>
-      <div>
-        Add a task:
-        <input type="text" value={newTaskText} onInput={e => setNewTaskText(e.currentTarget.value)} />
-        <button onClick={() => addTask(newTaskText)}>Add &quot;{newTaskText}&quot;</button>
-      </div>
+      <h1>Welcome to work-queue</h1>
+      <p>Click the button below to create a new project</p>
+      <button onClick={createNewProject}>New Project</button>
     </div>
   )
 }

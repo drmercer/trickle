@@ -17,10 +17,18 @@ export default function Home() {
 
   return (
     <div className={styles.container}>
-      <h1>Project tasks list</h1>
-      <p>Project ID: <code>{projectId}</code></p>
-      <Link href={`/project/${projectId}/focus`}>Focus mode</Link>
-      <h2>Tasks:</h2>
+      <h1>
+        Project tasks list
+      </h1>
+      <p>
+        Project ID: <code>{projectId}</code>
+      </p>
+      <Link href={`/project/${projectId}/focus`}>
+        Enter focus mode
+      </Link>
+      <h2>
+        Tasks:
+      </h2>
       <ul>
         {tasks?.filter(t => !t.complete).map((t, i) =>
           <li key={i}>
@@ -34,9 +42,13 @@ export default function Home() {
       <div>
         Add a task:
         <input type="text" value={newTaskText} onInput={e => setNewTaskText(e.currentTarget.value)} />
-        <button onClick={() => addTask(projectId, newTaskText)}>Add &quot;{newTaskText}&quot;</button>
+        <button onClick={() => addTask(projectId, newTaskText)}>
+          Add &quot;{newTaskText}&quot;
+        </button>
       </div>
-      <h2>Completed tasks:</h2>
+      <h2>
+        Completed tasks:
+      </h2>
       <ul>
         {tasks?.filter(t => t.complete).map((t, i) =>
           <li key={i}>

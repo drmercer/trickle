@@ -1,5 +1,7 @@
 import { Task } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
+import { Id } from '../../../convex/_generated/dataModel';
+import type { TaskUpdate } from '../../../convex/task/update';
 
 export function useTaskList(projectId: string): Task[] | undefined {
   return useQuery('task/list', projectId);
@@ -12,11 +14,25 @@ export function useTaskAdd() {
       const newList: Task[] = [
         ...currentList,
         {
+          _id: new Id('tasks', crypto.randomUUID()),
           projectId,
           text,
         }
       ];
       localStore.setQuery('task/list', [projectId], newList);
+    }
+  });
+}
+
+export function useTaskUpdate() {
+  return useMutation('task/update').withOptimisticUpdate((localStore, update: TaskUpdate) => {
+    const currentList = localStore.getQuery('task/list', [update.projectId]);
+    if (currentList) {
+      const newList: Task[] = currentList.map(t => t._id !== update._id ? t : ({
+        ...t,
+        ...update,
+      }));
+      localStore.setQuery('task/list', [update.projectId], newList);
     }
   });
 }

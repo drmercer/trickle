@@ -1,4 +1,4 @@
-import Head from 'next/head';
+import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useTaskAdd, useTaskList, useTaskUpdate } from '../../../src/db/react/hooks';
@@ -17,13 +17,9 @@ export default function Home() {
 
   return (
     <div className={styles.container}>
-      <Head>
-        <title>Convex starter</title>
-        <meta name="description" content="Convex starter site" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
       <h1>Project tasks list</h1>
       <p>Project ID: <code>{projectId}</code></p>
+      <Link href={`/project/${projectId}/focus`}>Focus mode</Link>
       <h2>Tasks:</h2>
       <ul>
         {tasks?.filter(t => !t.complete).map((t, i) =>

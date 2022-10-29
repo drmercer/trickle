@@ -8,11 +8,22 @@ export default function Home() {
   const router = useRouter();
   const projectId = String(router.query.pid);
 
-  const [newTaskText, setNewTaskText] = useState('New task');
+  const [newTaskText, setNewTaskText] = useState('');
 
   const tasks = useTaskList(projectId);
 
   const addTask = useTaskAdd();
+  async function addNewTask() {
+    const text = newTaskText;
+    try {
+      setNewTaskText('');
+      await addTask(projectId, text);
+    } catch (e) {
+      console.error(e);
+      setNewTaskText(text);
+    }
+  }
+
   const updateTask = useTaskUpdate();
 
   return (
@@ -41,8 +52,18 @@ export default function Home() {
       </ul>
       <div>
         Add a task:
-        <input type="text" value={newTaskText} onInput={e => setNewTaskText(e.currentTarget.value)} />
-        <button onClick={() => addTask(projectId, newTaskText)}>
+        <input
+          type="text"
+          value={newTaskText}
+          onInput={e => setNewTaskText(e.currentTarget.value)}
+          onKeyPress={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addNewTask();
+            }
+          }}
+        />
+        <button onClick={addNewTask}>
           Add &quot;{newTaskText}&quot;
         </button>
       </div>

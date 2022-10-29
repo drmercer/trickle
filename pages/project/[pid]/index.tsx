@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { useTaskAdd, useTaskList, useTaskUpdate } from '../../../src/db/react/hooks';
+import { Task } from '../../../src/types/task';
 import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
@@ -11,6 +12,7 @@ export default function Home() {
   const [newTaskText, setNewTaskText] = useState('');
 
   const tasks = useTaskList(projectId);
+  const [selectedTasks, setSelectedTasks] = useState<Task[]>([]);
 
   const addTask = useTaskAdd();
   async function addNewTask() {
@@ -43,13 +45,35 @@ export default function Home() {
       <ul>
         {tasks?.filter(t => !t.complete).map((t, i) =>
           <li key={i}>
-            <button onClick={() => updateTask({ ...t, complete: true })}>Complete</button>
+            <input
+              type='checkbox'
+              checked={selectedTasks.includes(t)}
+              onChange={(e) => {
+                if (e.currentTarget.checked) {
+                  console.log('Select task', t);
+                  setSelectedTasks((ts) => [...ts, t]);
+                } else {
+                  console.log('Deselect task', t);
+                  setSelectedTasks((ts) => ts.filter(t2 => t2 !== t));
+                }
+              }}
+            />
             <span>
               {`${t.text} (${t._id})`}
             </span>
           </li>
         )}
       </ul>
+      <p>
+        Actions:
+        <button
+          disabled={!selectedTasks.length}
+          onClick={() => {
+            selectedTasks.forEach(t => updateTask({ ...t, complete: true }));
+            setSelectedTasks([]);
+          }}
+        >Complete all</button>
+      </p>
       <div>
         Add a task:
         <input

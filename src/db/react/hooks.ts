@@ -1,13 +1,13 @@
-import { Task } from '../../../convex/types/task';
+import { Task } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 
-export function useTaskList(projectId: string) {
-  return useQuery('listTasks', projectId);
+export function useTaskList(projectId: string): Task[] | undefined {
+  return useQuery('task/list', projectId);
 }
 
 export function useTaskAdd() {
-  return useMutation('addTask').withOptimisticUpdate((localStore, projectId: string, text: string) => {
-    const currentList = localStore.getQuery('listTasks', [projectId]);
+  return useMutation('task/add').withOptimisticUpdate((localStore, projectId: string, text: string) => {
+    const currentList = localStore.getQuery('task/list', [projectId]);
     if (currentList) {
       const newList: Task[] = [
         ...currentList,
@@ -16,7 +16,7 @@ export function useTaskAdd() {
           text,
         }
       ];
-      localStore.setQuery('listTasks', [projectId], newList);
+      localStore.setQuery('task/list', [projectId], newList);
     }
   });
 }

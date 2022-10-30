@@ -1,9 +1,23 @@
 import { useState } from "react";
+import { TaskUpdate } from "../../convex/task/update";
 import { useTaskUpdate } from "../db/react/hooks";
-import { Task } from "../types/task";
+import { sortByDisplayOrder, Task } from "../types/task";
 
 export interface TaskListProps {
   tasks: Task[]
+}
+
+function moveTasksTo(
+  tasks: Task[],
+  displayOrder: number,
+): TaskUpdate[] {
+  return tasks
+    .slice()
+    .sort(sortByDisplayOrder)
+    .map((t, i) => ({
+      ...t,
+      displayOrder: displayOrder + i
+    }))
 }
 
 export function TaskList({ tasks, }: TaskListProps) {
@@ -31,7 +45,7 @@ export function TaskList({ tasks, }: TaskListProps) {
             }}
           />
           <span>
-            {`${t.text} (${t._id})`}
+            {`${t.text} (${t.displayOrder % (24 * 60 * 60 * 1000)})`}
           </span>
         </li>
       )}
@@ -46,6 +60,20 @@ export function TaskList({ tasks, }: TaskListProps) {
         {selectedTasks.some(t => t.complete) && <button
           onClick={() => updateAll({ complete: false })}
         >Uncomplete all</button>}
+        <button
+          onClick={() => {
+            const dest = tasks[0].displayOrder - selectedTasks.length;
+            moveTasksTo(selectedTasks, dest).forEach(updateTask);
+            setSelectedTasks([]);
+          }}
+        >Move to top</button>
+        <button
+          onClick={() => {
+            const dest = tasks.slice(-1)[0].displayOrder + 1;
+            moveTasksTo(selectedTasks, dest).forEach(updateTask);
+            setSelectedTasks([]);
+          }}
+        >Move to bottom</button>
       </p>
     </>}
   </div>

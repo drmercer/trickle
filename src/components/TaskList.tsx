@@ -22,10 +22,10 @@ function moveTasksTo(
 
 export function TaskList({ tasks, }: TaskListProps) {
   const [selectedTasks, setSelectedTasks] = useState<Task[]>([]);
-  const updateTask = useTaskUpdate();
+  const updateTasks = useTaskUpdate();
 
   function updateAll(update: Partial<Task>) {
-    selectedTasks.forEach(t => updateTask({ ...t, ...update }));
+    updateTasks(selectedTasks.map(t => ({ ...t, ...update })));
     setSelectedTasks([]);
   }
 
@@ -63,14 +63,14 @@ export function TaskList({ tasks, }: TaskListProps) {
         <button
           onClick={() => {
             const dest = tasks[0].displayOrder - selectedTasks.length;
-            moveTasksTo(selectedTasks, dest).forEach(updateTask);
+            updateTasks(moveTasksTo(selectedTasks, dest));
             setSelectedTasks([]);
           }}
         >Move to top</button>
         <button
           onClick={() => {
             const dest = tasks.slice(-1)[0].displayOrder + 1;
-            moveTasksTo(selectedTasks, dest).forEach(updateTask);
+            updateTasks(moveTasksTo(selectedTasks, dest));
             setSelectedTasks([]);
           }}
         >Move to bottom</button>

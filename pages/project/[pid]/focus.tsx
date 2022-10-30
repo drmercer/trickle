@@ -19,14 +19,16 @@ export default function Home() {
     }
   }, [tasks, headTask, projectUrl, router])
 
-  const updateTask = useTaskUpdate();
+  const updateTasks = useTaskUpdate();
 
   function completeTask() {
     if (headTask) {
-      updateTask({
+      updateTasks([
+        {
         ...headTask,
         complete: true,
-      })
+        },
+      ])
     }
   }
 

@@ -25,17 +25,24 @@ export function useTaskAdd(): (projectId: string, text: string) => Promise<unkno
   });
 }
 
-export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {
-  return useMutation('task/update').withOptimisticUpdate((localStore, update: TaskUpdate) => {
-    const currentList = localStore.getQuery('task/list', [update.projectId]);
-    if (currentList) {
-      const newList: Task[] = currentList
-        .map(t => t._id !== update._id ? t : ({
-          ...t,
-          ...update,
-        }))
-        .sort(sortByDisplayOrder)
-      localStore.setQuery('task/list', [update.projectId], newList);
+export function useTaskUpdate(): (updates: TaskUpdate[]) => Promise<unknown> {
+  return useMutation('task/update').withOptimisticUpdate((localStore, updates: TaskUpdate[]) => {
+    const projectIds = new Set(updates.map(t => t.projectId));
+    for (const projectId of projectIds) {
+      const currentList = localStore.getQuery('task/list', [projectId]);
+      const projectUpdates = updates.filter(t => t.projectId === projectId);
+      if (currentList) {
+        const newList: Task[] = currentList
+          .map(t => {
+            const update = projectUpdates.find(u => u._id === t._id);
+            return !update ? t : {
+              ...t,
+              ...update,
+            };
+          })
+          .sort(sortByDisplayOrder)
+        localStore.setQuery('task/list', [projectId], newList);
+      }
     }
   });
 }

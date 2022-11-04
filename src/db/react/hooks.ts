@@ -29,7 +29,7 @@ export function useTaskUpdate(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore, updates: TaskUpdate[]) => {
     const projectIds = new Set(updates.map(t => t.projectId));
     for (const projectId of projectIds) {
-      const currentList = localStore.getQuery('task/list', [projectId]);
+      const currentList: Task[] | undefined = localStore.getQuery('task/list', [projectId]);
       const projectUpdates = updates.filter(t => t.projectId === projectId);
       if (currentList) {
         const newList: Task[] = currentList

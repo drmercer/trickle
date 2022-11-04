@@ -2,6 +2,24 @@ import { useState } from "react";
 import { TaskUpdate } from "../../convex/task/update";
 import { useTaskUpdate } from "../db/react/hooks";
 import { sortByDisplayOrder, Task } from "../types/task";
+import {
+  DndContext,
+  closestCenter,
+  KeyboardSensor,
+  PointerSensor,
+  useSensor,
+  useSensors,
+  DragEndEvent,
+} from '@dnd-kit/core';
+import {
+  arrayMove,
+  SortableContext,
+  sortableKeyboardCoordinates,
+  verticalListSortingStrategy,
+} from '@dnd-kit/sortable';
+import { TaskListItem } from "./TaskListItem";
+import { moveTaskToIdx } from "../utils/list";
+
 
 export interface TaskListProps {
   tasks: Task[]
@@ -29,52 +47,88 @@ export function TaskList({ tasks, }: TaskListProps) {
     setSelectedTasks([]);
   }
 
+  const taskIds = tasks.map(t => t._id.toString());
+
+  const sensors = useSensors(
+    useSensor(PointerSensor),
+    useSensor(KeyboardSensor, {
+      coordinateGetter: sortableKeyboardCoordinates,
+    })
+  );
+
+  function handleDragEnd(event: DragEndEvent) {
+    const { active, over } = event;
+
+    if (over && active.id !== over.id) {
+      // setItems((items) => {
+      //   const oldIndex = items.indexOf(active.id);
+      //   const newIndex = items.indexOf(over.id);
+
+      //   return arrayMove(items, oldIndex, newIndex);
+      // });
+      const activeTaskIndex = tasks.findIndex(t => t._id.toString() === active.id);
+      const overTaskIndex = tasks.findIndex(t => t._id.toString() === over.id);
+      updateTasks(moveTaskToIdx(tasks, activeTaskIndex, overTaskIndex));
+    }
+  }
+
   return <div>
-    <ul>
-      {tasks.map((t, i) =>
-        <li key={i}>
-          <input
-            type='checkbox'
-            checked={selectedTasks.includes(t)}
-            onChange={(e) => {
-              if (e.currentTarget.checked) {
-                setSelectedTasks((ts) => [...ts, t]);
-              } else {
-                setSelectedTasks((ts) => ts.filter(t2 => t2 !== t));
-              }
-            }}
-          />
-          <span>
-            {`${t.text} (${t.displayOrder % (24 * 60 * 60 * 1000)})`}
-          </span>
-        </li>
-      )}
-    </ul>
-    {!!selectedTasks.length && <>
-      <p>{selectedTasks.length} tasks selected</p>
-      <p>
-        Actions:
-        {selectedTasks.some(t => !t.complete) && <button
-          onClick={() => updateAll({ complete: true })}
-        >Complete all</button>}
-        {selectedTasks.some(t => t.complete) && <button
-          onClick={() => updateAll({ complete: false })}
-        >Uncomplete all</button>}
-        <button
-          onClick={() => {
-            const dest = tasks[0].displayOrder - selectedTasks.length;
-            updateTasks(moveTasksTo(selectedTasks, dest));
-            setSelectedTasks([]);
-          }}
-        >Move to top</button>
-        <button
-          onClick={() => {
-            const dest = tasks.slice(-1)[0].displayOrder + 1;
-            updateTasks(moveTasksTo(selectedTasks, dest));
-            setSelectedTasks([]);
-          }}
-        >Move to bottom</button>
-      </p>
-    </>}
+    <DndContext
+      sensors={sensors}
+      collisionDetection={closestCenter}
+      onDragEnd={handleDragEnd}
+    >
+      <SortableContext
+        items={taskIds}
+        strategy={verticalListSortingStrategy}
+      >
+        <ul>
+          {tasks.map((t) =>
+            <TaskListItem key={t._id.toString()} task={t}>
+              <input
+                type='checkbox'
+                checked={selectedTasks.includes(t)}
+                onChange={(e) => {
+                  if (e.currentTarget.checked) {
+                    setSelectedTasks((ts) => [...ts, t]);
+                  } else {
+                    setSelectedTasks((ts) => ts.filter(t2 => t2 !== t));
+                  }
+                }}
+              />
+              <span>
+                {`${t.text} (${t.displayOrder % (24 * 60 * 60 * 1000)})`}
+              </span>
+            </TaskListItem>
+          )}
+        </ul>
+        {!!selectedTasks.length && <>
+          <p>{selectedTasks.length} tasks selected</p>
+          <p>
+            Actions:
+            {selectedTasks.some(t => !t.complete) && <button
+              onClick={() => updateAll({ complete: true })}
+            >Complete all</button>}
+            {selectedTasks.some(t => t.complete) && <button
+              onClick={() => updateAll({ complete: false })}
+            >Uncomplete all</button>}
+            <button
+              onClick={() => {
+                const dest = tasks[0].displayOrder - selectedTasks.length;
+                updateTasks(moveTasksTo(selectedTasks, dest));
+                setSelectedTasks([]);
+              }}
+            >Move to top</button>
+            <button
+              onClick={() => {
+                const dest = tasks.slice(-1)[0].displayOrder + 1;
+                updateTasks(moveTasksTo(selectedTasks, dest));
+                setSelectedTasks([]);
+              }}
+            >Move to bottom</button>
+          </p>
+        </>}
+      </SortableContext>
+    </DndContext>
   </div>
 }

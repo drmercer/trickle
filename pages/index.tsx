@@ -17,7 +17,7 @@ export default function Home() {
         <meta name="description" content="Convex starter site" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
-      <h1>Welcome to work-queue</h1>
+      <h1>Welcome to trickle</h1>
       <p>Click the button below to create a new project</p>
       <button onClick={createNewProject}>New Project</button>
     </div>

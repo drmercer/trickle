@@ -30,6 +30,7 @@ export default function Home() {
       <h2>
         Completed tasks:
       </h2>
+      {/* TODO use a different kind of list for completed tasks */}
       {tasks ? <TaskList tasks={tasks.filter(t => t.complete)} /> : <p>Loading...</p>}
     </div>
   )

@@ -36,11 +36,15 @@ export function TaskListItem({ task, list }: TaskListItemProps) {
   };
 
   return <li ref={setNodeRef} style={style}>
-    <EmojiButton {...attributes} {...listeners}>🔀</EmojiButton>
-    <EmojiButton onClick={() => updateTask({ complete: !task.complete })}>✅</EmojiButton>
-    <EmojiButton onClick={() => updateTaskIndex(1)} disabled={index == 1}>🔜</EmojiButton>
-    <span>
-      {`${task.text} (${task.displayOrder})`}
+    <a {...attributes} {...listeners} style={{ fontSize: '1.2rem', opacity: .5, cursor: 'ns-resize' }}># </a>
+    {index === 0 && <strong>Current:&nbsp;</strong>}
+    {index === 1 && <strong>Up next:&nbsp;</strong>}
+    <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
+      {`${task.text}`}
     </span>
+    &nbsp;
+    <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
+    {index === 0 && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
+    {index > 1 && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
   </li>
 }

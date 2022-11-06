@@ -1,7 +1,6 @@
 import { useState } from "react";
-import { TaskUpdate } from "../../convex/task/update";
 import { useTaskUpdate } from "../db/react/hooks";
-import { sortByDisplayOrder, Task } from "../types/task";
+import { Task } from "../types/task";
 import {
   DndContext,
   closestCenter,
@@ -18,24 +17,11 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { TaskListItem } from "./TaskListItem";
-import { moveTaskToIdx } from "../utils/list";
+import { moveTasksTo, moveTaskToIdx } from "../utils/list";
 
 
 export interface TaskListProps {
   tasks: Task[]
-}
-
-function moveTasksTo(
-  tasks: Task[],
-  displayOrder: number,
-): TaskUpdate[] {
-  return tasks
-    .slice()
-    .sort(sortByDisplayOrder)
-    .map((t, i) => ({
-      ...t,
-      displayOrder: displayOrder + i
-    }))
 }
 
 export function TaskList({ tasks, }: TaskListProps) {

@@ -1,5 +1,17 @@
-import { TaskUpdate } from './../../convex/task/update';
-import { Task } from "../types/task";
+import { sortByDisplayOrder, Task, TaskUpdate } from "../types/task";
+
+export function moveTasksTo(
+  tasks: Task[],
+  startDisplayOrder: number,
+): TaskUpdate[] {
+  return tasks
+    .slice()
+    .sort(sortByDisplayOrder)
+    .map((t, i) => ({
+      ...t,
+      displayOrder: startDisplayOrder + i
+    }))
+}
 
 export function moveTaskToIdx(tasks: Task[], targetIdx: number, destIdx: number): TaskUpdate[] {
   let newDisplayOrder: number;

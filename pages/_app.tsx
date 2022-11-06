@@ -11,8 +11,8 @@ function MyApp({ Component, pageProps }: AppProps) {
   return (
     <ConvexProvider client={convex}>
       <Head>
-        <title>Convex starter</title>
-        <meta name="description" content="Convex starter site" />
+        <title>☔ Trickle</title>
+        <meta name="description" content="Trickle task management ☔" />
         <link rel="icon" href="/favicon.ico" />
       </Head>
       <Component {...pageProps} />

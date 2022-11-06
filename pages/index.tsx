@@ -12,11 +12,6 @@ export default function Home() {
 
   return (
     <div className={styles.container}>
-      <Head>
-        <title>Convex starter</title>
-        <meta name="description" content="Convex starter site" />
-        <link rel="icon" href="/favicon.ico" />
-      </Head>
       <h1>Welcome to trickle</h1>
       <p>Click the button below to create a new workspace and get started!</p>
       <button onClick={createNewWorkspace}>New Workspace</button>

@@ -3,6 +3,7 @@ import { sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { Id } from '../../../convex/_generated/dataModel';
 import { NamedQuery, QueryNames } from 'convex/browser';
+import { useCallback } from 'react';
 
 export function useTaskList(projectId: string): Task[] | undefined {
   return useQuery('task/list', projectId);
@@ -24,7 +25,7 @@ export function useTaskAdd(): (projectId: string, text: string) => Promise<unkno
   });
 }
 
-export function useTaskUpdate(): (updates: TaskUpdate[]) => Promise<unknown> {
+export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore, updates: TaskUpdate[]) => {
     const projectIds = new Set(updates.map(t => t.projectId));
     for (const projectId of projectIds) {
@@ -42,6 +43,22 @@ export function useTaskUpdate(): (updates: TaskUpdate[]) => Promise<unknown> {
       });
     }
   });
+}
+
+export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {
+  const updateTasks = useTaskUpdates();
+  return useCallback((update) => updateTasks([update]), [updateTasks]);
+}
+
+export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise<unknown> {
+  const updateTask = useTaskUpdate();
+  const taskId = task._id;
+  const taskProject = task.projectId;
+  return useCallback((update) => updateTask({
+    _id: taskId,
+    projectId: taskProject,
+    ...update,
+  }), [updateTask, taskId, taskProject]);
 }
 
 function transformQueryIfLoaded<Name extends QueryNames<ConvexAPI>>(

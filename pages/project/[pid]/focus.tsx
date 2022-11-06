@@ -1,7 +1,7 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
-import { useTaskList, useTaskUpdate } from '../../../src/db/react/hooks';
+import { useTaskList, useTaskUpdates } from '../../../src/db/react/hooks';
 import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
@@ -19,7 +19,7 @@ export default function Home() {
     }
   }, [tasks, headTask, projectUrl, router])
 
-  const updateTasks = useTaskUpdate();
+  const updateTasks = useTaskUpdates();
 
   function completeTask() {
     if (headTask) {

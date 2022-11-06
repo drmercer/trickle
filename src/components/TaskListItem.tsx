@@ -1,14 +1,25 @@
 import { Task } from "../types/task";
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities'
-import { ReactNode } from "react";
+import { useTaskUpdateFor, useTaskUpdates } from "../db/react/hooks";
+import { moveTaskToIdx } from "../utils/list";
+import { EmojiButton } from "./pres/EmojiButton";
 
 export interface TaskListItemProps {
   task: Task
-  children: ReactNode
+  list: Task[]
 }
 
-export function TaskListItem({ task, children }: TaskListItemProps) {
+export function TaskListItem({ task, list }: TaskListItemProps) {
+  const updateTasks = useTaskUpdates();
+  const updateTask = useTaskUpdateFor(task);
+
+  const index = list.indexOf(task);
+  async function updateTaskIndex(newIndex: number) {
+    console.log('update task index to ' + newIndex)
+    await updateTasks(moveTaskToIdx(list, index, newIndex));
+  }
+
   const {
     attributes,
     listeners,
@@ -24,10 +35,12 @@ export function TaskListItem({ task, children }: TaskListItemProps) {
     transition,
   };
 
-  console.log(listeners);
-
   return <li ref={setNodeRef} style={style}>
-    <span {...attributes} {...listeners}>Drag me!</span>
-    {children}
+    <EmojiButton {...attributes} {...listeners}>🔀</EmojiButton>
+    <EmojiButton onClick={() => updateTask({ complete: !task.complete })}>✅</EmojiButton>
+    <EmojiButton onClick={() => updateTaskIndex(1)} disabled={index == 1}>🔜</EmojiButton>
+    <span>
+      {`${task.text} (${task.displayOrder})`}
+    </span>
   </li>
 }

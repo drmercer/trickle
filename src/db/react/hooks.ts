@@ -18,7 +18,7 @@ export function useTaskAdd(): (workspaceId: string, text: string) => Promise<unk
           _id: new Id('tasks', crypto.randomUUID()),
           workspaceId,
           text,
-          displayOrder: Date.now(),
+          displayOrder: null,
         }
       ];
     })

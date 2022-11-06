@@ -5,7 +5,7 @@ export default mutation(({ db }, workspaceId, text) => {
   const message: Omit<Task, '_id'> = {
     workspaceId,
     text,
-    displayOrder: Date.now(),
+    displayOrder: null,
   };
   db.insert("tasks", message);
 });

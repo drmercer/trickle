@@ -14,25 +14,33 @@ export function moveTasksTo(
 }
 
 export function moveTaskToIdx(tasks: Task[], targetIdx: number, destIdx: number): TaskUpdate[] {
+  const destTask = tasks[destIdx];
+  const targetTask = tasks[targetIdx];
   let newDisplayOrder: number;
   if (targetIdx === destIdx) {
     return [];
+  } else if (destTask.displayOrder === null) {
+    return [{
+      _id: targetTask._id,
+      workspaceId: targetTask.workspaceId,
+      displayOrder: null,
+    }];
   } else if (targetIdx < destIdx) {
     // move target after dest
-    const beforeDisplayOrder = tasks[destIdx].displayOrder;
+    const beforeDisplayOrder = destTask.displayOrder;
     const afterDisplayOrder = tasks[destIdx + 1]?.displayOrder ?? beforeDisplayOrder + 2; // +2 so the /2 makes it +1
     newDisplayOrder = (beforeDisplayOrder + afterDisplayOrder) / 2;
   } else {
     // move target before dest
-    const afterDisplayOrder = tasks[destIdx].displayOrder;
+    const afterDisplayOrder = destTask.displayOrder;
     const beforeDisplayOrder = tasks[destIdx - 1]?.displayOrder ?? afterDisplayOrder - 2; // -2 so the /2 makes it -1
     newDisplayOrder = (beforeDisplayOrder + afterDisplayOrder) / 2;
   }
 
   return [
     {
-      _id: tasks[targetIdx]._id,
-      workspaceId: tasks[targetIdx].workspaceId,
+      _id: targetTask._id,
+      workspaceId: targetTask.workspaceId,
       displayOrder: newDisplayOrder,
     }
   ];

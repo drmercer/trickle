@@ -39,6 +39,7 @@ export function TaskListItem({ task, list }: TaskListItemProps) {
     <a {...attributes} {...listeners} style={{ fontSize: '1.2rem', opacity: .5, cursor: 'ns-resize' }}># </a>
     {index === 0 && <strong>Current:&nbsp;</strong>}
     {index === 1 && <strong>Up next:&nbsp;</strong>}
+    {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
     <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
       {`${task.text}`}
     </span>

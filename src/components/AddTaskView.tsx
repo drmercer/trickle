@@ -2,11 +2,11 @@ import { useState } from "react";
 import { useTaskAdd } from "../db/react/hooks";
 
 export interface AddTaskProps {
-  projectId: string
+  workspaceId: string
   defaultText?: string
 }
 
-export function AddTaskView({ projectId, defaultText }: AddTaskProps) {
+export function AddTaskView({ workspaceId, defaultText }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
 
@@ -15,7 +15,7 @@ export function AddTaskView({ projectId, defaultText }: AddTaskProps) {
     const text = newTaskText;
     try {
       setNewTaskText('');
-      await addTask(projectId, text);
+      await addTask(workspaceId, text);
     } catch (e) {
       console.error(e);
       setNewTaskText(text);

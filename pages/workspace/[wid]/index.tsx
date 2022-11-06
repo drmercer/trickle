@@ -7,26 +7,26 @@ import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
   const router = useRouter();
-  const projectId = String(router.query.pid);
+  const workspaceId = String(router.query.wid);
 
-  const tasks = useTaskList(projectId);
+  const tasks = useTaskList(workspaceId);
 
   return (
     <div className={styles.container}>
       <h1>
-        Project tasks list
+        Workspace tasks list
       </h1>
       <p>
-        Project ID: <code>{projectId}</code>
+        Workspace ID: <code>{workspaceId}</code>
       </p>
-      <Link href={`/project/${projectId}/focus`}>
+      <Link href={`/workspace/${workspaceId}/focus`}>
         Enter focus mode
       </Link>
       <h2>
         Tasks:
       </h2>
       {tasks ? <TaskList tasks={tasks.filter(t => !t.complete)} /> : <p>Loading...</p>}
-      <AddTaskView projectId={projectId} />
+      <AddTaskView workspaceId={workspaceId} />
       <h2>
         Completed tasks:
       </h2>

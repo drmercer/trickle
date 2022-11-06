@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
 
-export function randomProjectId(): string {
+export function randomWorkspaceId(): string {
   return nanoid(32);
 }

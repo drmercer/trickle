@@ -32,7 +32,7 @@ export function moveTaskToIdx(tasks: Task[], targetIdx: number, destIdx: number)
   return [
     {
       _id: tasks[targetIdx]._id,
-      projectId: tasks[targetIdx].projectId,
+      workspaceId: tasks[targetIdx].workspaceId,
       displayOrder: newDisplayOrder,
     }
   ];

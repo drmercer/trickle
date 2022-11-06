@@ -1,9 +1,9 @@
 import type { Task } from '../../src/types/task';
 import { mutation } from "../_generated/server";
 
-export default mutation(({ db }, projectId, text) => {
+export default mutation(({ db }, workspaceId, text) => {
   const message: Omit<Task, '_id'> = {
-    projectId,
+    workspaceId,
     text,
     displayOrder: Date.now(),
   };

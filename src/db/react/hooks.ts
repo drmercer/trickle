@@ -5,18 +5,18 @@ import { Id } from '../../../convex/_generated/dataModel';
 import { NamedQuery, QueryNames } from 'convex/browser';
 import { useCallback } from 'react';
 
-export function useTaskList(projectId: string): Task[] | undefined {
-  return useQuery('task/list', projectId);
+export function useTaskList(workspaceId: string): Task[] | undefined {
+  return useQuery('task/list', workspaceId);
 }
 
-export function useTaskAdd(): (projectId: string, text: string) => Promise<unknown> {
-  return useMutation('task/add').withOptimisticUpdate((localStore, projectId: string, text: string) => {
-    transformQueryIfLoaded(localStore, 'task/list', [projectId], currentList => {
+export function useTaskAdd(): (workspaceId: string, text: string) => Promise<unknown> {
+  return useMutation('task/add').withOptimisticUpdate((localStore, workspaceId: string, text: string) => {
+    transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => {
       return [
         ...currentList,
         {
           _id: new Id('tasks', crypto.randomUUID()),
-          projectId,
+          workspaceId,
           text,
           displayOrder: Date.now(),
         }
@@ -27,13 +27,13 @@ export function useTaskAdd(): (projectId: string, text: string) => Promise<unkno
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore, updates: TaskUpdate[]) => {
-    const projectIds = new Set(updates.map(t => t.projectId));
-    for (const projectId of projectIds) {
-      transformQueryIfLoaded(localStore, 'task/list', [projectId], currentList => {
-        const projectUpdates = updates.filter(t => t.projectId === projectId);
+    const workspaceIds = new Set(updates.map(t => t.workspaceId));
+    for (const workspaceId of workspaceIds) {
+      transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => {
+        const workspaceUpdates = updates.filter(t => t.workspaceId === workspaceId);
         return currentList
           .map(t => {
-            const update = projectUpdates.find(u => u._id === t._id);
+            const update = workspaceUpdates.find(u => u._id === t._id);
             return !update ? t : {
               ...t,
               ...update,
@@ -53,12 +53,12 @@ export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {
 export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise<unknown> {
   const updateTask = useTaskUpdate();
   const taskId = task._id;
-  const taskProject = task.projectId;
+  const taskWorkspace = task.workspaceId;
   return useCallback((update) => updateTask({
     _id: taskId,
-    projectId: taskProject,
+    workspaceId: taskWorkspace,
     ...update,
-  }), [updateTask, taskId, taskProject]);
+  }), [updateTask, taskId, taskWorkspace]);
 }
 
 function transformQueryIfLoaded<Name extends QueryNames<ConvexAPI>>(

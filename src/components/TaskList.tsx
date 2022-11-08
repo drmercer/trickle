@@ -65,7 +65,9 @@ export function TaskList({ tasks, }: TaskListProps) {
       >
         <ul>
           {tasks.map((t) =>
-            <TaskListItem key={t._id.toString()} task={t} list={tasks} />
+            <li key={t._id.toString()}>
+              <TaskListItem task={t} list={tasks} />
+            </li>
           )}
         </ul>
       </SortableContext>

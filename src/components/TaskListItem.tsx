@@ -3,7 +3,6 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities'
 import { useTaskUpdateFor, useTaskUpdates } from "../db/react/hooks";
 import { moveTaskToIdx } from "../utils/list";
-import { EmojiButton } from "./pres/EmojiButton";
 
 export interface TaskListItemProps {
   task: Task
@@ -35,7 +34,7 @@ export function TaskListItem({ task, list }: TaskListItemProps) {
     transition,
   };
 
-  return <li ref={setNodeRef} style={style}>
+  return <div ref={setNodeRef} style={style}>
     <a {...attributes} {...listeners} style={{ fontSize: '1.2rem', opacity: .5, cursor: 'ns-resize' }}># </a>
     {index === 0 && <strong>Current:&nbsp;</strong>}
     {index === 1 && <strong>Up next:&nbsp;</strong>}
@@ -47,5 +46,5 @@ export function TaskListItem({ task, list }: TaskListItemProps) {
     <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
     {index === 0 && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
     {index > 1 && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
-  </li>
+  </div>
 }

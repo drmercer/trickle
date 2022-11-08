@@ -18,6 +18,7 @@ import {
 } from '@dnd-kit/sortable';
 import { TaskListItem } from "./TaskListItem";
 import { moveTasksTo, moveTaskToIdx } from "../utils/list";
+import { SortableHandle } from "./SortableHandle";
 
 
 export interface TaskListProps {
@@ -66,7 +67,9 @@ export function TaskList({ tasks, }: TaskListProps) {
         <ul>
           {tasks.map((t) =>
             <li key={t._id.toString()}>
-              <TaskListItem task={t} list={tasks} />
+              <SortableHandle id={t._id.toString()}>
+                <TaskListItem task={t} list={tasks} />
+              </SortableHandle>
             </li>
           )}
         </ul>

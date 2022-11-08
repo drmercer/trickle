@@ -1,6 +1,4 @@
 import { Task } from "../types/task";
-import { useSortable } from '@dnd-kit/sortable';
-import { CSS } from '@dnd-kit/utilities'
 import { useTaskUpdateFor, useTaskUpdates } from "../db/react/hooks";
 import { moveTaskToIdx } from "../utils/list";
 
@@ -19,23 +17,7 @@ export function TaskListItem({ task, list }: TaskListItemProps) {
     await updateTasks(moveTaskToIdx(list, index, newIndex));
   }
 
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    transform,
-    transition,
-  } = useSortable({
-    id: task._id.toString(),
-  });
-
-  const style = {
-    transform: CSS.Transform.toString(transform),
-    transition,
-  };
-
-  return <div ref={setNodeRef} style={style}>
-    <a {...attributes} {...listeners} style={{ fontSize: '1.2rem', opacity: .5, cursor: 'ns-resize' }}># </a>
+  return <div>
     {index === 0 && <strong>Current:&nbsp;</strong>}
     {index === 1 && <strong>Up next:&nbsp;</strong>}
     {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}

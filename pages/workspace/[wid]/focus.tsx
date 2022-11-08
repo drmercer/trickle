@@ -1,8 +1,10 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
+import { AddTaskView } from '../../../src/components/AddTaskView';
 import { useTaskList, useTaskUpdates } from '../../../src/db/react/hooks';
 import styles from '../../../styles/Home.module.css';
+import s from './focus.module.css';
 
 export default function Home() {
   const router = useRouter();
@@ -33,19 +35,25 @@ export default function Home() {
   }
 
   return (
-    <div className={styles.container}>
-      <h1>Focus mode</h1>
-      <Link href={workspaceUrl}>
-        Exit focus mode
-      </Link>
-      <section style={{ display: 'flex', justifyContent: 'center', fontSize: '3em' }}>
+    <section className={styles.container + ' ' + s.page}>
+      <header>
+        Focus mode -
+        <Link href={workspaceUrl}>
+          Exit focus mode
+        </Link>
+      </header>
+      <main className={s.main}>
         <div>
-          <div>{headTask?.text}</div>
+          <div style={{ fontSize: '3em' }}>{headTask?.text}</div>
           <button onClick={completeTask}>
             Complete
           </button>
         </div>
-      </section>
-    </div>
+      </main>
+      <nav className={s.footer}>
+        TODO footer
+        <AddTaskView workspaceId={workspaceId} />
+      </nav>
+    </section>
   )
 }

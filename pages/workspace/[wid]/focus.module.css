@@ -1,0 +1,15 @@
+.page {
+  padding: 40px;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  justify-content: space-between;
+}
+
+.main {
+  align-self: center;
+}
+
+.footer {
+  text-align: end;
+}

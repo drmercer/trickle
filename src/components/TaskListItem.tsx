@@ -16,21 +16,23 @@ export function TaskListItem({ task, plannedList }: TaskListItemProps) {
     await updateTasks(moveTaskToIdx(plannedList, task, newIndex));
   }
 
+  const isCurrent = plannedList[0] === task;
+  const isNext = plannedList[1] === task;
   return <div>
     <div>
       {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
       <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
         {`${task.text}`}
       </span>
-      {plannedList[0] === task && <strong style={{ marginInline: 5 }}>(Current!)</strong>}
-      {plannedList[1] === task && <strong style={{ marginInline: 5 }}>(Up next!)</strong>}
+      {isCurrent && <strong style={{ marginInline: 5 }}>(Current!)</strong>}
+      {isNext && <strong style={{ marginInline: 5 }}>(Up next!)</strong>}
     </div>
-    <div>
+    {!task.complete && <div>
       <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
-      {plannedList[0] === task && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
-      {plannedList[0] !== task && <button onClick={() => updateTaskIndex(0)}>Do now</button>}
-      {plannedList[0] !== task && plannedList[1] !== task && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
+      {isCurrent && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
+      {!isCurrent && <button onClick={() => updateTaskIndex(0)}>Do now</button>}
+      {!isCurrent && !isNext && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
       <button onClick={() => updateTaskIndex(plannedList.length)}>Do later</button>
-    </div>
+    </div>}
   </div>
 }

@@ -1,7 +1,6 @@
 import type { ConvexAPI, OptimisticLocalStore } from './../../../convex/_generated/react';
-import { sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
-import { Id } from '../../../convex/_generated/dataModel';
 import { NamedQuery, QueryNames } from 'convex/browser';
 import { useCallback } from 'react';
 
@@ -15,7 +14,7 @@ export function useTaskAdd(): (workspaceId: string, text: string) => Promise<unk
       return [
         ...currentList,
         {
-          _id: new Id('tasks', crypto.randomUUID()),
+          _id: randomTaskId(),
           workspaceId,
           text,
           displayOrder: null,

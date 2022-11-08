@@ -1,7 +1,13 @@
 import { Id } from "../../convex/_generated/dataModel"
 
+export type TaskId = Id;
+
+export function randomTaskId(): TaskId {
+  return new Id('tasks', Math.random().toString(36));
+}
+
 export interface Task {
-  _id: Id
+  _id: TaskId
   text: string
   workspaceId: string
   displayOrder: number | null

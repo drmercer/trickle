@@ -17,7 +17,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { TaskListItem } from "./TaskListItem";
-import { moveTasksTo, moveTaskToIdx } from "../utils/list";
+import { moveTaskToIdx } from "../utils/list";
 import { SortableHandle } from "./SortableHandle";
 
 
@@ -48,9 +48,12 @@ export function TaskList({ tasks, }: TaskListProps) {
 
       //   return arrayMove(items, oldIndex, newIndex);
       // });
-      const activeTaskIndex = tasks.findIndex(t => t._id.toString() === active.id);
+      const activeTask = tasks.find(t => t._id.toString() === active.id);
       const overTaskIndex = tasks.findIndex(t => t._id.toString() === over.id);
-      updateTasks(moveTaskToIdx(tasks, activeTaskIndex, overTaskIndex));
+      if (!activeTask) {
+        throw new Error('Wat - no active task');
+      }
+      updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex));
     }
   }
 
@@ -68,7 +71,7 @@ export function TaskList({ tasks, }: TaskListProps) {
           {tasks.map((t) =>
             <li key={t._id.toString()}>
               <SortableHandle id={t._id.toString()}>
-                <TaskListItem task={t} list={tasks} />
+                <TaskListItem task={t} plannedList={tasks} />
               </SortableHandle>
             </li>
           )}

@@ -13,27 +13,36 @@ export function moveTasksTo(
     }))
 }
 
-export function moveTaskToIdx(tasks: Task[], targetIdx: number, destIdx: number): TaskUpdate[] {
-  const destTask = tasks[destIdx];
-  const targetTask = tasks[targetIdx];
+export function moveTaskToIdx(tasks: Task[], targetTask: Task, destIdx: number): TaskUpdate[] {
+  const destTask: Task | undefined = tasks[destIdx];
+  const targetIdx = tasks.indexOf(targetTask);
   let newDisplayOrder: number;
   if (targetIdx === destIdx) {
     return [];
-  } else if (destTask.displayOrder === null) {
+  } else if (!destTask) {
+    // move to end
+    const InitialDisplayOrder = 10000;
+    return [{
+      _id: targetTask._id,
+      workspaceId: targetTask.workspaceId,
+      displayOrder: tasks[tasks.length - 1]?.displayOrder ?? InitialDisplayOrder,
+    }]
+  } else if (destTask?.displayOrder === null) {
+    // clear displayOrder
     return [{
       _id: targetTask._id,
       workspaceId: targetTask.workspaceId,
       displayOrder: null,
     }];
-  } else if (targetIdx < destIdx) {
-    // move target after dest
-    const beforeDisplayOrder = destTask.displayOrder;
-    const afterDisplayOrder = tasks[destIdx + 1]?.displayOrder ?? beforeDisplayOrder + 2; // +2 so the /2 makes it +1
-    newDisplayOrder = (beforeDisplayOrder + afterDisplayOrder) / 2;
-  } else {
+  } else if (targetIdx === -1 || targetIdx > destIdx) {
     // move target before dest
     const afterDisplayOrder = destTask.displayOrder;
     const beforeDisplayOrder = tasks[destIdx - 1]?.displayOrder ?? afterDisplayOrder - 2; // -2 so the /2 makes it -1
+    newDisplayOrder = (beforeDisplayOrder + afterDisplayOrder) / 2;
+  } else {
+    // move target after dest
+    const beforeDisplayOrder = destTask.displayOrder;
+    const afterDisplayOrder = tasks[destIdx + 1]?.displayOrder ?? beforeDisplayOrder + 2; // +2 so the /2 makes it +1
     newDisplayOrder = (beforeDisplayOrder + afterDisplayOrder) / 2;
   }
 

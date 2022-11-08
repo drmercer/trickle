@@ -4,29 +4,33 @@ import { moveTaskToIdx } from "../utils/list";
 
 export interface TaskListItemProps {
   task: Task
-  list: Task[]
+  plannedList: Task[]
 }
 
-export function TaskListItem({ task, list }: TaskListItemProps) {
+export function TaskListItem({ task, plannedList }: TaskListItemProps) {
   const updateTasks = useTaskUpdates();
   const updateTask = useTaskUpdateFor(task);
 
-  const index = list.indexOf(task);
   async function updateTaskIndex(newIndex: number) {
     console.log('update task index to ' + newIndex)
-    await updateTasks(moveTaskToIdx(list, index, newIndex));
+    await updateTasks(moveTaskToIdx(plannedList, task, newIndex));
   }
 
   return <div>
-    {index === 0 && <strong>Current:&nbsp;</strong>}
-    {index === 1 && <strong>Up next:&nbsp;</strong>}
-    {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
-    <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
-      {`${task.text}`}
-    </span>
-    &nbsp;
-    <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
-    {index === 0 && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
-    {index > 1 && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
+    <div>
+      {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
+      <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
+        {`${task.text}`}
+      </span>
+      {plannedList[0] === task && <strong style={{ marginInline: 5 }}>(Current!)</strong>}
+      {plannedList[1] === task && <strong style={{ marginInline: 5 }}>(Up next!)</strong>}
+    </div>
+    <div>
+      <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
+      {plannedList[0] === task && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
+      {plannedList[0] !== task && <button onClick={() => updateTaskIndex(0)}>Do now</button>}
+      {plannedList[0] !== task && plannedList[1] !== task && <button onClick={() => updateTaskIndex(1)}>Do next</button>}
+      <button onClick={() => updateTaskIndex(plannedList.length)}>Do later</button>
+    </div>
   </div>
 }

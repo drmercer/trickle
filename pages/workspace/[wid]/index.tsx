@@ -40,7 +40,7 @@ export default function Home() {
           <TaskListItem key={sid(t)} task={t} plannedList={planned} />
         ))}
       </ul> : <p>Loading...</p>}
-      <AddTaskView workspaceId={workspaceId} />
+      {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}
       <h2>
         Completed tasks:
       </h2>

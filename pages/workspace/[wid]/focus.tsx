@@ -41,7 +41,7 @@ export default function Home() {
       </main>
       <nav className={s.footer}>
         TODO footer
-        <AddTaskView workspaceId={workspaceId} />
+        <AddTaskView workspaceId={workspaceId} currentPlan={plan ?? []} />
       </nav>
     </section>
   )

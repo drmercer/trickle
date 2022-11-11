@@ -14,6 +14,12 @@
   text-align: center;
 }
 
+.focusTaskTitle {
+  font-size: 3em;
+  margin-bottom: 10px;
+  opacity: .7;
+}
+
 .footer {
   text-align: end;
 }

@@ -33,14 +33,13 @@ export default function Home() {
       </header>
       <main className={s.main}>
         {headTask ? <div className={s.focusTask}>
-          <div style={{ fontSize: '3em' }}>{headTask?.text}</div>
+          <div className={s.focusTaskTitle}>{headTask?.text}</div>
           <TaskQuickActionsBar t={headTask} plan={plan} />
         </div> : <div>
           Loading...
         </div>}
       </main>
       <nav className={s.footer}>
-        TODO footer
         <AddTaskView workspaceId={workspaceId} currentPlan={plan ?? []} />
       </nav>
     </section>

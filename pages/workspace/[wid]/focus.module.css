@@ -10,6 +10,10 @@
   align-self: center;
 }
 
+.focusTask {
+  text-align: center;
+}
+
 .footer {
   text-align: end;
 }

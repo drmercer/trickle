@@ -2,7 +2,8 @@ import Link from 'next/link';
 import { useRouter } from 'next/router';
 import { useEffect } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
-import { useTaskList, useTaskUpdates } from '../../../src/db/react/hooks';
+import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
+import { useTaskList } from '../../../src/db/react/hooks';
 import styles from '../../../styles/Home.module.css';
 import s from './focus.module.css';
 
@@ -13,26 +14,14 @@ export default function Home() {
 
   const tasks = useTaskList(workspaceId);
 
-  const headTask = tasks?.filter(t => !t.complete)?.[0];
+  const plan = tasks?.filter(t => !t.complete);
+  const headTask = plan?.[0];
 
   useEffect(() => {
-    if (tasks && !headTask) {
+    if (plan?.length === 0) {
       router.push(workspaceUrl);
     }
-  }, [tasks, headTask, workspaceUrl, router])
-
-  const updateTasks = useTaskUpdates();
-
-  function completeTask() {
-    if (headTask) {
-      updateTasks([
-        {
-          ...headTask,
-          complete: true,
-        },
-      ])
-    }
-  }
+  }, [workspaceUrl, router, plan?.length])
 
   return (
     <section className={styles.container + ' ' + s.page}>
@@ -43,12 +32,12 @@ export default function Home() {
         </Link>
       </header>
       <main className={s.main}>
-        <div>
+        {headTask ? <div className={s.focusTask}>
           <div style={{ fontSize: '3em' }}>{headTask?.text}</div>
-          <button onClick={completeTask}>
-            Complete
-          </button>
-        </div>
+          <TaskQuickActionsBar t={headTask} plan={plan} />
+        </div> : <div>
+          Loading...
+        </div>}
       </main>
       <nav className={s.footer}>
         TODO footer

@@ -1,5 +1,5 @@
 import { Task } from "../types/task";
-import { useAvailableQuickActions, useCompleteTask } from "../hooks/quickactions";
+import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 
 export interface TaskListItemProps {
   task: Task
@@ -9,8 +9,6 @@ export interface TaskListItemProps {
 }
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
-  const completeTask = useCompleteTask(task);
-  const { doNow, doNext, postpone, doLater } = useAvailableQuickActions(task, plannedList);
 
   return <div>
     <div>
@@ -22,12 +20,6 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         {`${task.text}`}
       </span>
     </div>
-    {!task.complete && selected && <div>
-      <button onClick={completeTask}> Complete</button>
-      {postpone && <button onClick={postpone}>Postpone</button>}
-      {doNow && <button onClick={doNow}>Do now</button>}
-      {doNext && <button onClick={doNext}>Do next</button>}
-      <button onClick={doLater}>Do later</button>
-    </div>}
+    {!task.complete && selected && <TaskQuickActionsBar t={task} plan={plannedList} />}
   </div>
 }

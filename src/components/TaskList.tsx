@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { useTaskUpdates } from "../db/react/hooks";
 import { sid, Task } from "../types/task";
 import {
@@ -23,22 +22,14 @@ import { SortableHandle } from "./SortableHandle";
 
 export interface TaskListProps {
   tasks: Task[]
+  selectedTask?: Task
+  onSelectedChange?: (t: Task, newSelected: boolean) => void
 }
 
-export function TaskList({ tasks, }: TaskListProps) {
+export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProps) {
   const updateTasks = useTaskUpdates();
 
   const taskIds = tasks.map(sid);
-
-  const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
-
-  function setTaskIsSelected(t: Task, isSelected: boolean) {
-    if (isSelected) {
-      setSelectedTask(t);
-    } else if (selectedTask === t) {
-      setSelectedTask(undefined);
-    }
-  }
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -85,7 +76,7 @@ export function TaskList({ tasks, }: TaskListProps) {
                   task={t}
                   plannedList={tasks}
                   selected={t === selectedTask}
-                  onSelectedChange={setTaskIsSelected}
+                  onSelectedChange={onSelectedChange}
                 />
               </SortableHandle>
             </li>

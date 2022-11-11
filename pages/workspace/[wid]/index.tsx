@@ -1,11 +1,11 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
-import { sid } from '../../../src/types/task';
+import { sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import styles from '../../../styles/Home.module.css';
 
@@ -23,6 +23,17 @@ export default function Home() {
   const unplanned = tasks?.filter(t => !t.complete && !t.displayOrder);
   const completed = tasks?.filter(t => t.complete);
 
+  const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
+
+  function setTaskIsSelected(t: Task, isSelected: boolean) {
+    console.log({ t, isSelected });
+    if (isSelected) {
+      setSelectedTask(t);
+    } else if (selectedTask === t) {
+      setSelectedTask(undefined);
+    }
+  }
+
   return (
     <div className={styles.container}>
       <h1>
@@ -37,13 +48,23 @@ export default function Home() {
       <h2>
         My plan:
       </h2>
-      {planned ? <TaskList tasks={planned} /> : <p>Loading...</p>}
+      {planned ? <TaskList
+        tasks={planned}
+        selectedTask={selectedTask}
+        onSelectedChange={setTaskIsSelected}
+      /> : <p>Loading...</p>}
       <h2>
         Unprioritized tasks:
       </h2>
       {unplanned && planned ? <ul>
         {unplanned.map(t => (
-          <TaskListItem key={sid(t)} task={t} plannedList={planned} />
+          <TaskListItem
+            key={sid(t)}
+            task={t}
+            plannedList={planned}
+            selected={t === selectedTask}
+            onSelectedChange={setTaskIsSelected}
+          />
         ))}
       </ul> : <p>Loading...</p>}
       {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}

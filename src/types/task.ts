@@ -14,6 +14,10 @@ export interface Task {
   complete?: boolean
 }
 
+export function sid(t: Task): string {
+  return t._id.toString();
+}
+
 // This has to include the workspaceId for optimistic updates to work...
 export type TaskUpdate = Partial<Task> & Pick<Task, '_id' | 'workspaceId'>;
 

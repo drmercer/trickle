@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTaskUpdates } from "../db/react/hooks";
-import { Task } from "../types/task";
+import { sid, Task } from "../types/task";
 import {
   DndContext,
   closestCenter,
@@ -28,7 +28,7 @@ export interface TaskListProps {
 export function TaskList({ tasks, }: TaskListProps) {
   const updateTasks = useTaskUpdates();
 
-  const taskIds = tasks.map(t => t._id.toString());
+  const taskIds = tasks.map(sid);
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -48,8 +48,8 @@ export function TaskList({ tasks, }: TaskListProps) {
 
       //   return arrayMove(items, oldIndex, newIndex);
       // });
-      const activeTask = tasks.find(t => t._id.toString() === active.id);
-      const overTaskIndex = tasks.findIndex(t => t._id.toString() === over.id);
+      const activeTask = tasks.find(t => sid(t) === active.id);
+      const overTaskIndex = tasks.findIndex(t => sid(t) === over.id);
       if (!activeTask) {
         throw new Error('Wat - no active task');
       }
@@ -69,9 +69,12 @@ export function TaskList({ tasks, }: TaskListProps) {
       >
         <ul>
           {tasks.map((t) =>
-            <li key={t._id.toString()}>
-              <SortableHandle id={t._id.toString()}>
-                <TaskListItem task={t} plannedList={tasks} />
+            <li key={sid(t)}>
+              <SortableHandle id={sid(t)}>
+                <TaskListItem
+                  task={t}
+                  plannedList={tasks}
+                />
               </SortableHandle>
             </li>
           )}

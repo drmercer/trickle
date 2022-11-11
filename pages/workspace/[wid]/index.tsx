@@ -4,6 +4,7 @@ import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
+import { sid } from '../../../src/types/task';
 import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
@@ -36,7 +37,7 @@ export default function Home() {
       </h2>
       {unplanned && planned ? <ul>
         {unplanned.map(t => (
-          <TaskListItem key={t._id.toString()} task={t} plannedList={planned} />
+          <TaskListItem key={sid(t)} task={t} plannedList={planned} />
         ))}
       </ul> : <p>Loading...</p>}
       <AddTaskView workspaceId={workspaceId} />

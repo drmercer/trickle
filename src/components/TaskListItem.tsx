@@ -5,9 +5,11 @@ import { moveTaskToIdx } from "../utils/list";
 export interface TaskListItemProps {
   task: Task
   plannedList: Task[]
+  selected?: boolean
+  onSelectedChange?: (t: Task, newSelected: boolean) => void
 }
 
-export function TaskListItem({ task, plannedList }: TaskListItemProps) {
+export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
   const updateTasks = useTaskUpdates();
   const updateTask = useTaskUpdateFor(task);
 
@@ -21,13 +23,16 @@ export function TaskListItem({ task, plannedList }: TaskListItemProps) {
   return <div>
     <div>
       {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
-      <span style={{ textDecoration: task.complete ? 'line-through' : '' }}>
+      <span
+        style={{ textDecoration: task.complete ? 'line-through' : '' }}
+        onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
+      >
         {`${task.text}`}
       </span>
       {isCurrent && <strong style={{ marginInline: 5 }}>(Current!)</strong>}
       {isNext && <strong style={{ marginInline: 5 }}>(Up next!)</strong>}
     </div>
-    {!task.complete && <div>
+    {!task.complete && selected && <div>
       <button onClick={() => updateTask({ complete: !task.complete })}>Complete</button>
       {isCurrent && <button onClick={() => updateTaskIndex(1)}>Postpone</button>}
       {!isCurrent && <button onClick={() => updateTaskIndex(0)}>Do now</button>}

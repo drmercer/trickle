@@ -30,6 +30,16 @@ export function TaskList({ tasks, }: TaskListProps) {
 
   const taskIds = tasks.map(sid);
 
+  const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
+
+  function setTaskIsSelected(t: Task, isSelected: boolean) {
+    if (isSelected) {
+      setSelectedTask(t);
+    } else if (selectedTask === t) {
+      setSelectedTask(undefined);
+    }
+  }
+
   const sensors = useSensors(
     useSensor(MouseSensor),
     useSensor(TouchSensor),
@@ -74,6 +84,8 @@ export function TaskList({ tasks, }: TaskListProps) {
                 <TaskListItem
                   task={t}
                   plannedList={tasks}
+                  selected={t === selectedTask}
+                  onSelectedChange={setTaskIsSelected}
                 />
               </SortableHandle>
             </li>

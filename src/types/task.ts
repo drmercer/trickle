@@ -14,6 +14,12 @@ export interface Task {
   complete?: boolean
 }
 
+export interface NewTask {
+  workspaceId: string
+  text: string
+  displayOrder?: number | null
+}
+
 export function sid(t: Task): string {
   return t._id.toString();
 }

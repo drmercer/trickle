@@ -1,5 +1,5 @@
 import type { ConvexAPI, OptimisticLocalStore } from './../../../convex/_generated/react';
-import { randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { NamedQuery, QueryNames } from 'convex/browser';
 import { useCallback } from 'react';
@@ -8,17 +8,16 @@ export function useTaskList(workspaceId: string): Task[] | undefined {
   return useQuery('task/list', workspaceId);
 }
 
-export function useTaskAdd(): (workspaceId: string, text: string) => Promise<unknown> {
-  return useMutation('task/add').withOptimisticUpdate((localStore, workspaceId: string, text: string) => {
-    transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => {
+export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
+  return useMutation('task/add').withOptimisticUpdate((localStore, params: NewTask) => {
+    transformQueryIfLoaded(localStore, 'task/list', [params.workspaceId], (currentList): Task[] => {
       return [
         ...currentList,
         {
           _id: randomTaskId(),
-          workspaceId,
-          text,
-          displayOrder: null,
-        }
+          ...params,
+          displayOrder: params.displayOrder ?? null,
+        },
       ];
     })
   });

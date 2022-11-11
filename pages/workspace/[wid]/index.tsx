@@ -1,15 +1,21 @@
 import Link from 'next/link';
 import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
 import { sid } from '../../../src/types/task';
+import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import styles from '../../../styles/Home.module.css';
 
 export default function Home() {
   const router = useRouter();
   const workspaceId = String(router.query.wid);
+
+  useEffect(() => {
+    rememberWorkspace(workspaceId);
+  }, [workspaceId])
 
   const tasks = useTaskList(workspaceId);
 

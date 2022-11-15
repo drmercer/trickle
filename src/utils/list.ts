@@ -15,7 +15,7 @@ export function moveTasksTo(
 
 export function moveTaskToIdx(tasks: Task[], targetTask: Task, destIdx: number): TaskUpdate[] {
   const targetIdxOrNegOne = tasks.indexOf(targetTask);
-  const targetIdx = targetIdxOrNegOne <= 0 ? undefined : targetIdxOrNegOne;
+  const targetIdx = targetIdxOrNegOne === -1 ? undefined : targetIdxOrNegOne;
   const newDisplayOrder = getDisplayOrderForMovingToIdx(tasks, destIdx, targetIdx);
 
   return [

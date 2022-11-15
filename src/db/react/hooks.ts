@@ -1,5 +1,5 @@
 import type { ConvexAPI, OptimisticLocalStore } from './../../../convex/_generated/react';
-import { NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { NamedQuery, QueryNames } from 'convex/browser';
 import { useCallback } from 'react';
@@ -27,18 +27,7 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore, updates: TaskUpdate[]) => {
     const workspaceIds = new Set(updates.map(t => t.workspaceId));
     for (const workspaceId of workspaceIds) {
-      transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => {
-        const workspaceUpdates = updates.filter(t => t.workspaceId === workspaceId);
-        return currentList
-          .map(t => {
-            const update = workspaceUpdates.find(u => u._id === t._id);
-            return !update ? t : {
-              ...t,
-              ...update,
-            };
-          })
-          .sort(sortByDisplayOrder)
-      });
+      transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => applyUpdates(currentList, updates));
     }
   });
 }

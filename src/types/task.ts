@@ -7,17 +7,17 @@ export function randomTaskId(): TaskId {
 }
 
 export interface Task {
-  _id: TaskId
-  text: string
-  workspaceId: string
-  displayOrder: number | null
-  complete?: boolean
+  readonly _id: TaskId
+  readonly text: string
+  readonly workspaceId: string
+  readonly displayOrder: number | null
+  readonly complete?: boolean
 }
 
 export interface NewTask {
-  workspaceId: string
-  text: string
-  displayOrder?: number | null
+  readonly workspaceId: string
+  readonly text: string
+  readonly displayOrder?: number | null
 }
 
 export function sid(t: Task): string {
@@ -39,4 +39,17 @@ export function sortByDisplayOrder(a: Task, b: Task) {
   } else {
     return a.displayOrder - b.displayOrder;
   }
+}
+
+// Used in optimistic updates and in tests
+export function applyUpdates(currentList: readonly Task[], updates: TaskUpdate[]) {
+  return currentList
+    .map(t => {
+      const update = updates.find(u => u._id === t._id);
+      return !update ? t : {
+        ...t,
+        ...update,
+      };
+    })
+    .sort(sortByDisplayOrder)
 }

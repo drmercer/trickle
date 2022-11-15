@@ -13,7 +13,7 @@ function MyApp({ Component, pageProps }: AppProps) {
       <Head>
         <title>☔ Trickle</title>
         <meta name="description" content="Trickle task management ☔" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="https://danmercer.net/api/favicon?bg=0badd5&text=fff" />
       </Head>
       <Component {...pageProps} />
     </ConvexProvider>

@@ -68,7 +68,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
         items={taskIds}
         strategy={verticalListSortingStrategy}
       >
-        <ul>
+        <ol style={{ listStyle: 'none', padding: 0 }}>
           {tasks.map((t) =>
             <li key={sid(t)}>
               <SortableHandle id={sid(t)}>
@@ -81,7 +81,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
               </SortableHandle>
             </li>
           )}
-        </ul>
+        </ol>
       </SortableContext>
     </DndContext>
   </div>

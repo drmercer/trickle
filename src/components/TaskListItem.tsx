@@ -10,7 +10,7 @@ export interface TaskListItemProps {
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
 
-  return <div>
+  return <div data-task={JSON.stringify(task)}>
     <div>
       {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
       <span

@@ -18,7 +18,7 @@ export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
           ...params,
           displayOrder: params.displayOrder ?? null,
         },
-      ];
+      ].sort(sortByDisplayOrder);
     })
   });
 }

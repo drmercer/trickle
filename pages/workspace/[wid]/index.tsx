@@ -45,6 +45,8 @@ export default function Home() {
       <Link href={`/workspace/${workspaceId}/focus`}>
         Enter focus mode
       </Link>
+      &nbsp;|&nbsp;
+      <Link href='https://todoist.com/add?project_id=2301528574' target='_blank'>Feedback</Link>
       <h2>
         My plan:
       </h2>

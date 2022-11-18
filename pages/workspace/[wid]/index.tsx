@@ -23,6 +23,8 @@ export default function WorkspaceIndex() {
   const unplanned = tasks?.filter(t => !t.complete && t.displayOrder === null);
   const completed = tasks?.filter(t => t.complete);
 
+  const cannotFocusYet = !!planned && !planned.length;
+
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
 
   function setTaskIsSelected(t: Task, isSelected: boolean) {
@@ -39,8 +41,8 @@ export default function WorkspaceIndex() {
       <h1>
         Workspace tasks list
       </h1>
-      <Link href={`/workspace/${workspaceId}/focus`} disabled={planned && !planned.length}>
-        Enter focus mode
+      <Link href={`/workspace/${workspaceId}/focus`} disabled={cannotFocusYet}>
+        Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
       </Link>
       &nbsp;|&nbsp;
       <DebugLinks />

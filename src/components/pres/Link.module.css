@@ -1,5 +1,4 @@
 .link {
-  color: var(--color-text);
   color: var(--color-accent);
   text-decoration: underline;
   font-weight: bold;
@@ -11,6 +10,7 @@
 
 .link.disabled {
   text-decoration: none;
-  filter: grayscale();
+  font-weight: normal;
+  color: var(--color-text);
   cursor: not-allowed;
 }

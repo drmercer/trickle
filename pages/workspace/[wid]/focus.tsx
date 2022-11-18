@@ -4,10 +4,9 @@ import { useEffect } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
 import { useTaskList } from '../../../src/db/react/hooks';
-import styles from '../../../styles/Home.module.css';
 import s from './focus.module.css';
 
-export default function Home() {
+export default function Focus() {
   const router = useRouter();
   const workspaceId = String(router.query.wid);
   const workspaceUrl = `/workspace/${workspaceId}`;
@@ -24,7 +23,7 @@ export default function Home() {
   }, [workspaceUrl, router, plan?.length])
 
   return (
-    <section className={styles.container + ' ' + s.page}>
+    <section className={s.page}>
       <header>
         Focus mode -
         <Link href={workspaceUrl}>

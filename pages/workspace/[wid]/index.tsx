@@ -7,9 +7,8 @@ import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
 import { sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
-import styles from '../../../styles/Home.module.css';
 
-export default function Home() {
+export default function WorkspaceIndex() {
   const router = useRouter();
   const workspaceId = String(router.query.wid);
 
@@ -35,7 +34,7 @@ export default function Home() {
   }
 
   return (
-    <div className={styles.container}>
+    <div>
       <h1>
         Workspace tasks list
       </h1>

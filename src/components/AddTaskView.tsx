@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useTaskAdd } from "../db/react/hooks";
 import { Task } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../utils/list";
+import s from './AddTaskView.module.css';
 
 export interface AddTaskProps {
   workspaceId: string
@@ -34,26 +35,31 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
   const addUnprioritized = () => addAtIndex(undefined);
 
   return <div>
-    Add a task:
-    <input
-      type="text"
-      value={newTaskText}
-      onInput={e => setNewTaskText(e.currentTarget.value)}
-      onKeyPress={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          addUnprioritized();
-        }
-      }}
-    />
-    <button onClick={addUnprioritized}>
-      Prioritize later
-    </button>
-    <button onClick={addNext}>
-      Do next
-    </button>
-    <button onClick={addNow}>
-      Do right now
-    </button>
+    <label>
+      Add a task:
+      <input
+        className={s.input}
+        type="text"
+        value={newTaskText}
+        onInput={e => setNewTaskText(e.currentTarget.value)}
+        onKeyPress={(e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            addUnprioritized();
+          }
+        }}
+      />
+    </label>
+    <div>
+      <button onClick={addUnprioritized}>
+        Prioritize later
+      </button>
+      <button onClick={addNext}>
+        Do next
+      </button>
+      <button onClick={addNow}>
+        Do right now
+      </button>
+    </div>
   </div>
 }

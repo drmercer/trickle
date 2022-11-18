@@ -5,6 +5,7 @@ import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
 import { useTaskList } from '../../../src/db/react/hooks';
 import s from './focus.module.css';
+import { DebugLinks } from '../../../src/components/DebugLinks';
 
 export default function Focus() {
   const router = useRouter();
@@ -25,10 +26,12 @@ export default function Focus() {
   return (
     <section className={s.page}>
       <header>
-        Focus mode -
+        Focus mode |&nbsp;
         <Link href={workspaceUrl}>
           Exit focus mode
         </Link>
+        &nbsp;|&nbsp;
+        <DebugLinks />
       </header>
       <main className={s.main}>
         {headTask ? <div className={s.focusTask}>

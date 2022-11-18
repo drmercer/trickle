@@ -7,6 +7,7 @@ import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
 import { sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
+import { DebugLinks } from '../../../src/components/DebugLinks';
 
 export default function WorkspaceIndex() {
   const router = useRouter();
@@ -42,7 +43,7 @@ export default function WorkspaceIndex() {
         Enter focus mode
       </Link>
       &nbsp;|&nbsp;
-      <Link href='https://todoist.com/add?project_id=2301528574' target='_blank'>Feedback</Link>
+      <DebugLinks />
       <h2>
         My plan:
       </h2>

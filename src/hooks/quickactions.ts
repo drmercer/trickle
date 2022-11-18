@@ -12,6 +12,7 @@ export function useTaskPosition(task: Task, plannedList: Task[]) {
   return {
     isCurrent: plannedList[0] === task,
     isNext: plannedList[1] === task,
+    isLast: plannedList[plannedList.length - 1] === task,
   }
 }
 
@@ -37,13 +38,13 @@ export function useQuickActions(task: Task, plannedList: Task[]) {
 }
 
 export function useAvailableQuickActions(task: Task, plannedList: Task[]) {
-  const { isCurrent, isNext } = useTaskPosition(task, plannedList);
+  const { isCurrent, isNext, isLast } = useTaskPosition(task, plannedList);
   const { doNow, doNext, doLater } = useQuickActions(task, plannedList);
 
   return {
     doNow: !isCurrent ? doNow : undefined,
-    doNext: (!isCurrent && !isNext) ? doNext : undefined,
-    postpone: isCurrent ? doNext : undefined,
-    doLater,
+    doNext: (!isCurrent && !isNext && plannedList.length) ? doNext : undefined,
+    postpone: (isCurrent && plannedList.length > 1) ? doNext : undefined,
+    doLater: (!isLast && plannedList.length > 1) ? doLater : undefined,
   }
 }

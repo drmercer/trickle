@@ -14,6 +14,6 @@ export function TaskQuickActionsBar({ t, plan }: TaskQuickActionsBarProps) {
     {postpone && <button onClick={postpone}>Postpone</button>}
     {doNow && <button onClick={doNow}>Do now</button>}
     {doNext && <button onClick={doNext}>Do next</button>}
-    <button onClick={doLater}>Do later</button>
+    {doLater && <button onClick={doLater}>Do later</button>}
   </div>
 }

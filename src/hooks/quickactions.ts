@@ -13,10 +13,12 @@ export function useTaskPosition(task: Task, plannedList: Task[]) {
     isCurrent: plannedList[0] === task,
     isNext: plannedList[1] === task,
     isLast: plannedList[plannedList.length - 1] === task,
+    isPlanned: plannedList.includes(task),
   }
 }
 
 export function useQuickActions(task: Task, plannedList: Task[]) {
+  const updateTask = useTaskUpdateFor(task);
   const updateTasks = useTaskUpdates();
 
   async function updateTaskIndex(newIndex: number) {
@@ -34,18 +36,22 @@ export function useQuickActions(task: Task, plannedList: Task[]) {
     },
     doLater() {
       updateTaskIndex(plannedList.length)
-    }
+    },
+    prioritizeLater() {
+      updateTask({ displayOrder: null })
+    },
   }
 }
 
 export function useAvailableQuickActions(task: Task, plannedList: Task[]) {
-  const { isCurrent, isNext, isLast } = useTaskPosition(task, plannedList);
-  const { doNow, doNext, doLater } = useQuickActions(task, plannedList);
+  const { isCurrent, isNext, isLast, isPlanned } = useTaskPosition(task, plannedList);
+  const { doNow, doNext, doLater, prioritizeLater } = useQuickActions(task, plannedList);
 
   return {
     doNow: !isCurrent ? doNow : undefined,
     doNext: (!isCurrent && !isNext && plannedList.length) ? doNext : undefined,
     postpone: (isCurrent && plannedList.length > 1) ? doNext : undefined,
     doLater: (!isLast && plannedList.length > 1) ? doLater : undefined,
+    prioritizeLater: (isPlanned) ? prioritizeLater : undefined,
   }
 }

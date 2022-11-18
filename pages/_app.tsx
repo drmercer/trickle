@@ -1,4 +1,4 @@
-import '../styles/globals.css'
+import '../src/globals.css'
 import type { AppProps } from 'next/app'
 
 import { ConvexProvider, ConvexReactClient } from 'convex/react'

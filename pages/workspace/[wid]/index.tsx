@@ -19,8 +19,8 @@ export default function WorkspaceIndex() {
 
   const tasks = useTaskList(workspaceId);
 
-  const planned = tasks?.filter(t => !t.complete && t.displayOrder);
-  const unplanned = tasks?.filter(t => !t.complete && !t.displayOrder);
+  const planned = tasks?.filter(t => !t.complete && t.displayOrder !== null);
+  const unplanned = tasks?.filter(t => !t.complete && t.displayOrder === null);
   const completed = tasks?.filter(t => t.complete);
 
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);

@@ -20,8 +20,9 @@ export function useQuickActions(task: Task, plannedList: Task[]) {
   const updateTasks = useTaskUpdates();
 
   async function updateTaskIndex(newIndex: number) {
-    console.log('update task index to ' + newIndex)
-    await updateTasks(moveTaskToIdx(plannedList, task, newIndex));
+    const updates = moveTaskToIdx(plannedList, task, newIndex);
+    console.log(`update task index to ${newIndex}:`, updates);
+    await updateTasks(updates);
   }
 
   return {

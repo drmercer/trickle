@@ -12,7 +12,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
 
   return <div data-task={JSON.stringify(task)}>
     <div>
-      {!task.displayOrder && <strong>Unprioritized:&nbsp;</strong>}
+      {task.displayOrder === null && <strong>Unprioritized:&nbsp;</strong>}
       <span
         style={{ textDecoration: task.complete ? 'line-through' : '' }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}

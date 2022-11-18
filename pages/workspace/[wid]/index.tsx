@@ -39,7 +39,7 @@ export default function WorkspaceIndex() {
       <h1>
         Workspace tasks list
       </h1>
-      <Link href={`/workspace/${workspaceId}/focus`}>
+      <Link href={`/workspace/${workspaceId}/focus`} disabled={planned && !planned.length}>
         Enter focus mode
       </Link>
       &nbsp;|&nbsp;

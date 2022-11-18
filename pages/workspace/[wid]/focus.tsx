@@ -26,7 +26,7 @@ export default function Focus() {
   return (
     <section className={s.page}>
       <header>
-        Focus mode |&nbsp;
+        {'You\'re in focus mode'} |&nbsp;
         <Link href={workspaceUrl}>
           Exit focus mode
         </Link>

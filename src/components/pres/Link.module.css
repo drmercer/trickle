@@ -8,3 +8,9 @@
 .link:hover {
   text-decoration: none;
 }
+
+.link.disabled {
+  text-decoration: none;
+  filter: grayscale();
+  cursor: not-allowed;
+}

@@ -8,6 +8,12 @@ body {
   color: var(--color-text);
 }
 
+html, body, #__next {
+  /* This moves the scrollbar onto the page root element, which allows pages to use height:100% instead of height:100vh  */
+  width: 100%;
+  height: 100%;
+}
+
 a {
   color: inherit;
   text-decoration: none;

@@ -1,4 +1,4 @@
-import Link from 'next/link';
+import { Link } from '../../../src/components/pres/Link';
 import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';

@@ -1,0 +1,10 @@
+.link {
+  color: var(--color-text);
+  color: var(--color-accent);
+  text-decoration: underline;
+  font-weight: bold;
+}
+
+.link:hover {
+  text-decoration: none;
+}

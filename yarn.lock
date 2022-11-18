@@ -312,13 +312,6 @@
   resolved "https://registry.yarnpkg.com/@bcoe/v8-coverage/-/v8-coverage-0.2.3.tgz#75a2e8b51cb758a7553d6804a5932d7aace75c39"
   integrity sha512-0hYQ8SB4Db5zvZB4axdMHGwEaQjkZzFjQiN9LVYvIFB2nSUHW9tYpxWriPrWDASIxiaXax83REcLxuSdnGPZtw==
 
-"@convex-dev/common@0.2.1":
-  version "0.2.1"
-  resolved "https://registry.yarnpkg.com/@convex-dev/common/-/common-0.2.1.tgz#f849eb83576ec250606d756f7544dcb0e41817bb"
-  integrity sha512-2nEuLVws0Cy2UvTR45UEEd4JCk7b5hFL+j3yEWc8Zgb6A69gRw9u1MAjUQEIXxD7Jt+kHVKQNYrxTPSA5XylbA==
-  dependencies:
-    base64-js "^1.5.1"
-
 "@dnd-kit/accessibility@^3.0.0":
   version "3.0.1"
   resolved "https://registry.yarnpkg.com/@dnd-kit/accessibility/-/accessibility-3.0.1.tgz#3ccbefdfca595b0a23a5dc57d3de96bc6935641c"
@@ -1312,12 +1305,11 @@ convert-source-map@^2.0.0:
   resolved "https://registry.yarnpkg.com/convert-source-map/-/convert-source-map-2.0.0.tgz#4b560f649fc4e918dd0ab75cf4961e8bc882d82a"
   integrity sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==
 
-convex@^0.2.1:
-  version "0.2.1"
-  resolved "https://registry.yarnpkg.com/convex/-/convex-0.2.1.tgz#860cfa44730e50aeac08b7f1e5492b6248b9b44e"
-  integrity sha512-yGYDxWj9bHhH66QkcupNMFc+khQWsbUGEjvItyKc47vgX86tcIvgqnhwH5efDIlmZs4g8zvCimuSL4lX1HIL6A==
+convex@^0.4.0:
+  version "0.4.0"
+  resolved "https://registry.yarnpkg.com/convex/-/convex-0.4.0.tgz#b3eae410a0d506e24c53f10e7550300271c18f8f"
+  integrity sha512-W1yaslFG3x0Ht0iKxkUlGRdulPVDJqJJZJIFIfuJztW3CxHOjv4/tmExfAKxsnD1mPtew1BVNM2kWwoJCojWtg==
   dependencies:
-    "@convex-dev/common" "0.2.1"
     base64-js "^1.5.1"
     encoding "^0.1.13"
     esbuild "^0.14.16"

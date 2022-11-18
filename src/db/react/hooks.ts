@@ -1,7 +1,7 @@
-import type { ConvexAPI, OptimisticLocalStore } from './../../../convex/_generated/react';
+import type { API as ConvexAPI } from '../../../convex/_generated/api';
 import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
-import { NamedQuery, QueryNames } from 'convex/browser';
+import { NamedQuery, OptimisticLocalStore, QueryNames } from 'convex/browser';
 import { useCallback } from 'react';
 
 export function useTaskList(workspaceId: string): Task[] | undefined {
@@ -24,7 +24,7 @@ export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
-  return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore, updates: TaskUpdate[]) => {
+  return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
     const workspaceIds = new Set(updates.map(t => t.workspaceId));
     for (const workspaceId of workspaceIds) {
       transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => applyUpdates(currentList, updates));
@@ -49,7 +49,7 @@ export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise
 }
 
 function transformQueryIfLoaded<Name extends QueryNames<ConvexAPI>>(
-  store: OptimisticLocalStore,
+  store: OptimisticLocalStore<ConvexAPI>,
   name: Name,
   args: Parameters<NamedQuery<ConvexAPI, Name>>,
   f: (val: ReturnType<NamedQuery<ConvexAPI, Name>>) => ReturnType<NamedQuery<ConvexAPI, Name>>,

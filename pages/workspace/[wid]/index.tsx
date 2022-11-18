@@ -39,9 +39,6 @@ export default function Home() {
       <h1>
         Workspace tasks list
       </h1>
-      <p>
-        Workspace ID: <code>{workspaceId}</code>
-      </p>
       <Link href={`/workspace/${workspaceId}/focus`}>
         Enter focus mode
       </Link>

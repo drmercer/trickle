@@ -19,10 +19,12 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
     const text = newTaskText;
     try {
       setNewTaskText('');
+      const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
+      console.log('Adding task at index', position, { text, displayOrder })
       await addTask({
         workspaceId,
         text,
-        displayOrder: position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null,
+        displayOrder,
       });
     } catch (e) {
       console.error(e);

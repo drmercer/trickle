@@ -14,6 +14,18 @@ export interface Task {
   readonly complete?: boolean
 }
 
+export interface PlannedTask extends Task {
+  readonly displayOrder: number
+}
+
+export function isPlanned(t: Task): t is PlannedTask {
+  return t.displayOrder != null;
+}
+
+export function isUnplanned(t: Task): t is (Task & { displayOrder: null }) {
+  return t.displayOrder == null;
+}
+
 export interface NewTask {
   readonly workspaceId: string
   readonly text: string

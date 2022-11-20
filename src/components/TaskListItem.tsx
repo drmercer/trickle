@@ -1,10 +1,10 @@
 import { useDebug } from "../hooks/debug";
-import { Task } from "../types/task";
+import { PlannedTask, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 
 export interface TaskListItemProps {
   task: Task
-  plannedList: Task[]
+  plannedList: PlannedTask[]
   selected?: boolean
   onSelectedChange?: (t: Task, newSelected: boolean) => void
 }

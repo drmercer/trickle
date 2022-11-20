@@ -1,5 +1,5 @@
 import { useTaskUpdates } from "../db/react/hooks";
-import { sid, Task } from "../types/task";
+import { PlannedTask, sid, Task } from "../types/task";
 import {
   DndContext,
   closestCenter,
@@ -21,7 +21,7 @@ import { SortableHandle } from "./SortableHandle";
 
 
 export interface TaskListProps {
-  tasks: Task[]
+  tasks: PlannedTask[]
   selectedTask?: Task
   onSelectedChange?: (t: Task, newSelected: boolean) => void
 }

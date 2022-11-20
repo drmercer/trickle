@@ -6,6 +6,7 @@ import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar
 import { useTaskList } from '../../../src/db/react/hooks';
 import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
+import { isPlanned } from '../../../src/types/task';
 
 export default function Focus() {
   const router = useRouter();
@@ -14,7 +15,7 @@ export default function Focus() {
 
   const tasks = useTaskList(workspaceId);
 
-  const plan = tasks?.filter(t => !t.complete);
+  const plan = tasks?.filter(isPlanned).filter(t => !t.complete);
   const headTask = plan?.[0];
 
   useEffect(() => {

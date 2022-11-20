@@ -1,12 +1,12 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/react/hooks";
-import { Task } from "../types/task";
+import { PlannedTask } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../utils/list";
 import s from './AddTaskView.module.css';
 
 export interface AddTaskProps {
   workspaceId: string
-  currentPlan: Task[]
+  currentPlan: PlannedTask[]
   defaultText?: string
 }
 

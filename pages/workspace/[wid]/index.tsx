@@ -5,7 +5,7 @@ import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
 import { useTaskList } from '../../../src/db/react/hooks';
-import { sid, Task } from '../../../src/types/task';
+import { isPlanned, isUnplanned, sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import { DebugLinks } from '../../../src/components/DebugLinks';
 
@@ -19,8 +19,8 @@ export default function WorkspaceIndex() {
 
   const tasks = useTaskList(workspaceId);
 
-  const planned = tasks?.filter(t => !t.complete && t.displayOrder !== null);
-  const unplanned = tasks?.filter(t => !t.complete && t.displayOrder === null);
+  const planned = tasks?.filter(t => !t.complete).filter(isPlanned);
+  const unplanned = tasks?.filter(t => !t.complete).filter(isUnplanned);
   const completed = tasks?.filter(t => t.complete);
 
   const cannotFocusYet = !!planned && !planned.length;
@@ -70,10 +70,14 @@ export default function WorkspaceIndex() {
       </ul> : <p>Loading...</p>}
       {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}
       <h2>
-        Completed tasks:
+        Completed tasks
       </h2>
-      {/* TODO use a different kind of list for completed tasks */}
-      {completed ? <TaskList tasks={completed} /> : <p>Loading...</p>}
+      <details style={{ marginTop: 20 }}>
+        <summary>Completed tasks:</summary>
+        <ul>
+          {completed?.map(t => <li key={sid(t)}>{t.text || '"" (nameless)'}</li>)}
+        </ul>
+      </details>
     </div>
   )
 }

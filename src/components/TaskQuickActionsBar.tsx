@@ -1,9 +1,9 @@
 import { useAvailableQuickActions, useCompleteTask } from "../hooks/quickactions";
-import { Task } from "../types/task";
+import { PlannedTask, Task } from "../types/task";
 
 export interface TaskQuickActionsBarProps {
   t: Task,
-  plan: Task[],
+  plan: PlannedTask[],
 }
 
 export function TaskQuickActionsBar({ t, plan }: TaskQuickActionsBarProps) {

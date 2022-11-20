@@ -59,13 +59,14 @@ export default function WorkspaceIndex() {
       </h2>
       {unplanned && planned ? <ul>
         {unplanned.map(t => (
-          <TaskListItem
-            key={sid(t)}
-            task={t}
-            plannedList={planned}
-            selected={t === selectedTask}
-            onSelectedChange={setTaskIsSelected}
-          />
+          <li key={sid(t)}>
+            <TaskListItem
+              task={t}
+              plannedList={planned}
+              selected={t === selectedTask}
+              onSelectedChange={setTaskIsSelected}
+            />
+          </li>
         ))}
       </ul> : <p>Loading...</p>}
       {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}

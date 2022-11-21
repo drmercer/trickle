@@ -1,5 +1,6 @@
 const withPwa = require('next-pwa')({
   dest: 'public',
+  customWorkerDir: 'src/worker',
 });
 
 /** @type {import('next').NextConfig} */

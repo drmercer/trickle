@@ -34,6 +34,7 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
 
   const addNow = () => addAtIndex(0);
   const addNext = () => addAtIndex(1);
+  const addLater = () => addAtIndex(currentPlan.length);
   const addUnprioritized = () => addAtIndex(undefined);
 
   return <div>
@@ -61,6 +62,9 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
       </button>
       <button onClick={addNow}>
         Do right now
+      </button>
+      <button onClick={addLater}>
+        Do later
       </button>
     </div>
   </div>

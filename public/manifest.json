@@ -1,0 +1,17 @@
+{
+  "name": "Trickle",
+  "short_name": "Trickle",
+  "icons": [
+    {
+      "src": "https://danmercer.net/api/favicon?bg=09819f&text=fff",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#09819f",
+  "background_color": "#fff",
+  "start_url": ".",
+  "id": "/",
+  "display": "standalone",
+  "orientation": "portrait"
+}

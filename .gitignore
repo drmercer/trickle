@@ -3,6 +3,10 @@
 # Convex
 convex/_generated/
 
+# next-pwa
+/public/sw.js*
+/public/workbox-*.js*
+
 # dependencies
 /node_modules
 /.pnp

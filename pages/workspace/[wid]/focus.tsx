@@ -5,7 +5,7 @@ import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar
 import { useTaskList } from '../../../src/db/react/hooks';
 import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
-import { isPlanned } from '../../../src/types/task';
+import { isPlanned, isUnplanned } from '../../../src/types/task';
 import { TaskText } from '../../../src/components/TaskText';
 
 export default function Focus() {
@@ -15,6 +15,7 @@ export default function Focus() {
 
   const tasks = useTaskList(workspaceId);
 
+  const unplannedCount = tasks?.filter(isUnplanned).length;
   const plan = tasks?.filter(isPlanned).filter(t => !t.complete);
   const headTask = plan?.[0];
 
@@ -40,9 +41,12 @@ export default function Focus() {
           <TaskQuickActionsBar t={headTask} plan={plan} />
         </div>}
       </main>
-      <nav className={s.footer}>
+      <footer className={s.footer}>
+        <div>
+          {tasks && `${plan?.length} items in your plan, ${unplannedCount} to prioritize later`}
+        </div>
         <AddTaskView workspaceId={workspaceId} currentPlan={plan ?? []} />
-      </nav>
+      </footer>
     </section>
   )
 }

@@ -1,4 +1,4 @@
-import { sortByDisplayOrder, Task, TaskUpdate } from "../types/task";
+import { PlannedTask, sid, sortByDisplayOrder, Task, TaskUpdate } from "../types/task";
 
 export function moveTasksTo(
   tasks: Task[],
@@ -13,8 +13,8 @@ export function moveTasksTo(
     }))
 }
 
-export function moveTaskToIdx(tasks: Task[], targetTask: Task, destIdx: number): TaskUpdate[] {
-  const targetIdxOrNegOne = tasks.indexOf(targetTask);
+export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: number): TaskUpdate[] {
+  const targetIdxOrNegOne = tasks.findIndex(t => sid(t) === sid(targetTask));
   const targetIdx = targetIdxOrNegOne === -1 ? undefined : targetIdxOrNegOne;
   const newDisplayOrder = getDisplayOrderForMovingToIdx(tasks, destIdx, targetIdx);
 
@@ -29,7 +29,7 @@ export function moveTaskToIdx(tasks: Task[], targetTask: Task, destIdx: number):
 
 // TODO things like "Do next" repeatedly can make the display order get so small this stops working. Ideas:
 // * Normalize the display orders occasionally (e.g. when the list is loaded?)
-export function getDisplayOrderForMovingToIdx(tasks: Task[], destIdx: number, fromIdx?: number): number | null {
+export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: number, fromIdx?: number): number | null {
   console.log('getDisplayOrderForMovingToIdx', {
     taskDOs: tasks.map(t => t.displayOrder),
     destIdx,
@@ -37,7 +37,7 @@ export function getDisplayOrderForMovingToIdx(tasks: Task[], destIdx: number, fr
   });
   const InitialDisplayOrder = 1024;
   const InitialGap = 1024;
-  const destTask: Task | undefined = tasks[destIdx];
+  const destTask: PlannedTask | undefined = tasks[destIdx];
   const endDisplayOrder = (tasks[tasks.length - 1]?.displayOrder ?? InitialDisplayOrder);
   if (fromIdx === destIdx) {
     console.log('getDisplayOrderForMovingToIdx result: same index')
@@ -46,16 +46,6 @@ export function getDisplayOrderForMovingToIdx(tasks: Task[], destIdx: number, fr
     console.log('getDisplayOrderForMovingToIdx result: move to end')
     // move to end
     return endDisplayOrder + InitialGap;
-  } else if (destTask?.displayOrder === null) {
-    if (tasks[destIdx - 1]?.displayOrder || null == null) {
-      console.log('getDisplayOrderForMovingToIdx result: move to end of sorted section')
-      // move to end of sorted section
-      return endDisplayOrder + InitialGap;
-    } else {
-      console.log('getDisplayOrderForMovingToIdx result: move to unsorted section')
-      // in unsorted section, clear displayOrder
-      return null;
-    }
   } else if (fromIdx === undefined || fromIdx > destIdx) {
     // move target before dest
     const afterDisplayOrder = destTask.displayOrder;

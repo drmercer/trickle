@@ -1,5 +1,5 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/react/hooks';
-import { Task } from '../types/task';
+import { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../utils/list';
 
 export function useCompleteTask(task: Task, newComplete?: boolean) {
@@ -17,7 +17,7 @@ export function useTaskPosition(task: Task, plannedList: Task[]) {
   }
 }
 
-export function useQuickActions(task: Task, plannedList: Task[]) {
+export function useQuickActions(task: Task, plannedList: PlannedTask[]) {
   const updateTask = useTaskUpdateFor(task);
   const updateTasks = useTaskUpdates();
 
@@ -43,7 +43,7 @@ export function useQuickActions(task: Task, plannedList: Task[]) {
   }
 }
 
-export function useAvailableQuickActions(task: Task, plannedList: Task[]) {
+export function useAvailableQuickActions(task: Task, plannedList: PlannedTask[]) {
   const { isCurrent, isNext, isLast, isPlanned } = useTaskPosition(task, plannedList);
   const { doNow, doNext, doLater, prioritizeLater } = useQuickActions(task, plannedList);
 

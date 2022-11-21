@@ -1,6 +1,5 @@
 import { Link } from '../../../src/components/pres/Link';
 import { useRouter } from 'next/router';
-import { useEffect } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
 import { useTaskList } from '../../../src/db/react/hooks';
@@ -19,12 +18,6 @@ export default function Focus() {
   const plan = tasks?.filter(isPlanned).filter(t => !t.complete);
   const headTask = plan?.[0];
 
-  useEffect(() => {
-    if (plan?.length === 0) {
-      router.push(workspaceUrl);
-    }
-  }, [workspaceUrl, router, plan?.length])
-
   return (
     <section className={s.page}>
       <header>
@@ -36,11 +29,15 @@ export default function Focus() {
         <DebugLinks />
       </header>
       <main className={s.main}>
-        {headTask ? <div className={s.focusTask}>
+        {!tasks && <div>
+          Loading...
+        </div>}
+        {plan?.length === 0 && <div>
+          No more planned tasks! Exit focus mode to continue.
+        </div>}
+        {headTask && <div className={s.focusTask}>
           <TaskText className={s.focusTaskTitle}>{headTask?.text ?? 'Loading...'}</TaskText>
           <TaskQuickActionsBar t={headTask} plan={plan} />
-        </div> : <div>
-          Loading...
         </div>}
       </main>
       <nav className={s.footer}>

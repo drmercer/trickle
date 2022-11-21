@@ -7,6 +7,7 @@ import { useTaskList } from '../../../src/db/react/hooks';
 import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
 import { isPlanned } from '../../../src/types/task';
+import { TaskText } from '../../../src/components/TaskText';
 
 export default function Focus() {
   const router = useRouter();
@@ -27,16 +28,16 @@ export default function Focus() {
   return (
     <section className={s.page}>
       <header>
-        {'You\'re in focus mode'} |&nbsp;
+        {'You\'re in focus mode | '}
         <Link href={workspaceUrl}>
           Exit focus mode
         </Link>
-        &nbsp;|&nbsp;
+        {' | '}
         <DebugLinks />
       </header>
       <main className={s.main}>
         {headTask ? <div className={s.focusTask}>
-          <div className={s.focusTaskTitle}>{headTask?.text}</div>
+          <TaskText className={s.focusTaskTitle}>{headTask?.text ?? 'Loading...'}</TaskText>
           <TaskQuickActionsBar t={headTask} plan={plan} />
         </div> : <div>
           Loading...

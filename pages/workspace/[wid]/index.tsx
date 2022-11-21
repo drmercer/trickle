@@ -44,7 +44,7 @@ export default function WorkspaceIndex() {
       <Link href={`/workspace/${workspaceId}/focus`} disabled={cannotFocusYet}>
         Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
       </Link>
-      &nbsp;|&nbsp;
+      {' | '}
       <DebugLinks />
       <h2>
         My plan:

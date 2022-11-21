@@ -6,7 +6,12 @@
   justify-content: space-between;
 }
 
+.page > * {
+  max-width: 100%;
+}
+
 .main {
+  padding: 60px 20px;
   align-self: center;
 }
 

@@ -1,0 +1,13 @@
+.text {
+  /* Prevents wide task titles from breaking the layout */
+  word-break: break-word;
+  /* Doesn't do anything yet, but gives better defaults */
+  text-overflow: ellipsis;
+  display: inline-block;
+}
+
+.oneline {
+  white-space: nowrap;
+  max-width: 100%;
+  overflow: hidden;
+}

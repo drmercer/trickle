@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/react/hooks";
 import { PlannedTask } from "../types/task";
-import { getDisplayOrderForMovingToIdx } from "../utils/list";
+import { getDisplayOrderForMovingToIdx } from "../utils/task/plan";
 import s from './AddTaskView.module.css';
 
 export interface AddTaskProps {

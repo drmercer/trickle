@@ -16,7 +16,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
 import { TaskListItem } from "./TaskListItem";
-import { moveTaskToIdx } from "../utils/task/plan";
+import { moveTaskToIdx } from "../fn/task/plan";
 import { SortableHandle } from "./SortableHandle";
 
 

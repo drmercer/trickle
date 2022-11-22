@@ -1,5 +1,5 @@
 import type React from 'react';
-import { classList } from '../../utils/classlist';
+import { classList } from '../../fn/classlist';
 import s from './EmojiButton.module.css';
 
 type HtmlProps = React.DetailedHTMLProps<React.HTMLAttributes<HTMLAnchorElement>, HTMLAnchorElement>;

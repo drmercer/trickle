@@ -1,4 +1,4 @@
-import { classList } from '../utils/classlist';
+import { classList } from '../fn/classlist';
 import s from './TaskText.module.css';
 
 type HtmlProps = React.DetailedHTMLProps<React.HTMLAttributes<HTMLSpanElement>, HTMLSpanElement>;

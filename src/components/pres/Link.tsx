@@ -1,6 +1,6 @@
 import NextLink, { LinkProps as NextLinkProps } from 'next/link';
 import { ReactNode } from 'react';
-import { classList } from '../../utils/classlist';
+import { classList } from '../../fn/classlist';
 import s from './Link.module.css';
 
 export interface LinkProps extends NextLinkProps {

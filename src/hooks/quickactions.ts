@@ -1,6 +1,6 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/react/hooks';
 import { PlannedTask, Task } from '../types/task';
-import { moveTaskToIdx } from '../utils/task/plan';
+import { moveTaskToIdx } from '../fn/task/plan';
 
 export function useCompleteTask(task: Task, newComplete?: boolean) {
   const updateTask = useTaskUpdateFor(task);

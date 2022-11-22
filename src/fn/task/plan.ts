@@ -1,4 +1,4 @@
-import { PlannedTask, sid, sortByDisplayOrder, Task, TaskUpdate } from "../types/task";
+import { PlannedTask, sid, sortByDisplayOrder, Task, TaskUpdate } from "../../types/task";
 
 export function moveTasksTo(
   tasks: Task[],

@@ -8,7 +8,9 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
-    "vercel:build": "yarn convex codegen && yarn convex deploy && yarn build"
+    "vercel:build": "yarn convex codegen && yarn convex deploy && yarn build",
+    "webext:build": "tsc -p webext/tsconfig.json",
+    "webext:dev": "yarn webext:build --watch"
   },
   "dependencies": {
     "@dnd-kit/core": "^6.0.5",
@@ -20,6 +22,7 @@
     "react-dom": "18.2.0"
   },
   "devDependencies": {
+    "@types/chrome": "^0.0.202",
     "@types/jest": "^29.2.3",
     "@types/node": "18.11.7",
     "@types/react": "18.0.24",

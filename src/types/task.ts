@@ -1,6 +1,7 @@
+import type { GenericId } from 'convex/values';
 import { Id } from "../../convex/_generated/dataModel"
 
-export type TaskId = Id;
+export type TaskId = GenericId<'tasks'>;
 
 export function randomTaskId(): TaskId {
   return new Id('tasks', Math.random().toString(36));

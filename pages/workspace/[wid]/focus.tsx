@@ -2,7 +2,7 @@ import { Link } from '../../../src/components/pres/Link';
 import { useRouter } from 'next/router';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
-import { useTaskList } from '../../../src/db/react/hooks';
+import { useTaskList } from '../../../src/db/hooks/task';
 import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
 import { isPlanned, isUnplanned } from '../../../src/types/task';

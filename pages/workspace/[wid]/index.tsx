@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
-import { useTaskList } from '../../../src/db/react/hooks';
+import { useTaskList } from '../../../src/db/hooks/task';
 import { isPlanned, isUnplanned, sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import { DebugLinks } from '../../../src/components/DebugLinks';

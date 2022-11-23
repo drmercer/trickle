@@ -1,4 +1,4 @@
-import { useTaskUpdateFor, useTaskUpdates } from '../db/react/hooks';
+import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
 import { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
 

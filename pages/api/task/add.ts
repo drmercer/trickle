@@ -1,15 +1,15 @@
 import { ConvexHttpClient } from 'convex/browser';
 import type { NextApiRequest, NextApiResponse } from 'next';
+import { AddByGrantResult } from '../../../convex/task/addByGrant';
 import { API } from '../../../convex/_generated/api';
 import clientConfig from '../../../convex/_generated/clientConfig';
-import { Grant, grantIdByKey } from '../../../src/types/grant';
-import { NewTask } from '../../../src/types/task';
+import { assertNever } from '../../../src/utils/assert';
 
 /*
 Example:
 
 curl -iX POST http://localhost:3000/api/task/add \
-  -H 'Authorization: Bearer grant CYW0j7tiJRSbv1u507Aw4huWRONG' \
+  -H 'Authorization: Bearer grant GRANT_KEY_HERE' \
   -H 'Content-Type: application/json' \
   --data-raw '{"task": {"text": "eat dinner"}}'
 
@@ -26,35 +26,23 @@ export default async function handler(
   res: NextApiResponse,
 ) {
   try {
+    const params = req.body as AddTaskParams;
     const grantKey = req.headers.authorization?.match(/bearer grant (.*)/i)?.[1]?.trim();
     if (!grantKey) {
       return res.status(401).send('No access key provided');
     }
     const convex = new ConvexHttpClient<API>(clientConfig);
-    let grant: Grant | null = null;
-    try {
-      // TODO this could be sped up by moving the grant check into a new "add task" mutation
-      grant = await convex.query('grant/get')(grantIdByKey(grantKey));
-      if (!grant) {
-        return res.status(401).send('Invalid access key provided');
-      }
-    } catch (err) {
-      console.warn('Grant lookup failed', err);
-      return res.status(401).send('Invalid access key provided');
+    const result = await convex.mutation('task/addByGrant')({
+      ...params.task,
+      grantKey,
+    });
+    if (result === AddByGrantResult.InvalidGrantKey) {
+      return res.status(403).send('Invalid access key provided');
+    } else if (result === AddByGrantResult.Success) {
+      return res.status(204).send('');
+    } else {
+      assertNever(result);
     }
-
-    const params = req.body as AddTaskParams;
-
-    console.log({ params });
-
-    const newTask: NewTask = {
-      workspaceId: grant.workspaceId,
-      text: params.task.text,
-    };
-
-    await convex.mutation('task/add')(newTask);
-
-    return res.status(204).send('');
   } catch (err) {
     console.error('Caught error in /api/task/add', err)
     return res.status(500).send('Internal server error');

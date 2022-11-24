@@ -45,6 +45,10 @@ export default function WorkspaceIndex() {
         Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
       </Link>
       {' | '}
+      <Link href={`/workspace/${workspaceId}/grants`}>
+        Manage access grants
+      </Link>
+      {' | '}
       <DebugLinks />
       <h2>
         My plan:

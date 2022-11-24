@@ -1,0 +1,16 @@
+.alerts {
+  text-align: right;
+  position: fixed;
+  right: 40px;
+  bottom: 40px;
+  width: 300px;
+  /* clear list styles */
+  list-style-type: none;
+  padding: 0;
+  flex-direction: column-reverse;
+  column-gap: 10px;
+}
+
+.alert {
+  margin-top: 15px;
+}

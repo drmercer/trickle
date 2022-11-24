@@ -1,8 +1,9 @@
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
 import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
-import { NamedQuery, OptimisticLocalStore, QueryNames } from 'convex/browser';
+import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback } from 'react';
+import { transformQueryIfLoaded } from './utils';
 
 export function useTaskList(workspaceId: string): Task[] | undefined {
   return useQuery('task/list', workspaceId);
@@ -46,16 +47,4 @@ export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise
     workspaceId: taskWorkspace,
     ...update,
   }), [updateTask, taskId, taskWorkspace]);
-}
-
-function transformQueryIfLoaded<Name extends QueryNames<ConvexAPI>>(
-  store: OptimisticLocalStore<ConvexAPI>,
-  name: Name,
-  args: Parameters<NamedQuery<ConvexAPI, Name>>,
-  f: (val: ReturnType<NamedQuery<ConvexAPI, Name>>) => ReturnType<NamedQuery<ConvexAPI, Name>>,
-) {
-  const value = store.getQuery(name, args);
-  if (value !== undefined) {
-    store.setQuery(name, args, f(value));
-  }
 }

@@ -7,6 +7,10 @@ export function randomGrantId(): GrantId {
   return new Id('grants', Math.random().toString(36));
 }
 
+export function grantIdByKey(key: string): GrantId {
+  return new Id('grants', key);
+}
+
 export interface Grant {
   readonly _id: GrantId
   readonly name: string

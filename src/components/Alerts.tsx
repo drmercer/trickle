@@ -14,7 +14,9 @@ export interface AlertsProps {
 export function Alerts({ alerts }: AlertsProps) {
   return <ol className={s.alerts}>
     {alerts.map((a, i) =>
-      <li key={i} className={s.alert}><ReachAlert>{`${emoji(a.kind)} ${a.message}`}</ReachAlert></li>
+      <li key={i} className={s.alert} data-alert-kind={a.kind}>
+        <ReachAlert>{`${emoji(a.kind)} ${a.message}`}</ReachAlert>
+      </li>
     )}
   </ol>
 }

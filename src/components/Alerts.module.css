@@ -1,16 +1,34 @@
 .alerts {
-  text-align: right;
   position: fixed;
   right: 40px;
   bottom: 40px;
-  width: 300px;
+
+  display: flex;
+  flex-direction: column;
+  gap: 15px;
+  align-items: end;
+
   /* clear list styles */
   list-style-type: none;
   padding: 0;
-  flex-direction: column-reverse;
-  column-gap: 10px;
 }
 
 .alert {
-  margin-top: 15px;
+  max-width: 500px;
+  background: #fff;
+  padding: 10px;
+  border-radius: 10px;
+  box-shadow: rgb(0 0 0 / 24%) 0px 3px 8px;
+}
+
+.alert[data-alert-kind="error"] {
+  background-color: #ffc6bf;
+}
+
+.alert[data-alert-kind="success"] {
+  background-color: #d4ffd4;
+}
+
+.alert[data-alert-kind="warning"] {
+  background-color: #fff5d4;
 }

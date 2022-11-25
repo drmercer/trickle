@@ -1,9 +1,11 @@
+import { AddByGrantResult } from './../../../convex/task/addByGrant';
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
 import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback } from 'react';
 import { transformQueryIfLoaded } from './utils';
+import { NewTaskByGrant } from '../../../convex/task/addByGrant';
 
 export function useTaskList(workspaceId: string): Task[] | undefined {
   return useQuery('task/list', workspaceId);
@@ -22,6 +24,11 @@ export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
       ].sort(sortByDisplayOrder);
     })
   });
+}
+
+export function useTaskAddByGrant(): (params: NewTaskByGrant) => Promise<AddByGrantResult> {
+  // when I have a "tasks created by grant" query, add optimistic update here
+  return useMutation('task/addByGrant');
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {

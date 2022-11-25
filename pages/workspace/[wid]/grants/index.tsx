@@ -1,6 +1,7 @@
 import { useRouter } from "next/router";
 import { useState } from "react";
 import { Alerts } from "../../../../src/components/Alerts";
+import { Link } from "../../../../src/components/pres/Link";
 import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../../../src/db/hooks/grants";
 import { useAlerts } from "../../../../src/hooks/alerts";
 import { Grant } from "../../../../src/types/grant";
@@ -50,9 +51,12 @@ export default function GrantsIndex() {
     <ul>
       {grants?.map((g) =>
         <li key={g._id.toString()}>
-          {g.name}
+          {g.name + ' '}
           <button onClick={() => revokeGrant({ id: g._id, workspaceId })}>Revoke</button>
+          {' '}
           <button onClick={() => copyKey(g)}>Copy key</button>
+          {' '}
+          <Link href={`/add?grant=${g._id.id}`}>{'"Add task" view'}</Link>
         </li>
       )}
     </ul>

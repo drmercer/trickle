@@ -23,7 +23,7 @@ export function Alerts({ alerts }: AlertsProps) {
 
 function emoji(kind: Alert['kind']): string {
   if (kind === 'error') {
-    return '‼';
+    return '🚨';
   } else if (kind === 'warn') {
     return '⚠';
   } else if (kind === 'success') {

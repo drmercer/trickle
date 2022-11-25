@@ -1,5 +1,5 @@
 import { useState, useCallback, useEffect } from 'react';
-import { getStore, updateStore } from '../webext/calls';
+import { getCurrentSite, getStore, updateStore } from '../webext/calls';
 import { DataStore, receiveCallsAsTrickle } from "../webext/shared";
 
 export type PatchStore = (patch: Partial<DataStore>) => Promise<void>;
@@ -47,4 +47,21 @@ export function useDataStore(): [DataStore | undefined, PatchStore] {
   }, [store]);
 
   return [store, patchStore];
+}
+
+export function useCurrentSite(): string | null | undefined {
+  const [site, setSite] = useState<string | null | undefined>(undefined);
+  useEffect(() => {
+    getCurrentSite().then(
+      site => {
+        console.log('Current site:', site);
+        setSite(site || null);
+      },
+      e => {
+        console.error('Failed to get current site', e);
+        setSite(null);
+      },
+    )
+  }, [])
+  return site;
 }

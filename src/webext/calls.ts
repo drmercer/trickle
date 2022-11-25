@@ -11,6 +11,17 @@ export async function addSite(origin: string): Promise<void> {
   }
 }
 
+export async function getCurrentSite(): Promise<string> {
+  const action = 'GetCurrentSite';
+  const result = await makeCallAsTrickle({
+    action,
+  });
+  if (result.action !== action) {
+    throw new Error('Unexpected result type ' + result.action);
+  }
+  return result.origin;
+}
+
 export async function getStore(): Promise<DataStore> {
   const action = 'GetStore';
   const result = await makeCallAsTrickle({

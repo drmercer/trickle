@@ -93,11 +93,13 @@ export function receiveCallsAsWebext(
 
 export type TricklePopupMessage =
   | { action: 'AddSite', origin: string }
+  | { action: 'GetCurrentSite' }
   | { action: 'GetStore' }
   | { action: 'UpdateStore', patch: Partial<DataStore> }
 
 export type TricklePopupResult =
   | { action: 'AddSite' }
+  | { action: 'GetCurrentSite', origin: string }
   | { action: 'GetStore', store: DataStore }
   | { action: 'UpdateStore', updatedStore: DataStore }
 

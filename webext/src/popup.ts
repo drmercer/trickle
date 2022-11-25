@@ -24,10 +24,14 @@ async function addSite(origin: string): Promise<void> {
   if (!hasPermission) {
     throw new Error('User declined permission');
   }
-  await registerContentScriptsForOrigin(normalized);
-  console.log(`Registered content scripts: ${normalized}\n`);
-  // update store
   const store = await getDataStore();
+  if (!store.sites[normalized].contentScriptsActive) {
+    await registerContentScriptsForOrigin(normalized);
+    console.log(`Registered content scripts: ${normalized}\n`);
+  } else {
+    console.warn(`Content scripts already active for site ${normalized}`)
+  }
+  // update store
   await patchStore({
     sites: {
       ...store.sites,
@@ -58,7 +62,23 @@ async function patchStore(patch: Partial<DataStore>): Promise<DataStore> {
 }
 
 async function handleMessage(msg: TricklePopupMessage): Promise<TricklePopupResult> {
-  if (msg.action === 'AddSite') {
+  if (msg.action === 'GetCurrentSite') {
+    const [tab] = await chrome.tabs.query({
+      active: true,
+      currentWindow: true,
+    });
+    const url = tab?.url;
+    if (!url) {
+      console.warn('No tab URL', { tab });
+      return { action: msg.action, origin: '' };
+    }
+    const origin = normalizeOrigin(url);
+    if (!origin.startsWith('http')) {
+      console.warn('Ignoring active tab site ' + origin);
+      return { action: msg.action, origin: '' };
+    }
+    return { action: msg.action, origin };
+  } else if (msg.action === 'AddSite') {
     const origin: string = msg.origin;
     await addSite(origin);
     return { action: msg.action };

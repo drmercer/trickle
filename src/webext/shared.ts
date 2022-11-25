@@ -7,6 +7,14 @@ export const WEBEXT_ORIGIN = 'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbf
 
 const kind = 'TricklePopupMessage';
 
+export interface DataStore {
+  sites: {
+    [origin: string]: {
+      contentScriptsActive: boolean,
+    }
+  }
+}
+
 export async function makeCall(
   target: Window,
   origin: string,
@@ -37,8 +45,8 @@ export async function makeCall(
 export function receiveCalls(
   origin: string,
   handler: (question: any) => Promise<any>,
-) {
-  window.addEventListener('message', async (e) => {
+): () => void {
+  const listener = async (e: MessageEvent) => {
     console.log('Recieved message from ' + e.origin, e.data);
     if (e.origin === origin && e.data?.kind === kind) {
       const messageId: string = e.data.messageId;
@@ -57,8 +65,12 @@ export function receiveCalls(
         }, origin);
       }
     }
-  });
+  };
+  window.addEventListener('message', listener);
+  return () => window.removeEventListener('message', listener);
 }
+
+// Trickle to webext
 
 export async function makeCallAsTrickle(
   question: TricklePopupMessage,
@@ -80,9 +92,39 @@ export function receiveCallsAsWebext(
 }
 
 export type TricklePopupMessage =
-  | { action: 'SaveGrant', grantKey: string }
   | { action: 'AddSite', origin: string }
+  | { action: 'GetStore' }
+  | { action: 'UpdateStore', patch: Partial<DataStore> }
 
 export type TricklePopupResult =
-  | { action: 'SaveGrant' }
-  | { action: 'AddSite', added: boolean }
+  | { action: 'AddSite' }
+  | { action: 'GetStore', store: DataStore }
+  | { action: 'UpdateStore', updatedStore: DataStore }
+
+// Webext to Trickle
+
+export async function makeCallAsWebext(
+  target: Window,
+  question: WebextMessage,
+): Promise<WebextMessageResult> {
+  return await makeCall(
+    target,
+    TRICKLE_ORIGIN,
+    question,
+  );
+}
+
+export function receiveCallsAsTrickle(
+  handler: (question: WebextMessage) => Promise<WebextMessageResult>,
+): () => void {
+  return receiveCalls(
+    WEBEXT_ORIGIN,
+    handler,
+  );
+}
+
+export type WebextMessage =
+  | { action: 'NotifyStoreChanged', updatedStore: DataStore }
+
+export type WebextMessageResult =
+  | { action: 'NotifyStoreChanged' }

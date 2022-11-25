@@ -10,6 +10,9 @@
   "action": {
     "default_popup": "src/popup.html"
   },
+  "permissions": [
+    "storage"
+  ],
   "optional_permissions": [
     "scripting"
   ],

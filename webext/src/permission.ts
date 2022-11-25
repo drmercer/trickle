@@ -1,4 +1,4 @@
-function normalizeOrigin(origin: string) {
+export function normalizeOrigin(origin: string) {
   return new URL(origin).origin;
 }
 
@@ -27,22 +27,24 @@ export async function requestPermissionForOrigin(origin: string): Promise<boolea
 export async function registerContentScriptsForOrigin(url: string): Promise<void> {
   await chrome.scripting.registerContentScripts([
     {
-      id: 'notificationintercept_' + encodeURIComponent(origin),
+      id: 'notificationintercept_' + encodeURIComponent(normalizeOrigin(url)),
       matches: [
         originPermission(url),
       ],
       js: ['src/notificationintercept.js'],
       world: 'MAIN',
       runAt: 'document_start',
+      persistAcrossSessions: true,
     },
     {
-      id: 'content_' + encodeURIComponent(origin),
+      id: 'content_' + encodeURIComponent(normalizeOrigin(url)),
       matches: [
         originPermission(url),
       ],
       js: ['src/content.js'],
       world: 'ISOLATED',
       runAt: 'document_start',
+      persistAcrossSessions: true,
     }
   ]);
 }

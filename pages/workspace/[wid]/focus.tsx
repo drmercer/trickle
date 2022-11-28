@@ -13,10 +13,10 @@ export default function Focus() {
   const workspaceId = String(router.query.wid);
   const workspaceUrl = `/workspace/${workspaceId}`;
 
-  const tasks = useTaskList(workspaceId);
+  const tasks = useTaskList(workspaceId)?.filter(t => !t.complete);
 
   const unplannedCount = tasks?.filter(isUnplanned).length;
-  const plan = tasks?.filter(isPlanned).filter(t => !t.complete);
+  const plan = tasks?.filter(isPlanned);
   const headTask = plan?.[0];
 
   return (

@@ -1,11 +1,10 @@
 import { Alerts } from "../../src/components/Alerts";
 import { useAlerts } from "../../src/hooks/alerts"
-import { useCurrentSite, useDataStore } from "../../src/hooks/webext";
-import { addSite } from "../../src/webext/calls";
+import { useWebextReducer } from "../../src/hooks/webext";
 
 export default function WebextPopupPage() {
-  const [store] = useDataStore();
-  const currentSite = useCurrentSite();
+  const [store, dispatch] = useWebextReducer();
+  const currentSite = store?.currentSite;
   const [alerts, showAlert] = useAlerts();
 
   async function testAction() {
@@ -13,7 +12,10 @@ export default function WebextPopupPage() {
       return;
     }
     try {
-      await addSite(currentSite);
+      await dispatch({
+        action: 'AddSite',
+        origin: currentSite,
+      });
       showAlert('Success! Added ' + currentSite, 'success');
     } catch (err) {
       showAlert(String(err), 'error');

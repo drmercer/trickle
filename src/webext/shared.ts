@@ -1,18 +1,22 @@
 // NO IMPORTS in this file! This file is symlinked in both the main (Next.js) project and the webext project.
 
-export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
-// export const TRICKLE_ORIGIN = 'http://localhost:3000'
+// export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
+export const TRICKLE_ORIGIN = 'http://localhost:3000'
 
 export const WEBEXT_ORIGIN = 'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbfa';
 
 const kind = 'TricklePopupMessage';
 
 export interface DataStore {
-  sites: {
-    [origin: string]: {
-      contentScriptsActive: boolean,
+  currentSite: string | null
+  storage: {
+    siteSettings: {
+      [origin: string]: {
+        // TODO nothing here yet
+      }
     }
   }
+  sitesWithContentScripts: string[]
 }
 
 export async function makeCall(
@@ -70,20 +74,25 @@ export function receiveCalls(
   return () => window.removeEventListener('message', listener);
 }
 
-// Trickle to webext
-
 export async function makeCallAsTrickle(
-  question: TricklePopupMessage,
-): Promise<TricklePopupResult> {
-  return await makeCall(
-    window.parent,
-    WEBEXT_ORIGIN,
-    question,
-  );
+  question: WebextAction,
+): Promise<WebextActionResult> {
+  try {
+    return await makeCall(
+      window.parent,
+      WEBEXT_ORIGIN,
+      question,
+    );
+  } catch (err) {
+    console.error(`Error dispatching ${question.action} action`, err);
+    return {
+      success: false,
+    }
+  }
 }
 
 export function receiveCallsAsWebext(
-  handler: (question: TricklePopupMessage) => Promise<TricklePopupResult>,
+  handler: (question: WebextAction) => Promise<WebextActionResult>,
 ) {
   receiveCalls(
     TRICKLE_ORIGIN,
@@ -91,42 +100,13 @@ export function receiveCallsAsWebext(
   );
 }
 
-export type TricklePopupMessage =
-  | { action: 'AddSite', origin: string }
-  | { action: 'GetCurrentSite' }
+export type WebextAction =
   | { action: 'GetStore' }
-  | { action: 'UpdateStore', patch: Partial<DataStore> }
+  | { action: 'AddSite', origin: string }
 
-export type TricklePopupResult =
-  | { action: 'AddSite' }
-  | { action: 'GetCurrentSite', origin: string }
-  | { action: 'GetStore', store: DataStore }
-  | { action: 'UpdateStore', updatedStore: DataStore }
-
-// Webext to Trickle
-
-export async function makeCallAsWebext(
-  target: Window,
-  question: WebextMessage,
-): Promise<WebextMessageResult> {
-  return await makeCall(
-    target,
-    TRICKLE_ORIGIN,
-    question,
-  );
+export interface WebextActionResult {
+  updatedStore?: DataStore,
+  success: boolean,
+  // TODO add failure message
 }
 
-export function receiveCallsAsTrickle(
-  handler: (question: WebextMessage) => Promise<WebextMessageResult>,
-): () => void {
-  return receiveCalls(
-    WEBEXT_ORIGIN,
-    handler,
-  );
-}
-
-export type WebextMessage =
-  | { action: 'NotifyStoreChanged', updatedStore: DataStore }
-
-export type WebextMessageResult =
-  | { action: 'NotifyStoreChanged' }

@@ -8,6 +8,7 @@
     "start": "next start",
     "lint": "next lint",
     "test": "jest",
+    "typecheck": "yarn convex codegen && yarn tsc --noEmit",
     "vercel:build": "yarn convex codegen && yarn convex deploy && yarn build",
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:dev": "yarn webext:build --watch"

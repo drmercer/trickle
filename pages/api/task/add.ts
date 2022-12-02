@@ -18,6 +18,7 @@ curl -iX POST http://localhost:3000/api/task/add \
 interface AddTaskParams {
   task: {
     text: string
+    urgentAt?: number
   }
 }
 
@@ -34,6 +35,7 @@ export default async function handler(
     const convex = new ConvexHttpClient<API>(clientConfig);
     const result = await convex.mutation('task/addByGrant')({
       ...params.task,
+      urgentAt: params.task.urgentAt ?? null,
       grantKey,
     });
     if (result === AddByGrantResult.InvalidGrantKey) {

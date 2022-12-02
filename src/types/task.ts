@@ -12,6 +12,7 @@ export interface Task {
   readonly text: string
   readonly workspaceId: string
   readonly displayOrder: number | null
+  readonly urgentAt: number | null
   readonly complete?: boolean
 }
 
@@ -27,11 +28,15 @@ export function isUnplanned(t: Task): t is (Task & { displayOrder: null }) {
   return t.displayOrder == null;
 }
 
-export interface NewTask {
-  readonly workspaceId: string
-  readonly text: string
-  readonly displayOrder?: number | null
+export function isUrgent(t: Task): t is (Task & { urgentAt: number }) {
+  return typeof t.urgentAt === 'number';
 }
+
+export function isNotUrgent(t: Task): boolean {
+  return !isUrgent(t);
+}
+
+export type NewTask = Omit<Task, '_id' | 'complete'>;
 
 export function sid(t: Task): string {
   return t._id.toString();

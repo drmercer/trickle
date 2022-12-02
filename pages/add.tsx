@@ -32,6 +32,7 @@ export default function AddTaskPage() {
       const result = await addTask({
         grantKey,
         text,
+        urgentAt: null, // TODO
       });
       if (result === AddByGrantResult.Success) {
         showAlert('Task added!', 'success');

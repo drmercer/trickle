@@ -3,6 +3,8 @@ import { PlannedTask, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
+import { isUrgentNow, isUrgentSoon } from "../fn/task/view";
+import { useNow } from "../hooks/datetime";
 
 export interface TaskListItemProps {
   task: Task
@@ -13,6 +15,9 @@ export interface TaskListItemProps {
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
   const isDebug = useDebug();
+  const currentTime = useNow();
+  const urgentNow = isUrgentNow(currentTime)(task)
+  const urgentSoon = isUrgentSoon(currentTime)(task)
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
       <TaskText
@@ -21,8 +26,13 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
         {`${isDebug ? `(${task.displayOrder}) ` : ''}${task.text || '"" (nameless task)'}`}
+        {urgentNow ? ' (Urgent!)' : ''}
+        {urgentSoon ? ' (Urgent Soon)' : ''}
       </TaskText>
     </div>
-    {!task.complete && selected && <TaskQuickActionsBar t={task} plan={plannedList} />}
+    {selected && <div>
+      {task.urgentAt && `Urgent at ${new Date(task.urgentAt).toLocaleTimeString()}`}
+      <TaskQuickActionsBar t={task} plan={plannedList} />
+    </div>}
   </div>
 }

@@ -13,6 +13,7 @@ export function fakeTaskUtils(workspaceId: string = TestWorkspace) {
       _id: randomTaskId(),
       workspaceId,
       displayOrder: num,
+      urgentAt: null,
       complete: false,
       text: `Fake Task ${num}`,
       ...params,

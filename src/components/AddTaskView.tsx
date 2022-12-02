@@ -3,6 +3,9 @@ import { useTaskAdd } from "../db/hooks/task";
 import { PlannedTask } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
+import { parseUserDate } from "../utils/userdate";
+
+const UrgentRegex = /u@(?<time>\S+)/;
 
 export interface AddTaskProps {
   workspaceId: string
@@ -19,12 +22,16 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
     const text = newTaskText;
     try {
       setNewTaskText('');
+      const time = UrgentRegex.exec(text)?.groups?.time;
+      const parsed = time ? parseUserDate(time) : undefined;
+      const cleanText = parsed ? text.replace(UrgentRegex, '').trim() : text;
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
-      console.log('Adding task at index', position, { text, displayOrder })
+      console.log('Adding task at index', position, { text, displayOrder, time, parsed })
       await addTask({
         workspaceId,
-        text,
+        text: cleanText,
         displayOrder,
+        urgentAt: parsed?.getTime() ?? null,
       });
     } catch (e) {
       console.error(e);

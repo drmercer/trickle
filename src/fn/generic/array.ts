@@ -7,3 +7,5 @@ export function* range(start: number, end: number, step = 1): Generator<number, 
 export function rangeArr(start: number, end: number, step = 1): number[] {
   return Array.from(range(start, end, step));
 }
+
+export const isNotIn = <T>(arr: readonly T[]) => (el: T) => !arr.includes(el);

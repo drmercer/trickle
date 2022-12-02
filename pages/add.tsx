@@ -1,22 +1,18 @@
 import { useRouter } from "next/router"
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { AddByGrantResult } from "../convex/task/addByGrant";
 import { Alerts } from "../src/components/Alerts";
 import { useTaskAddByGrant } from "../src/db/hooks/task";
 import { useAlerts } from "../src/hooks/alerts";
+import { parseUserDate } from "../src/utils/userdate";
 
 export default function AddTaskPage() {
   const router = useRouter();
   const addTask = useTaskAddByGrant();
   const grantKey = String(router.query.grant || '');
 
-  useEffect(() => {
-    if (!grantKey) {
-      router.replace('/');
-    }
-  }, [grantKey, router]);
-
   const [newTaskText, setNewTaskText] = useState('');
+  const [newTaskUrgentAt, setNewTaskUrgentAt] = useState('');
   const [saving, setSaving] = useState(false);
   const [alerts, showAlert] = useAlerts();
 
@@ -26,13 +22,19 @@ export default function AddTaskPage() {
       showAlert('Task text cannot be empty', 'error');
       return;
     }
+    const urgentAt = parseUserDate(newTaskUrgentAt || '')?.getTime() || null;
+    if (!urgentAt && !!newTaskUrgentAt) {
+      showAlert(`Cannot understand time "${newTaskUrgentAt}" - this is a bug, tell Dan :)`);
+      return;
+    }
     try {
       setNewTaskText('');
+      setNewTaskUrgentAt('');
       setSaving(true);
       const result = await addTask({
         grantKey,
         text,
-        urgentAt: null, // TODO
+        urgentAt,
       });
       if (result === AddByGrantResult.Success) {
         showAlert('Task added!', 'success');
@@ -71,8 +73,21 @@ export default function AddTaskPage() {
       </label>
     </p>
     <p>
-      <button onClick={submit} disabled={!newTaskText}>Submit</button>
-      {saving && <span> Saving...</span>}
+      <label>
+        Urgent at (optional):
+        {' '}
+        <input
+          type="time"
+          value={newTaskUrgentAt}
+          onInput={e => setNewTaskUrgentAt(e.currentTarget.value)}
+          step={60}
+        />
+      </label>
+    </p>
+    <p>
+      <button onClick={submit} disabled={!newTaskText || saving}>
+        {saving ? 'Saving...' : 'Submit'}
+      </button>
     </p>
     <Alerts alerts={alerts} />
   </div>

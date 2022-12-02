@@ -7,11 +7,14 @@ import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
 import { isPlanned, isUnplanned } from '../../../src/types/task';
 import { TaskText } from '../../../src/components/TaskText';
+import { useBumpUrgentTasks } from '../../../src/hooks/urgent';
 
 export default function Focus() {
   const router = useRouter();
   const workspaceId = String(router.query.wid);
   const workspaceUrl = `/workspace/${workspaceId}`;
+
+  useBumpUrgentTasks(workspaceId);
 
   const tasks = useTaskList(workspaceId)?.filter(t => !t.complete);
 

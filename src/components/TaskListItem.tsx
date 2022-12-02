@@ -18,6 +18,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
   const urgentSoon = isUrgentSoon(currentTime)(task)
+  const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
       <TaskText
@@ -26,10 +27,10 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
         {urgentNow && <span className={s.urgent}>
-          {'(Urgent!) '}
+          {`(Urgent! as of ${urgentTimeStr}) `}
         </span>}
         {urgentSoon && <span className={s.urgentSoon}>
-          {'(Urgent Soon) '}
+          {`(Urgent at ${urgentTimeStr}) `}
         </span>}
         {`${isDebug ? `(${task.displayOrder}) ` : ''}${task.text || '"" (nameless task)'}`}
       </TaskText>

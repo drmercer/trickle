@@ -1,16 +1,54 @@
-import { PlannedTask, sid, sortByDisplayOrder, Task, TaskUpdate } from "../../types/task";
+import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, sid, Task, TaskUpdate } from "../../types/task";
+import { arrayEqual } from "../generic/array";
 
-export function moveTasksTo(
-  tasks: Task[],
-  startDisplayOrder: number,
-): TaskUpdate[] {
-  return tasks
+const InitialDisplayOrder = 1024;
+const InitialGap = 1024;
+
+/**
+ * Moves the given tasks to the top of the given plan, but only if they're not already there
+ */
+export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
+  const updates = _moveTasksToTop(plan, moveToTop);
+  if (process.env.NODE_ENV === 'development') {
+    // Check invariant: calling again should do nothing
+    const updatedPlan = applyUpdates(plan, updates).filter(isPlanned);
+    const updatedMoveToTop = applyUpdatesWithoutSorting(moveToTop, updates);
+    const repeatedCallResult = _moveTasksToTop(updatedPlan, updatedMoveToTop);
+    if (repeatedCallResult.length !== 0) {
+      console.error({
+        plan,
+        moveToTop,
+        updates,
+        updatedPlan,
+        updatedMoveToTop,
+        repeatedCallResult,
+      })
+      throw new Error('Failed invariant: moveTasksToTop should produce no updates on a repeat call');
+    }
+  }
+  return updates;
+}
+
+function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
+  const alreadyAtTop = arrayEqual(
+    moveToTop.map(sid),
+    plan.slice(0, moveToTop.length).map(sid),
+  );
+  if (alreadyAtTop) {
+    // The tasks are already at the at top!
+    return [];
+  }
+  const lowestDisplayOrder = plan
+    .find(t => !moveToTop.includes(t))
+    ?.displayOrder ?? InitialDisplayOrder;
+  return moveToTop
     .slice()
-    .sort(sortByDisplayOrder)
-    .map((t, i) => ({
-      ...t,
-      displayOrder: startDisplayOrder + i
-    }))
+    .reverse() // reverse so i increases for earlier tasks
+    .map<TaskUpdate>((u, i) => ({
+      _id: u._id,
+      workspaceId: u.workspaceId,
+      displayOrder: lowestDisplayOrder - i * InitialGap,
+    }), []);
 }
 
 export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: number): TaskUpdate[] {
@@ -35,8 +73,6 @@ export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: num
     destIdx,
     fromIdx,
   });
-  const InitialDisplayOrder = 1024;
-  const InitialGap = 1024;
   const destTask: PlannedTask | undefined = tasks[destIdx];
   const endDisplayOrder = (tasks[tasks.length - 1]?.displayOrder ?? InitialDisplayOrder);
   if (fromIdx === destIdx) {

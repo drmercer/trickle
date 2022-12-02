@@ -8,6 +8,7 @@ import { useTaskList } from '../../../src/db/hooks/task';
 import { isPlanned, isUnplanned, sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import { DebugLinks } from '../../../src/components/DebugLinks';
+import { useBumpUrgentTasks } from '../../../src/hooks/urgent';
 
 export default function WorkspaceIndex() {
   const router = useRouter();
@@ -16,6 +17,8 @@ export default function WorkspaceIndex() {
   useEffect(() => {
     rememberWorkspace(workspaceId);
   }, [workspaceId])
+
+  useBumpUrgentTasks(workspaceId);
 
   const tasks = useTaskList(workspaceId);
 

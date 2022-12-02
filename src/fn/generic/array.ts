@@ -9,3 +9,16 @@ export function rangeArr(start: number, end: number, step = 1): number[] {
 }
 
 export const isNotIn = <T>(arr: readonly T[]) => (el: T) => !arr.includes(el);
+
+export function arrayEqual<T>(a: readonly T[], b: readonly T[]) {
+  const aLength = a.length;
+  if (aLength !== b.length) {
+    return false;
+  }
+  for (let i = 0; i < a.length; i++) {
+    if (a[i] !== b[i]) {
+      return false;
+    }
+  }
+  return true;
+}

@@ -1,13 +1,13 @@
 import { isUrgentNow } from './../fn/task/view';
-import { useTaskList, useTaskUpdates } from "../db/hooks/task";
+import { useOpenTasks, usePlannedTasks, useTaskUpdates } from "../db/hooks/task";
 import { useNow } from "./datetime";
 import { useEffect, useMemo } from 'react';
-import { applyUpdates, isPlanned, isUrgent, TaskUpdate } from '../types/task';
-import { moveTasksToTop, moveTaskToIdx } from '../fn/task/plan';
+import { isUrgent } from '../types/task';
+import { moveTasksToTop } from '../fn/task/plan';
 
 export function useBumpUrgentTasks(workspaceId: string): void {
-  const tasks = useTaskList(workspaceId)?.filter(t => !t.complete);
-  const plan = tasks?.filter(isPlanned);
+  const tasks = useOpenTasks(workspaceId);
+  const plan = usePlannedTasks(workspaceId);
   const updateTasks = useTaskUpdates();
 
   const now = useNow();

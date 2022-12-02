@@ -1,14 +1,24 @@
 import { AddByGrantResult } from './../../../convex/task/addByGrant';
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
-import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, isPlanned, NewTask, PlannedTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
-import { useCallback } from 'react';
+import { useCallback, useMemo } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { NewTaskByGrant } from '../../../convex/task/addByGrant';
 
 export function useTaskList(workspaceId: string): Task[] | undefined {
   return useQuery('task/list', workspaceId);
+}
+
+export function useOpenTasks(workspaceId: string): Task[] | undefined {
+  const tasks = useTaskList(workspaceId);
+  return useMemo(() => tasks?.filter(t => !t.complete), [tasks]);
+}
+
+export function usePlannedTasks(workspaceId: string): PlannedTask[] | undefined {
+  const tasks = useOpenTasks(workspaceId);
+  return useMemo(() => tasks?.filter(isPlanned), [tasks]);
 }
 
 export function useTaskAdd(): (params: NewTask) => Promise<unknown> {

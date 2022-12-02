@@ -2,10 +2,10 @@ import { Link } from '../../../src/components/pres/Link';
 import { useRouter } from 'next/router';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../../src/components/TaskQuickActionsBar';
-import { useTaskList } from '../../../src/db/hooks/task';
+import { useOpenTasks, usePlannedTasks } from '../../../src/db/hooks/task';
 import s from './focus.module.css';
 import { DebugLinks } from '../../../src/components/DebugLinks';
-import { isPlanned, isUnplanned } from '../../../src/types/task';
+import { isUnplanned } from '../../../src/types/task';
 import { TaskText } from '../../../src/components/TaskText';
 import { useBumpUrgentTasks } from '../../../src/hooks/urgent';
 
@@ -16,10 +16,10 @@ export default function Focus() {
 
   useBumpUrgentTasks(workspaceId);
 
-  const tasks = useTaskList(workspaceId)?.filter(t => !t.complete);
+  const tasks = useOpenTasks(workspaceId);
+  const plan = usePlannedTasks(workspaceId);
 
   const unplannedCount = tasks?.filter(isUnplanned).length;
-  const plan = tasks?.filter(isPlanned);
   const headTask = plan?.[0];
 
   return (

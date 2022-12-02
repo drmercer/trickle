@@ -4,8 +4,8 @@ import { useEffect, useState } from 'react';
 import { AddTaskView } from '../../../src/components/AddTaskView';
 import { TaskList } from '../../../src/components/TaskList';
 import { TaskListItem } from '../../../src/components/TaskListItem';
-import { useTaskList } from '../../../src/db/hooks/task';
-import { isPlanned, isUnplanned, sid, Task } from '../../../src/types/task';
+import { useOpenTasks, usePlannedTasks, useTaskList } from '../../../src/db/hooks/task';
+import { isUnplanned, sid, Task } from '../../../src/types/task';
 import { rememberWorkspace } from '../../../src/utils/rememberworkspace';
 import { DebugLinks } from '../../../src/components/DebugLinks';
 import { useBumpUrgentTasks } from '../../../src/hooks/urgent';
@@ -20,11 +20,8 @@ export default function WorkspaceIndex() {
 
   useBumpUrgentTasks(workspaceId);
 
-  const tasks = useTaskList(workspaceId);
-
-  const planned = tasks?.filter(t => !t.complete).filter(isPlanned);
-  const unplanned = tasks?.filter(t => !t.complete).filter(isUnplanned);
-  const completed = tasks?.filter(t => t.complete);
+  const planned = usePlannedTasks(workspaceId);
+  const unplanned = useOpenTasks(workspaceId)?.filter(isUnplanned);
 
   const cannotFocusYet = !!planned && !planned.length;
 
@@ -77,15 +74,6 @@ export default function WorkspaceIndex() {
         ))}
       </ul> : <p>Loading...</p>}
       {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}
-      <h2>
-        Completed tasks
-      </h2>
-      <details style={{ marginTop: 20 }}>
-        <summary>Completed tasks:</summary>
-        <ul>
-          {completed?.map(t => <li key={sid(t)}>{t.text || '"" (nameless)'}</li>)}
-        </ul>
-      </details>
     </div>
   )
 }

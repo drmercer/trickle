@@ -26,17 +26,18 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         style={{ textDecoration: task.complete ? 'line-through' : '' }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
+        {isDebug && `(${task.displayOrder}) `}
+        {task.text || '"" (nameless task)'}
         {urgentNow && <span className={s.urgent}>
-          {`(Urgent! as of ${urgentTimeStr}) `}
+          {` (Urgent! as of ${urgentTimeStr})`}
         </span>}
         {urgentSoon && <span className={s.urgentSoon}>
-          {`(Urgent at ${urgentTimeStr}) `}
+          {` (Urgent at ${urgentTimeStr})`}
         </span>}
-        {`${isDebug ? `(${task.displayOrder}) ` : ''}${task.text || '"" (nameless task)'}`}
       </TaskText>
     </div>
     {selected && <div>
-      {task.urgentAt && `Urgent at ${new Date(task.urgentAt).toLocaleTimeString()}`}
+      {task.urgentAt && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} plan={plannedList} />
     </div>}
   </div>

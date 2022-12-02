@@ -25,9 +25,13 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         style={{ textDecoration: task.complete ? 'line-through' : '' }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
+        {urgentNow && <span className={s.urgent}>
+          {'(Urgent!) '}
+        </span>}
+        {urgentSoon && <span className={s.urgentSoon}>
+          {'(Urgent Soon) '}
+        </span>}
         {`${isDebug ? `(${task.displayOrder}) ` : ''}${task.text || '"" (nameless task)'}`}
-        {urgentNow ? ' (Urgent!)' : ''}
-        {urgentSoon ? ' (Urgent Soon)' : ''}
       </TaskText>
     </div>
     {selected && <div>

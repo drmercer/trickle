@@ -1,5 +1,5 @@
 import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, sid, Task, TaskUpdate } from "../../types/task";
-import { arrayEqual } from "../generic/array";
+import { arrayEqual, isNotIn } from "../generic/array";
 
 const InitialDisplayOrder = 1024;
 const InitialGap = 1024;
@@ -11,11 +11,17 @@ export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly
   const updates = _moveTasksToTop(plan, moveToTop);
   if (process.env.NODE_ENV === 'development') {
     // Check invariant: calling again should do nothing
-    const updatedPlan = applyUpdates(plan, updates).filter(isPlanned);
+
+    const planTasks: readonly Task[] = plan; // necessary to loosen type
+    // concat moveToTop at end so that we verify they actually move all the way to the top
+    const allTasks = planTasks.filter(isNotIn(moveToTop)).concat(moveToTop);
+
+    const updatedPlan = applyUpdates(allTasks, updates).filter(isPlanned);
     const updatedMoveToTop = applyUpdatesWithoutSorting(moveToTop, updates);
     const repeatedCallResult = _moveTasksToTop(updatedPlan, updatedMoveToTop);
+
     if (repeatedCallResult.length !== 0) {
-      console.error({
+      console.error('moveTasksToTop invariant failed', {
         plan,
         moveToTop,
         updates,
@@ -47,7 +53,7 @@ function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[
     .map<TaskUpdate>((u, i) => ({
       _id: u._id,
       workspaceId: u.workspaceId,
-      displayOrder: lowestDisplayOrder - i * InitialGap,
+      displayOrder: lowestDisplayOrder - (i + 1) * InitialGap,
     }), []);
 }
 

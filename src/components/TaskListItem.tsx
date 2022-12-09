@@ -30,7 +30,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         {urgentNow && <span className={s.urgent}>
           {` (Urgent! as of ${urgentTimeStr})`}
         </span>}
-        {task.urgentAt && <span className={s.urgentSoon}>
+        {!urgentNow && task.urgentAt && <span className={s.urgentSoon}>
           {` (Urgent at ${urgentTimeStr})`}
         </span>}
       </TaskText>

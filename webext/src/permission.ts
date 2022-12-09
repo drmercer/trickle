@@ -43,7 +43,7 @@ export async function registerContentScriptsForOrigin(url: string): Promise<void
       ],
       js: ['src/content.js'],
       world: 'ISOLATED',
-      runAt: 'document_start',
+      runAt: 'document_end',
       persistAcrossSessions: true,
     }
   ]);

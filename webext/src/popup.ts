@@ -38,8 +38,8 @@ async function loadDataStore(): Promise<DataStore> {
   ]);
   // load content script statuses
   const sitesWithContentScripts = Object.keys(storage.siteSettings).filter(origin => {
-    return !scripts.find(s => s.id === 'notificationintercept_' + encodeURIComponent(origin)) ||
-      !scripts.find(s => s.id === 'content_' + encodeURIComponent(origin))
+    return scripts.find(s => s.id === 'notificationintercept_' + encodeURIComponent(origin)) &&
+      scripts.find(s => s.id === 'content_' + encodeURIComponent(origin))
   })
   return {
     currentSite,

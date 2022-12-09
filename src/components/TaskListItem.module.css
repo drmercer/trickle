@@ -3,7 +3,7 @@
 }
 
 .urgent {
-  color: darkred;
+  color: var(--color-alert);
   font-weight: bold;
 }
 

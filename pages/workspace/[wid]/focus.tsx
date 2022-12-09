@@ -8,6 +8,8 @@ import { DebugLinks } from '../../../src/components/DebugLinks';
 import { isUnplanned } from '../../../src/types/task';
 import { TaskText } from '../../../src/components/TaskText';
 import { useBumpUrgentTasks } from '../../../src/hooks/urgent';
+import { useNow } from '../../../src/hooks/datetime';
+import { isUrgentNow } from '../../../src/fn/task/view';
 
 export default function Focus() {
   const router = useRouter();
@@ -18,6 +20,8 @@ export default function Focus() {
 
   const tasks = useOpenTasks(workspaceId);
   const plan = usePlannedTasks(workspaceId);
+
+  const now = useNow();
 
   const unplannedCount = tasks?.filter(isUnplanned).length;
   const headTask = plan?.[0];
@@ -40,7 +44,10 @@ export default function Focus() {
           No more planned tasks! Exit focus mode to continue.
         </div>}
         {headTask && <div className={s.focusTask}>
-          <TaskText className={s.focusTaskTitle}>{headTask?.text ?? 'Loading...'}</TaskText>
+          <TaskText className={s.focusTaskTitle}>{headTask.text ?? 'Loading...'}</TaskText>
+          {isUrgentNow(now)(headTask) && <p className={s.urgent}>
+            Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
+          </p>}
           <TaskQuickActionsBar t={headTask} plan={plan} />
         </div>}
       </main>

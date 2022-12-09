@@ -25,6 +25,11 @@
   opacity: .8;
 }
 
+.urgent {
+  color: var(--color-alert);
+  font-weight: bold;
+}
+
 .footer {
   text-align: end;
 }

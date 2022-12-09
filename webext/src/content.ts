@@ -8,6 +8,8 @@ window.onmessage = (e) => {
 
 const iframe = document.createElement('iframe');
 iframe.style.border = 'none';
+iframe.style.width = '100%';
+iframe.style.height = '100%';
 iframe.src = chrome.runtime.getURL('src/screenedsite.html');
 
 const dialog = document.createElement('dialog');
@@ -21,7 +23,8 @@ dialog.style.appearance = 'none';
 dialog.style.border = 'none';
 dialog.style.margin = '0';
 dialog.style.padding = '0';
+dialog.style.overflow = 'hidden';
 dialog.appendChild(iframe);
-(document.body || document).appendChild(dialog);
+document.body.appendChild(dialog);
 
 dialog.showModal();

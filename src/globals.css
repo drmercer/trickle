@@ -30,6 +30,7 @@ a {
 :root {
   color-scheme: light;
   --color-bg: white;
+  --color-bg-1: hsl(192deg 100% 95%);
   --color-text: #222;
   --color-accent: hsl(192deg 89% 33%);
   --color-alert: hsl(0, 100%, 27%);
@@ -38,6 +39,7 @@ a {
 @media (prefers-color-scheme: dark) {
   :root {
     --color-bg: black;
+    --color-bg-1: hsl(192deg 40% 40%);
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);

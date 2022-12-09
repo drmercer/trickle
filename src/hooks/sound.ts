@@ -1,21 +1,31 @@
-import { useEffect, useMemo } from "react";
+import { useCallback, useEffect, useRef } from "react";
 
 export function useSoundEffect(
   url: string,
   loop: boolean = false,
 ): () => void {
-  const audio = useMemo(() => new Audio(), []);
+  const audioRef = useRef<HTMLAudioElement>();
+
+  const getAudio = useCallback((): HTMLAudioElement => {
+    if (!audioRef.current) {
+      audioRef.current = new Audio();
+    }
+    return audioRef.current;
+  }, [])
 
   useEffect(() => {
+    const audio = getAudio();
     audio.src = url;
     audio.load();
-  }, [audio, url]);
+  }, [getAudio, url]);
 
   useEffect(() => {
+    const audio = getAudio();
     audio.loop = loop;
-  }, [audio, loop]);
+  }, [getAudio, loop]);
 
   return () => {
+    const audio = getAudio();
     audio.play();
   }
 }

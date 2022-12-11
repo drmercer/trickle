@@ -3,5 +3,10 @@
   "team": "drmercer",
   "prodUrl": "https://formal-heron-494.convex.cloud",
   "functions": "convex/",
-  "authInfo": []
+  "authInfo": [
+    {
+      "domain": "https://trickle.us.auth0.com/",
+      "applicationID": "eEm9RNl9kyql0fC3QbREn5N5g1XJ2Wqx"
+    }
+  ]
 }

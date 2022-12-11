@@ -1,11 +1,8 @@
 import '../src/globals.css'
 import type { AppProps } from 'next/app'
 
-import { ConvexProvider, ConvexReactClient } from 'convex/react'
-import clientConfig from '../convex/_generated/clientConfig'
 import Head from 'next/head';
-
-const convex = new ConvexReactClient(clientConfig);
+import { AppProviders } from '../src/components/AppProviders';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const title = 'Trickle';
@@ -16,7 +13,7 @@ function MyApp({ Component, pageProps }: AppProps) {
   const webUrl = 'https://trickle.danmercer.net/'
 
   return (
-    <ConvexProvider client={convex}>
+    <AppProviders>
       <Head>
         <title>☔ Trickle</title>
         <meta
@@ -56,7 +53,7 @@ function MyApp({ Component, pageProps }: AppProps) {
         <link rel="apple-touch-icon" sizes="167x167" href="/icons/touch-icon-ipad-retina.png" /> */}
       </Head>
       <Component {...pageProps} />
-    </ConvexProvider>
+    </AppProviders>
   )
 }
 

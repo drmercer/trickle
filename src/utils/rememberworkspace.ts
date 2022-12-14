@@ -22,13 +22,6 @@ function loadRememberedWorkspacesList(): string[] {
   }
 }
 
-export function rememberWorkspace(workspaceId: string) {
-  const workspaces = getRememberedWorkspaces();
-  if (!workspaces.includes(workspaceId)) {
-    setRememberedWorkspaces(workspaces.concat([workspaceId]));
-  }
-}
-
 function setRememberedWorkspaces(workspaceIds: string[]) {
   localStorage.setItem(RememberedWorkspacesKey, JSON.stringify(workspaceIds));
 }

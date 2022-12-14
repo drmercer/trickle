@@ -15,8 +15,7 @@ export function Index() {
     <div>
       <h1>Welcome to trickle</h1>
       <p>You are logged in as <strong>{user.name ?? 'Unknown'}</strong> <button onClick={logOut}>Log out</button></p>
-      <p>Click the button below to create a new workspace and get started!</p>
-      <Link href='/workspace/new'>New Workspace</Link>
+      <p>🚧 Under construction 🚧</p>
       {!!workspaces.length && <>
         <h2>Legacy workspaces</h2>
         <ul>

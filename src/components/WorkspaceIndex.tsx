@@ -1,12 +1,11 @@
 import { Link } from './pres/Link';
 import { useRouter } from 'next/router';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
 import { TaskListItem } from './TaskListItem';
 import { useOpenTasks, usePlannedTasks } from '../db/hooks/task';
 import { isUnplanned, sid, Task } from '../types/task';
-import { rememberWorkspace } from '../utils/rememberworkspace';
 import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasks } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
@@ -15,10 +14,6 @@ export default function WorkspaceIndex() {
   const router = useRouter();
   const workspaceId = String(router.query.wid);
   const { user } = useAuthedUser();
-
-  useEffect(() => {
-    rememberWorkspace(workspaceId);
-  }, [workspaceId])
 
   useBumpUrgentTasks(workspaceId);
 

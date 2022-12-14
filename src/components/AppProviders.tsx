@@ -3,12 +3,13 @@ import { ConvexProvider, ConvexReactClient } from 'convex/react'
 import clientConfig from "../../convex/_generated/clientConfig";
 import convexConfig from "../../convex.json";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
+import { API } from "../../convex/_generated/api";
 
 export interface AppProvidersProps {
   children: ReactNode
 }
 
-const convex = new ConvexReactClient(clientConfig);
+const convex = new ConvexReactClient<API>(clientConfig);
 
 export function AppProviders({ children }: AppProvidersProps) {
   return <Auth0Provider
@@ -35,12 +36,17 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
       if (isAuthenticated) {
         const idTokenClaims = await getIdTokenClaims()
         const token = idTokenClaims?.__raw
-        console.log({ token });
         if (!token) {
           console.error('isAuthenticated is true, but no ID token found!');
           convex.clearAuth();
         } else {
-          convex.setAuth(token)
+          convex.setAuth(token);
+          const createUser = convex.mutation('user/create');
+          try {
+            await createUser()
+          } catch (e) {
+            console.error(`Failed to get/create convex user :(`, e);
+          }
         }
       } else {
         convex.clearAuth();

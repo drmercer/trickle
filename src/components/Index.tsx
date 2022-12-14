@@ -18,7 +18,7 @@ export function Index() {
       <p>Click the button below to create a new workspace and get started!</p>
       <Link href='/workspace/new'>New Workspace</Link>
       {!!workspaces.length && <>
-        <h2>My workspaces</h2>
+        <h2>Legacy workspaces</h2>
         <ul>
           {workspaces.map(wid =>
             <li key={wid}>

@@ -18,7 +18,6 @@ const _useSafeEffect: typeof useEffect = function (effect, deps) {
     };
     const now = Date.now();
     info.lastCallTimes = info.lastCallTimes.concat([now]).filter(t => t > Date.now() - 5000);
-    console.log('Last call times', info.lastCallTimes);
     if (info.lastCallTimes.length >= 20) {
       console.error('Effect is being called suspiciously often! (20 times in 5 seconds)');
       alert('An effect is being called suspiciously often! (20 times in 5 seconds)');

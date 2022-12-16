@@ -19,6 +19,9 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
   const addTask = useTaskAdd();
   async function addAtIndex(position: number | undefined) {
     const text = newTaskText;
+    if (text === 'throw an error please') {
+      throw new Error('test error because user said to');
+    }
     try {
       setNewTaskText('');
       const time = UrgentRegex.exec(text)?.groups?.time;

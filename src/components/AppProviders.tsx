@@ -17,6 +17,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     clientId={convexConfig.authInfo[0].applicationID}
     redirectUri={process.env.NEXT_PUBLIC_ORIGIN}
     cacheLocation="localstorage"
+    useRefreshTokens={true}
   >
     <MaybeAuthedConvexProvider>
       {children}

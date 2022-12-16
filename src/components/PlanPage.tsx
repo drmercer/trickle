@@ -6,13 +6,13 @@ import { TaskListItem } from './TaskListItem';
 import { useOpenTasks, usePlannedTasks } from '../db/hooks/task';
 import { isUnplanned, sid, Task } from '../types/task';
 import { DebugLinks } from './DebugLinks';
-import { useBumpUrgentTasks } from '../hooks/urgent';
+import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
 
 export default function PlanPage() {
   const { user } = useAuthedUser();
 
-  useBumpUrgentTasks();
+  useBumpUrgentTasksWithSoundAndNotification();
 
   const planned = usePlannedTasks();
   const unplanned = useOpenTasks()?.filter(isUnplanned);

@@ -2,26 +2,15 @@ import { isUrgentNow } from './../fn/task/view';
 import { useOpenTasks, usePlannedTasks, useTaskUpdates } from "../db/hooks/task";
 import { useNow } from "./datetime";
 import { useMemo } from 'react';
-import { isUrgent } from '../types/task';
+import { isUrgent, Task } from '../types/task';
 import { moveTasksToTop } from '../fn/task/plan';
 import { useSafeEffect } from './debug';
 import { useSoundEffect } from './sound';
 
-export function useBumpUrgentTasks(playSound = true): void {
+export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
   const tasks = useOpenTasks();
   const plan = usePlannedTasks();
   const updateTasks = useTaskUpdates();
-
-  /*
-   * Source: https://opengameart.org/content/short-alarm
-   * Some other CC0 sound effect options:
-   * https://opengameart.org/content/ui-sounds-0
-   * https://opengameart.org/content/doorbell-ring
-   * https://opengameart.org/content/church-bell
-   * https://opengameart.org/content/warning-noise
-   * https://opengameart.org/content/alarm-1
-  */
-  const playSoundEffect = useSoundEffect('/alarm.ogg');
 
   const now = useNow();
 
@@ -37,10 +26,34 @@ export function useBumpUrgentTasks(playSound = true): void {
       const updates = moveTasksToTop(plan, urgent);
       if (updates.length) {
         updateTasks(updates);
-        if (playSound) {
-          playSoundEffect();
-        }
+        callback?.(urgent[0]);
       }
     }
   }, [updateTasks, urgent, plan])
+}
+
+export function useBumpUrgentTasksWithSoundAndNotification(): void {
+  /*
+   * Source: https://opengameart.org/content/short-alarm
+   * Some other CC0 sound effect options:
+   * https://opengameart.org/content/ui-sounds-0
+   * https://opengameart.org/content/doorbell-ring
+   * https://opengameart.org/content/church-bell
+   * https://opengameart.org/content/warning-noise
+   * https://opengameart.org/content/alarm-1
+  */
+  const playSoundEffect = useSoundEffect('/alarm.ogg');
+
+  useBumpUrgentTasks(async (topTask) => {
+    playSoundEffect();
+    // Fire notification, if possible (Notification is undefined on mobile)
+    const permission = await window.Notification?.requestPermission();
+    if (permission === 'granted') {
+      new Notification('Urgent task: ' + topTask.text, {
+        body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),
+        requireInteraction: true,
+        timestamp: topTask.urgentAt || 0,
+      });
+    }
+  })
 }

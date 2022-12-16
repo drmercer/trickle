@@ -1,5 +1,4 @@
 import { Link } from '../../src/components/pres/Link';
-import { useRouter } from 'next/router';
 import { AddTaskView } from '../../src/components/AddTaskView';
 import { TaskQuickActionsBar } from '../../src/components/TaskQuickActionsBar';
 import { useOpenTasks, usePlannedTasks } from '../../src/db/hooks/task';
@@ -7,14 +6,13 @@ import s from './index.module.css';
 import { DebugLinks } from '../../src/components/DebugLinks';
 import { isUnplanned } from '../../src/types/task';
 import { TaskText } from '../../src/components/TaskText';
-import { useBumpUrgentTasks } from '../../src/hooks/urgent';
+import { useBumpUrgentTasksWithSoundAndNotification } from '../../src/hooks/urgent';
 import { useNow } from '../../src/hooks/datetime';
 import { isUrgentNow } from '../../src/fn/task/view';
 
 export default function Focus() {
-  const router = useRouter();
 
-  useBumpUrgentTasks();
+  useBumpUrgentTasksWithSoundAndNotification();
 
   const tasks = useOpenTasks();
   const plan = usePlannedTasks();

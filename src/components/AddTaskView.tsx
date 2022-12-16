@@ -8,12 +8,11 @@ import { parseUserDate } from "../utils/userdate";
 const UrgentRegex = /u@(?<time>\S+)/;
 
 export interface AddTaskProps {
-  workspaceId: string
   currentPlan: PlannedTask[]
   defaultText?: string
 }
 
-export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskProps) {
+export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
 
@@ -28,7 +27,6 @@ export function AddTaskView({ workspaceId, defaultText, currentPlan }: AddTaskPr
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
       console.log('Adding task at index', position, { text, displayOrder, time, parsed })
       await addTask({
-        workspaceId,
         text: cleanText,
         displayOrder,
         urgentAt: parsed?.getTime() ?? null,

@@ -2,7 +2,7 @@ import { Grant, grantIdByKey } from '../../src/types/grant';
 import type { NewTask, Task } from '../../src/types/task';
 import { mutation } from "../_generated/server";
 
-export interface NewTaskByGrant extends Omit<NewTask, 'workspaceId' | 'displayOrder'> {
+export interface NewTaskByGrant extends Omit<NewTask, 'displayOrder'> {
   grantKey: string
 }
 
@@ -17,12 +17,13 @@ export default mutation(async ({ db }, { grantKey, ...newTask }: NewTaskByGrant)
   if (!grant) {
     return AddByGrantResult.InvalidGrantKey;
   }
-  const message: Omit<Task, '_id'> = {
-    ...newTask,
-    workspaceId: grant.workspaceId,
-    displayOrder: null,
-    urgentAt: null,
-  };
-  await db.insert("tasks", message);
-  return AddByGrantResult.Success;
+  // const message: Omit<Task, '_id'> = {
+  //   ...newTask,
+  //   displayOrder: null,
+  //   urgentAt: null,
+  // };
+  // await db.insert("tasks", message);
+  // return AddByGrantResult.Success;
+  // TODO user grants
+  return AddByGrantResult.InvalidGrantKey;
 });

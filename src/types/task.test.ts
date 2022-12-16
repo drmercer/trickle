@@ -1,8 +1,10 @@
+import { Id } from "../../convex/_generated/dataModel";
 import { Task, randomTaskId, PlannedTask } from "./task";
+import { UserId } from "./user";
 
-export const TestWorkspace = 'TestWorkspaceId1234';
+export const TestUserId: UserId = new Id('users', '1234567890');
 
-export function fakeTaskUtils(workspaceId: string = TestWorkspace) {
+export function fakeTaskUtils() {
   let counter = 0;
 
   function fakeTask(): Task
@@ -11,7 +13,7 @@ export function fakeTaskUtils(workspaceId: string = TestWorkspace) {
     const num = counter++;
     const defaults: Task = {
       _id: randomTaskId(),
-      workspaceId,
+      ownerId: TestUserId,
       displayOrder: num,
       urgentAt: null,
       complete: false,

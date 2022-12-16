@@ -52,7 +52,6 @@ function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[
     .reverse() // reverse so i increases for earlier tasks
     .map<TaskUpdate>((u, i) => ({
       _id: u._id,
-      workspaceId: u.workspaceId,
       displayOrder: lowestDisplayOrder - (i + 1) * InitialGap,
     }), []);
 }
@@ -65,7 +64,6 @@ export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: n
   return [
     {
       _id: targetTask._id,
-      workspaceId: targetTask.workspaceId,
       displayOrder: newDisplayOrder,
     }
   ];

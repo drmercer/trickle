@@ -7,27 +7,28 @@ import { useCallback, useMemo } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { NewTaskByGrant } from '../../../convex/task/addByGrant';
 
-export function useTaskList(workspaceId: string): Task[] | undefined {
-  return useQuery('task/list', workspaceId);
+export function useTaskList(): Task[] | undefined {
+  return useQuery('task/list');
 }
 
-export function useOpenTasks(workspaceId: string): Task[] | undefined {
-  const tasks = useTaskList(workspaceId);
+export function useOpenTasks(): Task[] | undefined {
+  const tasks = useTaskList();
   return useMemo(() => tasks?.filter(t => !t.complete), [tasks]);
 }
 
-export function usePlannedTasks(workspaceId: string): PlannedTask[] | undefined {
-  const tasks = useOpenTasks(workspaceId);
+export function usePlannedTasks(): PlannedTask[] | undefined {
+  const tasks = useOpenTasks();
   return useMemo(() => tasks?.filter(isPlanned), [tasks]);
 }
 
 export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
   return useMutation('task/add').withOptimisticUpdate((localStore, params: NewTask) => {
-    transformQueryIfLoaded(localStore, 'task/list', [params.workspaceId], (currentList): Task[] => {
+    transformQueryIfLoaded(localStore, 'task/list', [], (currentList): Task[] => {
       return [
         ...currentList,
         {
           _id: randomTaskId(),
+          ownerId: currentList[0]?.ownerId!, // TODO clean this up someday - maybe don't even send ownerId to client? Or something
           ...params,
           displayOrder: params.displayOrder ?? null,
         },
@@ -43,10 +44,7 @@ export function useTaskAddByGrant(): (params: NewTaskByGrant) => Promise<AddByGr
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
-    const workspaceIds = new Set(updates.map(t => t.workspaceId));
-    for (const workspaceId of workspaceIds) {
-      transformQueryIfLoaded(localStore, 'task/list', [workspaceId], currentList => applyUpdates(currentList, updates));
-    }
+    transformQueryIfLoaded(localStore, 'task/list', [], currentList => applyUpdates(currentList, updates));
   });
 }
 
@@ -58,10 +56,8 @@ export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {
 export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise<unknown> {
   const updateTask = useTaskUpdate();
   const taskId = task._id;
-  const taskWorkspace = task.workspaceId;
   return useCallback((update) => updateTask({
     _id: taskId,
-    workspaceId: taskWorkspace,
     ...update,
-  }), [updateTask, taskId, taskWorkspace]);
+  }), [updateTask, taskId]);
 }

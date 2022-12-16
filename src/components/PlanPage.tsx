@@ -1,5 +1,4 @@
 import { Link } from './pres/Link';
-import { useRouter } from 'next/router';
 import { useState } from 'react';
 import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
@@ -10,15 +9,13 @@ import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasks } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
 
-export default function WorkspaceIndex() {
-  const router = useRouter();
-  const workspaceId = String(router.query.wid);
+export default function PlanPage() {
   const { user } = useAuthedUser();
 
-  useBumpUrgentTasks(workspaceId);
+  useBumpUrgentTasks();
 
-  const planned = usePlannedTasks(workspaceId);
-  const unplanned = useOpenTasks(workspaceId)?.filter(isUnplanned);
+  const planned = usePlannedTasks();
+  const unplanned = useOpenTasks()?.filter(isUnplanned);
 
   const cannotFocusYet = !!planned && !planned.length;
 
@@ -35,25 +32,19 @@ export default function WorkspaceIndex() {
 
   return (
     <div>
-      <h1>
-        Workspaces are retiring
-      </h1>
       <p>
-        You are logged in as this user:
+        You are logged in as <strong>{user?.email ?? 'unknown'}</strong>
       </p>
-      <pre>
-        {JSON.stringify(user, null, 2)}
-      </pre>
       <h1>
-        Workspace tasks list
+        My tasks list
       </h1>
-      <Link href={`/workspace/${workspaceId}/focus`} disabled={cannotFocusYet}>
+      <Link href='/focus' disabled={cannotFocusYet}>
         Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
       </Link>
-      {' | '}
-      <Link href={`/workspace/${workspaceId}/grants`}>
+      {/* {' | '} // TODO user grants
+      <Link href='/grants'>
         Manage access grants
-      </Link>
+      </Link> */}
       {' | '}
       <DebugLinks />
       <h2>
@@ -79,7 +70,7 @@ export default function WorkspaceIndex() {
           </li>
         ))}
       </ul> : <p>Loading...</p>}
-      {planned && <AddTaskView workspaceId={workspaceId} currentPlan={planned} />}
+      {planned && <AddTaskView currentPlan={planned} />}
     </div>
   )
 }

@@ -1,10 +1,9 @@
-import { useRouter } from "next/router";
 import { useState } from "react";
-import { Alerts } from "../../../../src/components/Alerts";
-import { Link } from "../../../../src/components/pres/Link";
-import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../../../src/db/hooks/grants";
-import { useAlerts } from "../../../../src/hooks/alerts";
-import { Grant } from "../../../../src/types/grant";
+import { Alerts } from "../../src/components/Alerts";
+import { Link } from "../../src/components/pres/Link";
+import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../src/db/hooks/grants";
+import { useAlerts } from "../../src/hooks/alerts";
+import { Grant } from "../../src/types/grant";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -17,10 +16,7 @@ async function copyToClipboard(id: string): Promise<boolean> {
 }
 
 export default function GrantsIndex() {
-  const router = useRouter();
-  const workspaceId = String(router.query.wid);
-
-  const grants = useGrantsList(workspaceId);
+  const grants = useGrantsList();
   const addNewGrant = useGrantAdd();
   const revokeGrant = useGrantRevoke();
 
@@ -30,7 +26,6 @@ export default function GrantsIndex() {
   async function addGrant() {
     await addNewGrant({
       name: newGrantName,
-      workspaceId,
     });
   }
 
@@ -44,7 +39,10 @@ export default function GrantsIndex() {
 
   return <div>
     <p>
-      Anyone with the <strong>key</strong> of a grant can use that grant to access your workspace.
+      <strong>NOTE:</strong> Grants are broken right now and need to be updated to work with users
+    </p>
+    <p>
+      Anyone with the <strong>key</strong> of a grant can use that grant to access your plan.
     </p>
     {!grants && <p>Loading...</p>}
     {grants && !grants.length && <p>No grants yet!</p>}
@@ -52,7 +50,7 @@ export default function GrantsIndex() {
       {grants?.map((g) =>
         <li key={g._id.toString()}>
           {g.name + ' '}
-          <button onClick={() => revokeGrant({ id: g._id, workspaceId })}>Revoke</button>
+          <button onClick={() => revokeGrant({ id: g._id })}>Revoke</button>
           {' '}
           <button onClick={() => copyKey(g)}>Copy key</button>
           {' '}

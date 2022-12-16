@@ -11,10 +11,10 @@ export function grantIdByKey(key: string): GrantId {
   return new Id('grants', key);
 }
 
+// TODO user grants
 export interface Grant {
   readonly _id: GrantId
   readonly name: string
-  readonly workspaceId: string
 }
 
 export type NewGrant = Omit<Grant, '_id'>;

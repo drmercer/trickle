@@ -1,3 +1,4 @@
+import { UserId } from './user';
 import type { GenericId } from 'convex/values';
 import { Id } from "../../convex/_generated/dataModel"
 
@@ -10,7 +11,7 @@ export function randomTaskId(): TaskId {
 export interface Task {
   readonly _id: TaskId
   readonly text: string
-  readonly workspaceId: string
+  readonly ownerId: UserId;
   readonly displayOrder: number | null
   readonly urgentAt: number | null
   readonly complete?: boolean
@@ -36,14 +37,13 @@ export function isNotUrgent(t: Task): boolean {
   return !isUrgent(t);
 }
 
-export type NewTask = Omit<Task, '_id' | 'complete'>;
+export type NewTask = Omit<Task, '_id' | 'complete' | 'ownerId'>;
 
 export function sid(t: Task): string {
   return t._id.toString();
 }
 
-// This has to include the workspaceId for optimistic updates to work...
-export type TaskUpdate = Partial<Task> & Pick<Task, '_id' | 'workspaceId'>;
+export type TaskUpdate = Partial<Task> & Pick<Task, '_id'>;
 
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (b.displayOrder === null) {

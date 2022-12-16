@@ -7,9 +7,9 @@ import { moveTasksToTop } from '../fn/task/plan';
 import { useSafeEffect } from './debug';
 import { useSoundEffect } from './sound';
 
-export function useBumpUrgentTasks(workspaceId: string, playSound = true): void {
-  const tasks = useOpenTasks(workspaceId);
-  const plan = usePlannedTasks(workspaceId);
+export function useBumpUrgentTasks(playSound = true): void {
+  const tasks = useOpenTasks();
+  const plan = usePlannedTasks();
   const updateTasks = useTaskUpdates();
 
   /*

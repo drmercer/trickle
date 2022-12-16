@@ -10,5 +10,7 @@ export function DebugLinks() {
     {' | '}
     {/* The unique ID in this URL is the client ID, which is public, so this is okay */}
     <Link href='https://manage.auth0.com/dashboard/us/trickle/applications/eEm9RNl9kyql0fC3QbREn5N5g1XJ2Wqx/settings' target='_blank'>Auth0</Link>
+    {' | '}
+    <Link href='https://dashboard.convex.dev/drmercer/work-queue/youthful-alpaca-451/data' target='_blank'>Convex (dev)</Link>
   </>
 }

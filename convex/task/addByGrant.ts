@@ -19,9 +19,8 @@ export default mutation(async ({ db }, { grantKey, ...newTask }: NewTaskByGrant)
   }
   const message: Omit<Task, '_id'> = {
     ownerId: grant.ownerId,
-    ...newTask,
     displayOrder: null,
-    urgentAt: null,
+    ...newTask,
   };
   await db.insert("tasks", message);
   return AddByGrantResult.Success;

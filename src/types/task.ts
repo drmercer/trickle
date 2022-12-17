@@ -43,7 +43,7 @@ export function sid(t: Task): string {
   return t._id.toString();
 }
 
-export type TaskUpdate = Partial<Task> & Pick<Task, '_id'>;
+export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
 
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (b.displayOrder === null) {

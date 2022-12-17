@@ -5,6 +5,7 @@ import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
 import { isUrgentNow, isUrgentSoon } from "../fn/task/view";
 import { useNow } from "../hooks/datetime";
+import { taskLink } from "../fn/task/link";
 
 export interface TaskListItemProps {
   task: Task
@@ -18,6 +19,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
   const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
+  const [text, link] = taskLink(task.text);
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
       <TaskText
@@ -26,7 +28,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
         {isDebug && `(${task.displayOrder}) `}
-        {task.text || '"" (nameless task)'}
+        {text || '"" (nameless task)'}
         {urgentNow && <span className={s.urgent}>
           {` (Urgent! as of ${urgentTimeStr})`}
         </span>}
@@ -34,6 +36,9 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
           {` (Urgent at ${urgentTimeStr})`}
         </span>}
       </TaskText>
+      {link && <a href={link} target='_blank' rel='noreferrer'>
+        🔗
+      </a>}
     </div>
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}

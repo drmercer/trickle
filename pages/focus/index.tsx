@@ -9,6 +9,7 @@ import { TaskText } from '../../src/components/TaskText';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../src/hooks/urgent';
 import { useNow } from '../../src/hooks/datetime';
 import { isUrgentNow } from '../../src/fn/task/view';
+import { taskLink } from '../../src/fn/task/link';
 
 export default function Focus() {
 
@@ -21,6 +22,7 @@ export default function Focus() {
 
   const unplannedCount = tasks?.filter(isUnplanned).length;
   const headTask = plan?.[0];
+  const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
   return (
     <section className={s.page}>
@@ -40,7 +42,9 @@ export default function Focus() {
           No more planned tasks! Exit focus mode to continue.
         </div>}
         {headTask && <div className={s.focusTask}>
-          <TaskText className={s.focusTaskTitle}>{headTask.text ?? 'Loading...'}</TaskText>
+          <a href={link} target='_blank' rel='noreferrer'>
+            <TaskText className={s.focusTaskTitle}>{headTaskText ?? 'Loading...'}</TaskText>
+          </a>
           {isUrgentNow(now)(headTask) && <p className={s.urgent}>
             Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
           </p>}

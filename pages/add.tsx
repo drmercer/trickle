@@ -39,6 +39,7 @@ export default function AddTaskPage() {
       if (result === AddByGrantResult.Success) {
         showAlert('Task added!', 'success');
       } else if (result === AddByGrantResult.InvalidGrantKey) {
+        console.error('Invalid grant key');
         showAlert('Failed to add task :(', 'error');
         setNewTaskText(text);
       }

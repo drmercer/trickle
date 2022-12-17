@@ -41,10 +41,10 @@ export default function PlanPage() {
       <Link href='/focus' disabled={cannotFocusYet}>
         Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
       </Link>
-      {/* {' | '} // TODO user grants
+      {' | '}
       <Link href='/grants'>
         Manage access grants
-      </Link> */}
+      </Link>
       {' | '}
       <DebugLinks />
       <h2>

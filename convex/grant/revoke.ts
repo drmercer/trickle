@@ -1,13 +1,17 @@
-import { GrantId } from './../../src/types/grant';
+import { Grant, GrantId } from './../../src/types/grant';
 import { mutation } from "../_generated/server";
+import { getAuthUser } from '../util/auth';
 
 export interface RevokeGrantParams {
   id: GrantId
 }
 
-export default mutation(({ db }, { id }: RevokeGrantParams) => {
-  if (id.tableName !== "grants") {
-    throw new Error("Invalid grant ID");
+export default mutation(async ({ db, auth }, { id }: RevokeGrantParams) => {
+  const user = await getAuthUser({ db, auth });
+  const g: Grant = await db.get(id);
+  if (!g || !g.ownerId.equals(user._id)) {
+    return;
+  } else {
+    return db.delete(id);
   }
-  return db.delete(id);
 });

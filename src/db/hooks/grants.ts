@@ -1,4 +1,4 @@
-import { GrantId, NewGrant, randomGrantId } from './../../types/grant';
+import { NewGrant, randomGrantId } from './../../types/grant';
 import { useMutation, useQuery } from "../../../convex/_generated/react";
 import { Grant } from "../../types/grant";
 import { transformQueryIfLoaded } from './utils';
@@ -16,6 +16,7 @@ export function useGrantAdd(): (params: NewGrant) => Promise<unknown> {
         ...currentList,
         {
           _id: randomGrantId(),
+          ownerId: currentList[0]?.ownerId!, // TODO clean this up someday - maybe don't even send ownerId to client? Or something
           ...params,
         },
       ];

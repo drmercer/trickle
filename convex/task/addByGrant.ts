@@ -17,13 +17,12 @@ export default mutation(async ({ db }, { grantKey, ...newTask }: NewTaskByGrant)
   if (!grant) {
     return AddByGrantResult.InvalidGrantKey;
   }
-  // const message: Omit<Task, '_id'> = {
-  //   ...newTask,
-  //   displayOrder: null,
-  //   urgentAt: null,
-  // };
-  // await db.insert("tasks", message);
-  // return AddByGrantResult.Success;
-  // TODO user grants
-  return AddByGrantResult.InvalidGrantKey;
+  const message: Omit<Task, '_id'> = {
+    ownerId: grant.ownerId,
+    ...newTask,
+    displayOrder: null,
+    urgentAt: null,
+  };
+  await db.insert("tasks", message);
+  return AddByGrantResult.Success;
 });

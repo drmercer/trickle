@@ -24,7 +24,7 @@ export default function AddTaskPage() {
     }
     const urgentAt = parseUserDate(newTaskUrgentAt || '')?.getTime() || null;
     if (!urgentAt && !!newTaskUrgentAt) {
-      showAlert(`Cannot understand time "${newTaskUrgentAt}" - this is a bug, tell Dan :)`);
+      showAlert(`Cannot understand time "${newTaskUrgentAt}"`);
       return;
     }
     try {
@@ -64,7 +64,7 @@ export default function AddTaskPage() {
           type="text"
           value={newTaskText}
           onInput={e => setNewTaskText(e.currentTarget.value)}
-          onKeyPress={(e) => {
+          onKeyDown={(e) => {
             if (e.key === "Enter") {
               e.preventDefault();
               submit();
@@ -78,10 +78,16 @@ export default function AddTaskPage() {
         Urgent at (optional):
         {' '}
         <input
-          type="time"
+          type="text"
           value={newTaskUrgentAt}
           onInput={e => setNewTaskUrgentAt(e.currentTarget.value)}
-          step={60}
+          placeholder='Example: "1pm"'
+          onKeyDown={(e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              submit();
+            }
+          }}
         />
       </label>
     </p>

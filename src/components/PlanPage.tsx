@@ -4,10 +4,11 @@ import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
 import { TaskListItem } from './TaskListItem';
 import { useOpenTasks, usePlannedTasks } from '../db/hooks/task';
-import { isUnplanned, sid, Task } from '../types/task';
+import { isUnplanned, isUrgent, sid, Task } from '../types/task';
 import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
+import { partition } from '../fn/generic/array';
 
 export default function PlanPage() {
   const { user } = useAuthedUser();
@@ -16,6 +17,7 @@ export default function PlanPage() {
 
   const planned = usePlannedTasks();
   const unplanned = useOpenTasks()?.filter(isUnplanned);
+  const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
 
   const cannotFocusYet = !!planned && !planned.length;
 
@@ -56,10 +58,25 @@ export default function PlanPage() {
         onSelectedChange={setTaskIsSelected}
       /> : <p>Loading...</p>}
       <h2>
+        Scheduled tasks:
+      </h2>
+      {scheduled && planned ? <ul>
+        {scheduled.map(t => (
+          <li key={sid(t)}>
+            <TaskListItem
+              task={t}
+              plannedList={planned}
+              selected={t === selectedTask}
+              onSelectedChange={setTaskIsSelected}
+            />
+          </li>
+        ))}
+      </ul> : <p>Loading...</p>}
+      <h2>
         Unprioritized tasks:
       </h2>
-      {unplanned && planned ? <ul>
-        {unplanned.map(t => (
+      {unscheduled && planned ? <ul>
+        {unscheduled.map(t => (
           <li key={sid(t)}>
             <TaskListItem
               task={t}

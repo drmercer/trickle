@@ -4,12 +4,13 @@ import { TaskQuickActionsBar } from '../../src/components/TaskQuickActionsBar';
 import { useOpenTasks, usePlannedTasks } from '../../src/db/hooks/task';
 import s from './index.module.css';
 import { DebugLinks } from '../../src/components/DebugLinks';
-import { isUnplanned } from '../../src/types/task';
+import { isUnplanned, isUrgent } from '../../src/types/task';
 import { TaskText } from '../../src/components/TaskText';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../src/hooks/urgent';
 import { useNow } from '../../src/hooks/datetime';
 import { isUrgentNow } from '../../src/fn/task/view';
 import { taskLink } from '../../src/fn/task/link';
+import { partition } from '../../src/fn/generic/array';
 
 export default function Focus() {
 
@@ -17,10 +18,13 @@ export default function Focus() {
 
   const tasks = useOpenTasks();
   const plan = usePlannedTasks();
+  const unplanned = tasks?.filter(isUnplanned);
+  const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
 
   const now = useNow();
 
-  const unplannedCount = tasks?.filter(isUnplanned).length;
+  const scheduledCount = scheduled?.length;
+  const unscheduledCount = unscheduled?.length;
   const headTask = plan?.[0];
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
@@ -53,7 +57,7 @@ export default function Focus() {
       </main>
       <footer className={s.footer}>
         <div>
-          {tasks && `${plan?.length} items in your plan, ${unplannedCount} to prioritize later`}
+          {tasks && `${plan?.length} items in your plan, ${scheduledCount ? `${scheduledCount} scheduled, and` : ''} ${unscheduledCount} to prioritize later`}
         </div>
         <AddTaskView currentPlan={plan ?? []} />
       </footer>

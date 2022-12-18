@@ -22,3 +22,16 @@ export function arrayEqual<T>(a: readonly T[], b: readonly T[]) {
   }
   return true;
 }
+
+export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
+  const tru: T[] = [];
+  const fals: T[] = [];
+  for (const t of a) {
+    if (p(t)) {
+      tru.push(t);
+    } else {
+      fals.push(t);
+    }
+  }
+  return [tru, fals];
+}

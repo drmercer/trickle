@@ -5,8 +5,6 @@ import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
 
-const UrgentRegex = /u@(?<time>\S+)/;
-
 export interface AddTaskProps {
   currentPlan: PlannedTask[]
   defaultText?: string
@@ -24,15 +22,13 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
     }
     try {
       setNewTaskText('');
-      const time = UrgentRegex.exec(text)?.groups?.time;
-      const parsed = time ? parseUserDate(time) : undefined;
-      const cleanText = parsed ? text.replace(UrgentRegex, '').trim() : text;
+      const urgentAt = parseUserDate(text)
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
-      console.log('Adding task at index', position, { text, displayOrder, time, parsed })
+      console.log('Adding task at index', position, { text, displayOrder, urgentAt })
       await addTask({
-        text: cleanText,
+        text,
         displayOrder,
-        urgentAt: parsed?.getTime() ?? null,
+        urgentAt: urgentAt?.getTime() ?? null,
       });
     } catch (e) {
       console.error(e);

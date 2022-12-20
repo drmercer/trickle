@@ -18,7 +18,7 @@ export interface TaskListItemProps {
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
   const groupedTasks = useGroupedOpenTasks();
-  const children = groupedTasks?.byParent[sid(task)]?.children;
+  const childrenCount = groupedTasks?.byParent[sid(task)]?.children?.length;
 
   const isDebug = useDebug();
   const currentTime = useNow();
@@ -34,6 +34,9 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
       >
         {isDebug && `(${task.displayOrder}) `}
         {text || '"" (nameless task)'}
+        {childrenCount && <span>
+          {` (${childrenCount} children)`}
+        </span>}
         {urgentNow && <span className={s.urgent}>
           {` (Urgent! as of ${urgentTimeStr})`}
         </span>}
@@ -48,7 +51,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} plan={plannedList} />
-      {children && <div><Link href={`/plan/` + sid(task)}>{children.length} children</Link></div>}
+      {childrenCount && <div><Link href={`/plan/` + sid(task)}>View children</Link></div>}
     </div>}
   </div>
 }

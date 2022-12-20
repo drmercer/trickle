@@ -3,20 +3,26 @@ import { useState } from 'react';
 import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
 import { TaskListItem } from './TaskListItem';
-import { useOpenTasks, usePlannedTasks } from '../db/hooks/task';
-import { isUnplanned, isUrgent, sid, Task } from '../types/task';
+import { useGroupedOpenTasks } from '../db/hooks/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../types/task';
 import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
 import { partition } from '../fn/generic/array';
 
-export default function PlanPage() {
+export interface PlanPageProps {
+  parentId?: string
+}
+
+export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
   const { user } = useAuthedUser();
 
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const planned = usePlannedTasks();
-  const unplanned = useOpenTasks()?.filter(isUnplanned);
+  const groupedTasks = useGroupedOpenTasks();
+  const tasks: Task[] | undefined = parentId === 'root' ? groupedTasks?.root : groupedTasks?.byParent[parentId]?.children;
+  const planned = tasks?.filter(isPlanned);
+  const unplanned = tasks?.filter(isUnplanned);
   const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
 
   const cannotFocusYet = !!planned && !planned.length;

@@ -2,7 +2,7 @@ import { Grant, grantIdByKey } from '../../src/types/grant';
 import type { NewTask, Task } from '../../src/types/task';
 import { mutation } from "../_generated/server";
 
-export interface NewTaskByGrant extends Omit<NewTask, 'displayOrder'> {
+export interface NewTaskByGrant extends Omit<NewTask, 'displayOrder' | 'parentId'> {
   grantKey: string
 }
 
@@ -20,6 +20,7 @@ export default mutation(async ({ db }, { grantKey, ...newTask }: NewTaskByGrant)
   const message: Omit<Task, '_id'> = {
     ownerId: grant.ownerId,
     displayOrder: null,
+    parentId: null, // TODO set parent for grant
     ...newTask,
   };
   await db.insert("tasks", message);

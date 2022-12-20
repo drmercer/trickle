@@ -29,6 +29,7 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
         text,
         displayOrder,
         urgentAt: urgentAt?.getTime() ?? null,
+        parentId: null // TODO specify optional parent
       });
     } catch (e) {
       console.error(e);

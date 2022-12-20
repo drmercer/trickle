@@ -1,11 +1,12 @@
 import { AddByGrantResult } from './../../../convex/task/addByGrant';
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
-import { applyUpdates, isPlanned, NewTask, PlannedTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, GroupedTasks, isPlanned, NewTask, PlannedTask, randomTaskId, sid, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback, useMemo } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { NewTaskByGrant } from '../../../convex/task/addByGrant';
+import { groupTasksByParent } from '../../fn/task/byparent';
 
 export function useTaskList(): Task[] | undefined {
   return useQuery('task/list');
@@ -19,6 +20,14 @@ export function useOpenTasks(): Task[] | undefined {
 export function usePlannedTasks(): PlannedTask[] | undefined {
   const tasks = useOpenTasks();
   return useMemo(() => tasks?.filter(isPlanned), [tasks]);
+}
+
+export function useGroupedOpenTasks(): GroupedTasks | undefined {
+  const tasks = useOpenTasks();
+  if (!tasks) {
+    return undefined;
+  }
+  return groupTasksByParent(tasks);
 }
 
 export function useTaskAdd(): (params: NewTask) => Promise<unknown> {

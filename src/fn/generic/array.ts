@@ -1,3 +1,5 @@
+import { getOrSetDefault } from "./map";
+
 export function* range(start: number, end: number, step = 1): Generator<number, void, unknown> {
   for (let i = start; i < end; i += step) {
     yield i;
@@ -34,4 +36,23 @@ export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T
     }
   }
   return [tru, fals];
+}
+
+export function groupBy<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T[]> {
+  const grouped = new Map<K, T[]>();
+  for (const t of a) {
+    const k = f(t);
+    const group = getOrSetDefault(grouped, k, () => []);
+    group.push(t);
+  }
+  return grouped;
+}
+
+export function toMap<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T> {
+  const grouped = new Map<K, T>();
+  for (const t of a) {
+    const k = f(t);
+    grouped.set(k, t);
+  }
+  return grouped;
 }

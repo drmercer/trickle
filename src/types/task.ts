@@ -12,6 +12,7 @@ export interface Task {
   readonly _id: TaskId
   readonly text: string
   readonly ownerId: UserId;
+  readonly parentId: TaskId | null;
   readonly displayOrder: number | null
   readonly urgentAt: number | null
   readonly complete?: boolean
@@ -35,6 +36,16 @@ export function isUrgent(t: Task): t is (Task & { urgentAt: number }) {
 
 export function isNotUrgent(t: Task): boolean {
   return !isUrgent(t);
+}
+
+export interface GroupedTasks {
+  root: Task[]
+  byParent: {
+    [parentId: string]: {
+      parent: Task
+      children: Task[] | undefined
+    }
+  }
 }
 
 export type NewTask = Omit<Task, '_id' | 'complete' | 'ownerId'>;

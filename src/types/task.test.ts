@@ -16,6 +16,7 @@ export function fakeTaskUtils() {
       ownerId: TestUserId,
       displayOrder: num,
       urgentAt: null,
+      parentId: null,
       complete: false,
       text: `Fake Task ${num}`,
       ...params,

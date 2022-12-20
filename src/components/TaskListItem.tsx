@@ -1,11 +1,13 @@
 import { useDebug } from "../hooks/debug";
-import { PlannedTask, Task } from "../types/task";
+import { PlannedTask, sid, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
-import { isUrgentNow, isUrgentSoon } from "../fn/task/view";
+import { isUrgentNow } from "../fn/task/view";
 import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
+import { useGroupedOpenTasks } from "../db/hooks/task";
+import { Link } from "./pres/Link";
 
 export interface TaskListItemProps {
   task: Task
@@ -15,6 +17,9 @@ export interface TaskListItemProps {
 }
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
+  const groupedTasks = useGroupedOpenTasks();
+  const children = groupedTasks?.byParent[sid(task)]?.children;
+
   const isDebug = useDebug();
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
@@ -43,6 +48,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} plan={plannedList} />
+      {children && <div><Link href={`/plan/` + sid(task)}>{children.length} children</Link></div>}
     </div>}
   </div>
 }

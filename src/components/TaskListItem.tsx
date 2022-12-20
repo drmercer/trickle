@@ -28,7 +28,6 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
       <TaskText
-        lines={1}
         style={{ textDecoration: task.complete ? 'line-through' : '' }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >

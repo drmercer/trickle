@@ -9,6 +9,7 @@ import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
 import { partition } from '../fn/generic/array';
+import { TaskText } from './TaskText';
 
 export interface PlanPageProps {
   parentId?: string
@@ -21,6 +22,7 @@ export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
 
   const groupedTasks = useGroupedOpenTasks();
   const tasks: Task[] | undefined = parentId === 'root' ? groupedTasks?.root : groupedTasks?.byParent[parentId]?.children;
+  const parentTask: Task | undefined = parentId === 'root' ? undefined : groupedTasks?.byParent[parentId]?.parent;
   const planned = tasks?.filter(isPlanned);
   const unplanned = tasks?.filter(isUnplanned);
   const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
@@ -55,6 +57,17 @@ export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
       </Link>
       {' | '}
       <DebugLinks />
+      {parentTask && <>
+        <h2>
+          This activity:
+        </h2>
+        {/* This is super ugly */}
+        <TaskListItem
+          plannedList={groupedTasks?.byParent[parentTask.parentId?.toString() ?? '']?.children?.filter(isPlanned) ?? []}
+          task={parentTask}
+          selected={true}
+        />
+      </>}
       <h2>
         My plan:
       </h2>

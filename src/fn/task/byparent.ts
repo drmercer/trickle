@@ -1,13 +1,15 @@
+import { GroupedTasks } from './../../types/task';
 import { Task, sid } from "../../types/task";
 import { toMap, groupBy } from "../generic/array";
 
-export function groupTasksByParent(tasks: Task[]) {
-  const tasksById = toMap(tasks, sid);
+export function groupTasksByParent(all: Task[]): GroupedTasks {
+  const tasksById = toMap(all, sid);
   const tasksByParent = groupBy(
-    tasks,
+    all,
     (t): string => t.parentId?.toString() ?? 'null',
   );
   return {
+    all,
     root: tasksByParent.get('null') ?? [],
     byParent: Object.fromEntries(
       [...tasksByParent.entries()]

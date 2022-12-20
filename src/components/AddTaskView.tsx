@@ -1,9 +1,10 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/hooks/task";
-import { PlannedTask } from "../types/task";
+import { PlannedTask, TaskId } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
+import { TaskSelect } from "./TaskSelect";
 
 export interface AddTaskProps {
   currentPlan: PlannedTask[]
@@ -13,6 +14,7 @@ export interface AddTaskProps {
 export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
+  const [parentId, setParentId] = useState<TaskId | null>(null);
 
   const addTask = useTaskAdd();
   async function addAtIndex(position: number | undefined) {
@@ -22,6 +24,7 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
     }
     try {
       setNewTaskText('');
+      setParentId(null);
       const urgentAt = parseUserDate(text)
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
       console.log('Adding task at index', position, { text, displayOrder, urgentAt })
@@ -29,7 +32,7 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
         text,
         displayOrder,
         urgentAt: urgentAt?.getTime() ?? null,
-        parentId: null // TODO specify optional parent
+        parentId,
       });
     } catch (e) {
       console.error(e);
@@ -50,7 +53,7 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
         type="text"
         value={newTaskText}
         onInput={e => setNewTaskText(e.currentTarget.value)}
-        onKeyPress={(e) => {
+        onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
             addUnprioritized();
@@ -58,6 +61,12 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
         }}
       />
     </label>
+    <div>
+      <label>
+        Parent task:
+        <TaskSelect onSelect={t => setParentId(t._id)} />
+      </label>
+    </div>
     <div>
       <button onClick={addUnprioritized}>
         Prioritize later

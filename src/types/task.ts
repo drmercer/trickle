@@ -39,6 +39,7 @@ export function isNotUrgent(t: Task): boolean {
 }
 
 export interface GroupedTasks {
+  all: Task[]
   root: Task[]
   byParent: {
     [parentId: string]: {

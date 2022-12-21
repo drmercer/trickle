@@ -38,15 +38,14 @@ export function isNotUrgent(t: Task): boolean {
   return !isUrgent(t);
 }
 
-export interface GroupedTasks {
-  all: Task[]
-  root: Task[]
-  byParent: {
-    [parentId: string]: {
-      parent: Task
-      children: Task[] | undefined
-    }
-  }
+export interface TasksStore {
+  open: Task[]
+  planned: PlannedTask[]
+  unplanned: Task[]
+  scheduledUnplanned: Task[]
+  unscheduledUnplanned: Task[]
+  byId: ReadonlyMap<string, Task>;
+  byParent: ReadonlyMap<string | null, Task[]>;
 }
 
 export type NewTask = Omit<Task, '_id' | 'complete' | 'ownerId'>;

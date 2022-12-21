@@ -1,17 +1,21 @@
 import { useRouter } from "next/router";
 import { LoggedInPage } from "../../src/components/LoggedInPage";
+import { LoadingPage } from "../../src/components/pages/LoadingPage";
 import PlanPage from "../../src/components/PlanPage";
+import { TaskStoreProvider } from "../../src/components/providers/TaskStoreProvider";
 
 export default function PlanRoot() {
   const parentIdParam = useRouter().query['tid'];
   if (!parentIdParam) {
-    return <></>
+    return <LoadingPage />
   }
   const parentId = String(parentIdParam);
 
   return (
     <LoggedInPage>
-      <PlanPage parentId={parentId} />
+      <TaskStoreProvider fallback={<LoadingPage />}>
+        <PlanPage parentId={parentId} />
+      </TaskStoreProvider>
     </LoggedInPage>
   )
 }

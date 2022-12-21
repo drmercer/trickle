@@ -6,8 +6,8 @@ import s from './TaskListItem.module.css';
 import { isUrgentNow } from "../fn/task/view";
 import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
-import { useGroupedOpenTasks } from "../db/hooks/task";
 import { Link } from "./pres/Link";
+import { useTasksByParent } from "../db/hooks/taskstore";
 
 export interface TaskListItemProps {
   task: Task
@@ -17,8 +17,8 @@ export interface TaskListItemProps {
 }
 
 export function TaskListItem({ task, plannedList, selected, onSelectedChange }: TaskListItemProps) {
-  const groupedTasks = useGroupedOpenTasks();
-  const childrenCount = groupedTasks?.byParent[sid(task)]?.children?.length;
+  const children = useTasksByParent(sid(task));
+  const childrenCount = children.length || undefined;
 
   const isDebug = useDebug();
   const currentTime = useNow();

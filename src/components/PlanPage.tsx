@@ -3,29 +3,24 @@ import { useState } from 'react';
 import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
 import { TaskListItem } from './TaskListItem';
-import { useGroupedOpenTasks } from '../db/hooks/task';
-import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../types/task';
+import { isPlanned, sid, Task } from '../types/task';
 import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
-import { partition } from '../fn/generic/array';
-import { TaskText } from './TaskText';
+import { useTaskById, useTasksByParent, useTaskStore } from '../db/hooks/taskstore';
 
 export interface PlanPageProps {
-  parentId?: string
+  parentId?: string | null
 }
 
-export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
+export default function PlanPage({ parentId = null }: PlanPageProps) {
   const { user } = useAuthedUser();
 
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const groupedTasks = useGroupedOpenTasks();
-  const tasks: Task[] | undefined = parentId === 'root' ? groupedTasks?.root : groupedTasks?.byParent[parentId]?.children;
-  const parentTask: Task | undefined = parentId === 'root' ? undefined : groupedTasks?.byParent[parentId]?.parent;
-  const planned = tasks?.filter(isPlanned);
-  const unplanned = tasks?.filter(isUnplanned);
-  const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
+  const tasks: Task[] = useTasksByParent(parentId);
+  const parentTask: Task | undefined = useTaskById(parentId);
+  const { planned, scheduledUnplanned, unscheduledUnplanned } = useTaskStore();
 
   const cannotFocusYet = !!planned && !planned.length;
 
@@ -61,9 +56,9 @@ export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
         <h2>
           This activity:
         </h2>
-        {/* This is super ugly */}
+        {/* Move this into TaskListItem - use task store hook */}
         <TaskListItem
-          plannedList={groupedTasks?.byParent[parentTask.parentId?.toString() ?? '']?.children?.filter(isPlanned) ?? []}
+          plannedList={tasks.filter(isPlanned)}
           task={parentTask}
           selected={true}
         />
@@ -79,8 +74,8 @@ export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
       <h2>
         Scheduled tasks:
       </h2>
-      {scheduled && planned ? <ul>
-        {scheduled.map(t => (
+      {scheduledUnplanned && planned ? <ul>
+        {scheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem
               task={t}
@@ -94,8 +89,8 @@ export default function PlanPage({ parentId = 'root' }: PlanPageProps) {
       <h2>
         Unprioritized tasks:
       </h2>
-      {unscheduled && planned ? <ul>
-        {unscheduled.map(t => (
+      {unscheduledUnplanned && planned ? <ul>
+        {unscheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem
               task={t}

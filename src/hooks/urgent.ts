@@ -1,15 +1,15 @@
 import { isUrgentNow } from './../fn/task/view';
-import { useOpenTasks, usePlannedTasks, useTaskUpdates } from "../db/hooks/task";
+import { useTaskUpdates } from "../db/hooks/task";
 import { useNow } from "./datetime";
 import { useMemo } from 'react';
 import { isUrgent, Task } from '../types/task';
 import { moveTasksToTop } from '../fn/task/plan';
 import { useSafeEffect } from './debug';
 import { useSoundEffect } from './sound';
+import { useTaskStore } from '../db/hooks/taskstore';
 
 export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
-  const tasks = useOpenTasks();
-  const plan = usePlannedTasks();
+  const { open: tasks, planned: plan } = useTaskStore();
   const updateTasks = useTaskUpdates();
 
   const now = useNow();

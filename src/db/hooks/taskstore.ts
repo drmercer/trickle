@@ -33,7 +33,7 @@ export function useTaskById(taskId: TaskId | string | null | undefined): Task | 
 export function useHeadTaskAncestry(): Task[] {
   const { byParent } = useTaskStore();
   function getFirstDescendants(parentId: string | null): Task[] {
-    const firstDescendant = byParent.get(parentId)?.[0];
+    const firstDescendant = byParent.get(parentId)?.filter(isPlanned)?.[0];
     if (!firstDescendant) {
       return []
     } else {

@@ -3,11 +3,11 @@ import { useState } from 'react';
 import { AddTaskView } from './AddTaskView';
 import { TaskList } from './TaskList';
 import { TaskListItem } from './TaskListItem';
-import { isPlanned, sid, Task } from '../types/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../types/task';
 import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
-import { useTaskById, useTasksByParent, useTaskStore } from '../db/hooks/taskstore';
+import { useTaskById, useTasksByParent } from '../db/hooks/taskstore';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -20,7 +20,9 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
 
   const tasks: Task[] = useTasksByParent(parentId);
   const parentTask: Task | undefined = useTaskById(parentId);
-  const { planned, scheduledUnplanned, unscheduledUnplanned } = useTaskStore();
+  const planned = tasks.filter(isPlanned);
+  const scheduledUnplanned = tasks.filter(isUnplanned).filter(isUrgent);
+  const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
 
   const cannotFocusYet = !!planned && !planned.length;
 

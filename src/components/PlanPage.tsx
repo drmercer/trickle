@@ -25,8 +25,6 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   const scheduledUnplanned = tasks.filter(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
 
-  const cannotFocusYet = !!planned && !planned.length;
-
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
 
   function setTaskIsSelected(t: Task, isSelected: boolean) {
@@ -46,8 +44,8 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       <h1>
         My tasks list
       </h1>
-      <Link href='/focus' disabled={cannotFocusYet}>
-        Enter focus mode{cannotFocusYet && ' (add a task to your plan first)'}
+      <Link href='/focus'>
+        Enter focus mode
       </Link>
       {' | '}
       <Link href='/grants'>

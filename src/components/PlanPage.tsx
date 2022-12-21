@@ -66,15 +66,15 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       <h2>
         My plan:
       </h2>
-      {planned ? <TaskList
+      <TaskList
         tasks={planned}
         selectedTask={selectedTask}
         onSelectedChange={setTaskIsSelected}
-      /> : <p>Loading...</p>}
+      />
       <h2>
         Scheduled tasks:
       </h2>
-      {scheduledUnplanned && planned ? <ul>
+      <ul>
         {scheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem
@@ -85,11 +85,11 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
             />
           </li>
         ))}
-      </ul> : <p>Loading...</p>}
+      </ul>
       <h2>
         Unprioritized tasks:
       </h2>
-      {unscheduledUnplanned && planned ? <ul>
+      <ul>
         {unscheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem
@@ -100,8 +100,8 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
             />
           </li>
         ))}
-      </ul> : <p>Loading...</p>}
-      {planned && <AddTaskView currentPlan={planned} />}
+      </ul>
+      <AddTaskView currentPlan={planned} />
     </div>
   )
 }

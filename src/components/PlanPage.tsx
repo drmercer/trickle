@@ -8,6 +8,7 @@ import { DebugLinks } from './DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
 import { useAuthedUser } from '../hooks/auth';
 import { useTaskById, useTasksByParent } from '../db/hooks/taskstore';
+import { TaskText } from './TaskText';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -58,12 +59,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         <h2>
           This activity:
         </h2>
-        {/* Move this into TaskListItem - use task store hook */}
-        <TaskListItem
-          plannedList={tasks.filter(isPlanned)}
-          task={parentTask}
-          selected={true}
-        />
+        <TaskText>{parentTask.text}</TaskText>
       </>}
       <h2>
         My plan:

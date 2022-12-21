@@ -5,6 +5,7 @@ import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
 import { TaskSelect } from "./TaskSelect";
+import { useShowAlert } from "./providers/AlertsProvider";
 
 export interface AddTaskProps {
   currentPlan: PlannedTask[]
@@ -15,6 +16,7 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(null);
+  const showAlert = useShowAlert();
 
   const addTask = useTaskAdd();
   async function addAtIndex(position: number | undefined) {
@@ -23,6 +25,9 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
       throw new Error('test error because user said to');
     }
     try {
+      if (text === 'fail please') {
+        throw new Error('test failure because user said to');
+      }
       setNewTaskText('');
       setParentId(null);
       const urgentAt = parseUserDate(text)
@@ -34,8 +39,10 @@ export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
         urgentAt: urgentAt?.getTime() ?? null,
         parentId,
       });
+      showAlert("Added task!", 'success')
     } catch (e) {
       console.error(e);
+      showAlert(`Failed to add task. (${(e as any)?.message})`, 'error')
       setNewTaskText(text);
     }
   }

@@ -27,22 +27,32 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
   const [text, link] = taskLink(task.text);
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
-      <TaskText
-        style={{ textDecoration: task.complete ? 'line-through' : '' }}
+      <button
+        style={{
+          background: 'none',
+          border: 'none',
+          color: 'inherit',
+          font: 'inherit',
+          padding: 0,
+        }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >
-        {isDebug && `(${task.displayOrder}) `}
-        {text || '"" (nameless task)'}
-        {childrenCount && <span>
-          {` (${childrenCount} children)`}
-        </span>}
-        {urgentNow && <span className={s.urgent}>
-          {` (Urgent! as of ${urgentTimeStr})`}
-        </span>}
-        {!urgentNow && task.urgentAt && <span className={s.urgentSoon}>
-          {` (Urgent at ${urgentTimeStr})`}
-        </span>}
-      </TaskText>
+        <TaskText
+          style={{ textDecoration: task.complete ? 'line-through' : '' }}
+        >
+          {isDebug && `(${task.displayOrder}) `}
+          {text || '"" (nameless task)'}
+          {childrenCount && <span>
+            {` (${childrenCount} children)`}
+          </span>}
+          {urgentNow && <span className={s.urgent}>
+            {` (Urgent! as of ${urgentTimeStr})`}
+          </span>}
+          {!urgentNow && task.urgentAt && <span className={s.urgentSoon}>
+            {` (Urgent at ${urgentTimeStr})`}
+          </span>}
+        </TaskText>
+      </button>
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗
       </a>}

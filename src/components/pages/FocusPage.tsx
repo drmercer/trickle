@@ -58,7 +58,7 @@ export function FocusPage() {
           {isUrgentNow(now)(headTask) && <p className={s.urgent}>
             Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
           </p>}
-          <TaskQuickActionsBar t={headTask} plan={plan} />
+          <TaskQuickActionsBar t={headTask} />
         </div>}
       </main>
       <footer className={s.footer}>

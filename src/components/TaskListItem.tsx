@@ -49,7 +49,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
     </div>
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
-      <TaskQuickActionsBar t={task} plan={plannedList} />
+      <TaskQuickActionsBar t={task} />
       {childrenCount && <div><Link href={`/plan/` + sid(task)}>View children</Link></div>}
     </div>}
   </div>

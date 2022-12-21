@@ -1,22 +1,24 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/hooks/task";
-import { PlannedTask, TaskId } from "../types/task";
+import { isPlanned, TaskId } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
 import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
+import { useTasksByParent } from "../db/hooks/taskstore";
 
 export interface AddTaskProps {
-  currentPlan: PlannedTask[]
   defaultText?: string
 }
 
-export function AddTaskView({ defaultText, currentPlan }: AddTaskProps) {
+export function AddTaskView({ defaultText }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(null);
   const showAlert = useShowAlert();
+
+  const currentPlan = useTasksByParent(parentId).filter(isPlanned);
 
   const addTask = useTaskAdd();
   async function addAtIndex(position: number | undefined) {

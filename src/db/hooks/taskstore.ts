@@ -11,9 +11,9 @@ export function useTaskStore(): TasksStore {
   return store;
 }
 
-export function useTasksByParent(parentId: string | null): Task[] {
+export function useTasksByParent(parentId: TaskId | string | null): Task[] {
   const { byParent } = useTaskStore();
-  return byParent.get(parentId || null) ?? [];
+  return byParent.get(parentId ? String(parentId) : null) ?? [];
 }
 
 export function useTaskById(taskId: TaskId | string): Task

@@ -65,7 +65,7 @@ export function FocusPage() {
         <div>
           {`${plan?.length} items in your plan, ${scheduledCount ? `${scheduledCount} scheduled, and` : ''} ${unscheduledCount} to prioritize later`}
         </div>
-        <AddTaskView currentPlan={plan} />
+        <AddTaskView />
       </footer>
     </section>
   )

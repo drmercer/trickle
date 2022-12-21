@@ -97,7 +97,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           </li>
         ))}
       </ul>
-      <AddTaskView currentPlan={planned} />
+      <AddTaskView />
     </div>
   )
 }

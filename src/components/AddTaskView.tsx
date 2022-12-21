@@ -10,12 +10,13 @@ import { useTasksByParent } from "../db/hooks/taskstore";
 
 export interface AddTaskProps {
   defaultText?: string
+  defaultParent?: TaskId
 }
 
-export function AddTaskView({ defaultText }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
-  const [parentId, setParentId] = useState<TaskId | null>(null);
+  const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
   const showAlert = useShowAlert();
 
   const currentPlan = useTasksByParent(parentId).filter(isPlanned);

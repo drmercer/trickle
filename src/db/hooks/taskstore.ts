@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
-import { Task, TaskId, TasksStore } from "../../types/task";
+import { last } from "../../fn/generic/array";
+import { isPlanned, sid, Task, TaskId, TasksStore } from "../../types/task";
 
 export function useTaskStore(): TasksStore {
   const store = useContext(TaskStoreContext);
@@ -27,4 +28,17 @@ export function useTaskById(taskId: TaskId | string | null | undefined): Task | 
     throw new Error(`Task '{taskId}' not found!`)
   }
   return task;
+}
+
+export function useHeadTaskAncestry(): Task[] {
+  const { byParent } = useTaskStore();
+  function getFirstDescendants(parentId: string | null): Task[] {
+    const firstDescendant = byParent.get(parentId)?.[0];
+    if (!firstDescendant) {
+      return []
+    } else {
+      return [firstDescendant, ...getFirstDescendants(sid(firstDescendant))];
+    }
+  }
+  return getFirstDescendants(null);
 }

@@ -1,10 +1,11 @@
-import { useTaskStore } from "../../db/hooks/taskstore";
-import { partition } from "../../fn/generic/array";
+import { ReactNode } from "react";
+import { useHeadTaskAncestry, useTaskStore } from "../../db/hooks/taskstore";
+import { last } from "../../fn/generic/array";
 import { taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/view";
 import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
-import { isUnplanned, isUrgent, Task } from "../../types/task";
+import { sid } from "../../types/task";
 import { AddTaskView } from "../AddTaskView";
 import { DebugLinks } from "../DebugLinks";
 import { Link } from "../pres/Link";
@@ -16,15 +17,18 @@ export function FocusPage() {
 
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const { open: tasks, planned: plan } = useTaskStore();
-  const unplanned = tasks?.filter(isUnplanned);
-  const [scheduled, unscheduled] = unplanned ? partition(unplanned, isUrgent) : [];
+  const {
+    planned: plan,
+    scheduledUnplanned: scheduled,
+    unscheduledUnplanned: unscheduled,
+  } = useTaskStore();
 
   const now = useNow();
 
-  const scheduledCount = scheduled?.length;
-  const unscheduledCount = unscheduled?.length;
-  const headTask: Task | undefined = plan[0];
+  const scheduledCount = scheduled.length;
+  const unscheduledCount = unscheduled.length;
+  const headTaskAncestry = useHeadTaskAncestry();
+  const [ancestors, headTask] = last(headTaskAncestry);
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
   return (
@@ -38,9 +42,15 @@ export function FocusPage() {
         <DebugLinks />
       </header>
       <main className={s.main}>
-        {plan.length === 0 && <div>
+        {!headTask && <div>
           No more planned tasks! Exit focus mode to continue.
         </div>}
+        <div>
+          {ancestors.map((a, i) => <>
+            {i > 0 && ` > `}
+            <Link key={sid(a)} href={`/plan/${sid(a)}`}>{a.text}</Link>
+          </>)}
+        </div>
         {headTask && <div className={s.focusTask}>
           <a href={link} target='_blank' rel='noreferrer'>
             <TaskText className={s.focusTaskTitle}>{headTaskText}</TaskText>

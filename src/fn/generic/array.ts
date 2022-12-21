@@ -25,6 +25,18 @@ export function arrayEqual<T>(a: readonly T[], b: readonly T[]) {
   return true;
 }
 
+/**
+ * Roughly equivalent to this syntax, if this was allowed:
+ * ```ts
+ * const [...init, last] = a;
+ * ```
+ */
+export function last<T>(a: readonly T[]): [init: T[], last: T | undefined] {
+  const init = a.slice(0, -1);
+  const last = a[a.length - 1];
+  return [init, last];
+}
+
 export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
   const tru: T[] = [];
   const fals: T[] = [];

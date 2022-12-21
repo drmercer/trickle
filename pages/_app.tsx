@@ -3,9 +3,6 @@ import type { AppProps } from 'next/app'
 
 import Head from 'next/head';
 import { AppProviders } from '../src/components/AppProviders';
-import { useEffect } from 'react';
-import { Alerts } from '../src/components/Alerts';
-import { useAlerts } from '../src/hooks/alerts';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const title = 'Trickle';
@@ -14,21 +11,6 @@ function MyApp({ Component, pageProps }: AppProps) {
   const svg = `https://danmercer.net/api/favicon?bg=${color}&text=fff`;
   const image = '';
   const webUrl = 'https://trickle.danmercer.net/'
-
-  const [alerts, showAlert] = useAlerts();
-
-  useEffect(() => {
-    const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
-      console.error('Uncaught error!', e);
-      showAlert('Oops, an error occurred, see the browser logs');
-    };
-    window.addEventListener('error', listener);
-    window.addEventListener('unhandledrejection', listener);
-    return () => {
-      window.removeEventListener('error', listener);
-      window.removeEventListener('unhandledrejection', listener);
-    }
-  }, [showAlert])
 
   return (
     <AppProviders>
@@ -71,7 +53,6 @@ function MyApp({ Component, pageProps }: AppProps) {
         <link rel="apple-touch-icon" sizes="167x167" href="/icons/touch-icon-ipad-retina.png" /> */}
       </Head>
       <Component {...pageProps} />
-      <Alerts alerts={alerts} />
     </AppProviders>
   )
 }

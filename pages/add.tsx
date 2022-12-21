@@ -1,9 +1,8 @@
 import { useRouter } from "next/router"
 import { useState } from "react";
 import { AddByGrantResult } from "../convex/task/addByGrant";
-import { Alerts } from "../src/components/Alerts";
+import { useShowAlert } from "../src/components/providers/AlertsProvider";
 import { useTaskAddByGrant } from "../src/db/hooks/task";
-import { useAlerts } from "../src/hooks/alerts";
 import { parseUserDate } from "../src/utils/userdate";
 
 export default function AddTaskPage() {
@@ -14,7 +13,7 @@ export default function AddTaskPage() {
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskUrgentAt, setNewTaskUrgentAt] = useState('');
   const [saving, setSaving] = useState(false);
-  const [alerts, showAlert] = useAlerts();
+  const showAlert = useShowAlert();
 
   async function submit() {
     const text = newTaskText.trim();
@@ -96,6 +95,5 @@ export default function AddTaskPage() {
         {saving ? 'Saving...' : 'Submit'}
       </button>
     </p>
-    <Alerts alerts={alerts} />
   </div>
 }

@@ -1,11 +1,10 @@
-import { Alerts } from "../../src/components/Alerts";
-import { useAlerts } from "../../src/hooks/alerts"
+import { useShowAlert } from "../../src/components/providers/AlertsProvider";
 import { useWebextReducer } from "../../src/hooks/webext";
 
 export default function WebextPopupPage() {
   const [store, dispatch] = useWebextReducer();
   const currentSite = store?.currentSite;
-  const [alerts, showAlert] = useAlerts();
+  const showAlert = useShowAlert();
 
   async function testAction() {
     if (!currentSite) {
@@ -30,6 +29,5 @@ export default function WebextPopupPage() {
       : currentSite === null ? <p>No current site</p>
         : <p>Loading...</p>}
     {store ? <pre>{JSON.stringify(store, null, 2)}</pre> : <p>Loading store...</p>}
-    <Alerts alerts={alerts} />
   </div>
 }

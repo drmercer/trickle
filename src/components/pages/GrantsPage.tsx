@@ -1,9 +1,8 @@
 import { useState } from "react";
 import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../db/hooks/grants";
-import { useAlerts } from "../../hooks/alerts";
 import { Grant } from "../../types/grant";
-import { Alerts } from "../Alerts";
 import { Link } from "../pres/Link";
+import { useShowAlert } from "../providers/AlertsProvider";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -21,7 +20,7 @@ export function GrantsPage() {
   const revokeGrant = useGrantRevoke();
 
   const [newGrantName, setNewGrantName] = useState('');
-  const [alerts, showAlert] = useAlerts();
+  const showAlert = useShowAlert();
 
   async function addGrant() {
     await addNewGrant({
@@ -59,7 +58,6 @@ export function GrantsPage() {
       <label>Grant name: <input defaultValue={newGrantName} onChange={e => setNewGrantName(e.currentTarget.value)}></input></label>
     </p>
     <button onClick={addGrant}>Add grant</button>
-    <Alerts alerts={alerts} />
   </div>
 }
 

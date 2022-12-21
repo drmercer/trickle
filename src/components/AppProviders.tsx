@@ -4,6 +4,7 @@ import clientConfig from "../../convex/_generated/clientConfig";
 import convexConfig from "../../convex.json";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { API } from "../../convex/_generated/api";
+import { AlertsProvider } from "./providers/AlertsProvider";
 
 export interface AppProvidersProps {
   children: ReactNode
@@ -20,7 +21,9 @@ export function AppProviders({ children }: AppProvidersProps) {
     useRefreshTokens={true}
   >
     <MaybeAuthedConvexProvider>
-      {children}
+      <AlertsProvider>
+        {children}
+      </AlertsProvider>
     </MaybeAuthedConvexProvider>
   </Auth0Provider>
 }

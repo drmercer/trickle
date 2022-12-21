@@ -1,11 +1,17 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
-import { PlannedTask, Task } from '../types/task';
+import { PlannedTask, sid, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
+import { useTaskStore } from '../db/hooks/taskstore';
 
 export function useCompleteTask(task: Task, newComplete?: boolean) {
   const updateTask = useTaskUpdateFor(task);
-
-  return () => updateTask({ complete: newComplete ?? !task.complete });
+  const { byParent } = useTaskStore();
+  const canComplete = task.complete || !byParent.get(sid(task))?.length
+  if (!canComplete) {
+    return undefined;
+  } else {
+    return () => updateTask({ complete: newComplete ?? !task.complete });
+  }
 }
 
 export function useTaskPosition(task: Task, plannedList: Task[]) {

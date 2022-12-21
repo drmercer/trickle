@@ -46,10 +46,10 @@ export function FocusPage() {
           No more planned tasks! Exit focus mode to continue.
         </div>}
         <div>
-          {ancestors.map((a, i) => <>
+          {ancestors.map((a, i) => <span key={sid(a)}>
             {i > 0 && ` > `}
-            <Link key={sid(a)} href={`/plan/${sid(a)}`}>{a.text}</Link>
-          </>)}
+            <Link href={`/plan/${sid(a)}`}>{a.text}</Link>
+          </span>)}
         </div>
         {headTask && <div className={s.focusTask}>
           <a href={link} target='_blank' rel='noreferrer'>

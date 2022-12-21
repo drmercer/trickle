@@ -34,6 +34,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
           color: 'inherit',
           font: 'inherit',
           padding: 0,
+          cursor: 'pointer',
         }}
         onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
       >

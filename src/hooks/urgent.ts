@@ -49,11 +49,12 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
     // Fire notification, if possible (Notification is undefined on mobile)
     const permission = await window.Notification?.requestPermission();
     if (permission === 'granted') {
-      new Notification('Urgent task: ' + topTask.text, {
+      const n = new Notification('Urgent task: ' + topTask.text, {
         body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),
         requireInteraction: true,
         timestamp: topTask.urgentAt || 0,
       });
+      n.onclick = () => window.focus();
     }
   })
 }

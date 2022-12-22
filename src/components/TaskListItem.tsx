@@ -8,6 +8,7 @@ import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
 import { Link } from "./pres/Link";
 import { useTasksByParent } from "../db/hooks/taskstore";
+import { UnstyledButton } from "./pres/UnstyledButton";
 
 export interface TaskListItemProps {
   task: Task
@@ -27,17 +28,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
   const [text, link] = taskLink(task.text);
   return <div data-task={JSON.stringify(task)} className={s.taskListItem}>
     <div>
-      <button
-        style={{
-          background: 'none',
-          border: 'none',
-          color: 'inherit',
-          font: 'inherit',
-          padding: 0,
-          cursor: 'pointer',
-        }}
-        onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}
-      >
+      <UnstyledButton onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}>
         <TaskText
           style={{ textDecoration: task.complete ? 'line-through' : '' }}
         >
@@ -53,7 +44,7 @@ export function TaskListItem({ task, plannedList, selected, onSelectedChange }: 
             {` (Urgent at ${urgentTimeStr})`}
           </span>}
         </TaskText>
-      </button>
+      </UnstyledButton>
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗
       </a>}

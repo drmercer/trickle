@@ -6,7 +6,7 @@ import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
 import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
-import { useTasksByParent } from "../db/hooks/taskstore";
+import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
 
 export interface AddTaskProps {
   defaultText?: string
@@ -18,6 +18,8 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
   const showAlert = useShowAlert();
+
+  const parentTask = useTaskById(parentId);
 
   const currentPlan = useTasksByParent(parentId).filter(isPlanned);
 
@@ -74,7 +76,10 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
     <div>
       <label>
         Parent task:
-        <TaskSelect onSelect={t => setParentId(t._id)} />
+        <TaskSelect
+          onSelect={t => setParentId(t?._id ?? null)}
+          selected={parentTask}
+        />
       </label>
     </div>
     <div>

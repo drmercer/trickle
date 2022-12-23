@@ -20,6 +20,7 @@ export interface TaskSelectProps {
 export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
   const { open, byParent } = useTaskStore();
   const [isOpen, setOpen] = useState(false);
+  const [searchText, setSearchText] = useState('');
 
   function taskDesc(t: Task): string {
     const childrenCount = byParent.get(sid(t))?.length ?? 0;
@@ -34,31 +35,34 @@ export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
     onSelect={(value) => {
       const t = value === noParent ? undefined : open.find(t => value === taskDesc(t));
       onSelect(t);
+      setOpen(false);
+      setSearchText('');
     }}
   >
     {isOpen ? <>
       <ComboboxInput
-        ref={el => el?.focus()}
-        selectOnClick
         onBlur={() => setOpen(false)}
-        defaultValue={selected?.text ?? ''}
-      // TODO make this controlled instead of uncontrolled
+        value={searchText}
+        onInput={e => setSearchText(e.currentTarget.value)}
       />
     </> : <>
       <button onClick={() => setOpen(true)}>{selected ? `Parent: ${selected.text}` : noParent}</button>
     </>}
 
     <ComboboxPopover>
-      <ComboboxList>
+      <ComboboxList persistSelection>
         <ComboboxOption value={noParent} />
-        {/* TODO filter to only show tasks that match query */}
         {/* TODO sort children properly beneath their parents */}
-        {open.map(t => {
-          const text = taskDesc(t);
-          return (
-            <ComboboxOption key={sid(t)} value={text} />
-          )
-        })}
+        {open
+          .filter(t => !searchText || t.text.includes(searchText))
+          .slice(0, 5)
+          .map(t => {
+            const text = taskDesc(t);
+            return (
+              <ComboboxOption key={sid(t)} value={text} />
+            )
+          })
+        }
       </ComboboxList>
     </ComboboxPopover>
   </Combobox>

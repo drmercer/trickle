@@ -1,12 +1,7 @@
 import { User } from "../../src/types/user";
-import { findUserForTokenId } from "../util/auth";
+import { withAuth } from "../util/auth";
 import { query } from "../_generated/server";
 
-export default query(async ({ db, auth }): Promise<User | null> => {
-  const identity = await auth.getUserIdentity();
-  if (!identity) {
-    return null;
-  }
-  const user = await findUserForTokenId(db, identity.tokenIdentifier);
+export default query(withAuth(async ({ user }): Promise<User | null> => {
   return user || null;
-});
+}));

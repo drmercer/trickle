@@ -1,13 +1,12 @@
 import type { NewTask, Task } from '../../src/types/task';
-import { getAuthUser } from '../util/auth';
+import { withAuthUser } from '../util/auth';
 import { mutation } from "../_generated/server";
 
-export default mutation(async ({ db, auth }, params: NewTask) => {
-  const user = await getAuthUser({ db, auth });
+export default mutation(withAuthUser(async ({ db, user }, params: NewTask) => {
   const message: Omit<Task, '_id'> = {
     ownerId: user._id,
     ...params,
     displayOrder: params.displayOrder ?? null,
   };
   await db.insert("tasks", message);
-});
+}));

@@ -1,6 +1,7 @@
 import { useContext } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
 import { last } from "../../fn/generic/array";
+import { headTaskAncestry } from "../../fn/task/plan";
 import { isPlanned, sid, Task, TaskId, TasksStore } from "../../types/task";
 
 export function useTaskStore(): TasksStore {
@@ -32,13 +33,5 @@ export function useTaskById(taskId: TaskId | string | null | undefined): Task | 
 
 export function useHeadTaskAncestry(): Task[] {
   const { byParent } = useTaskStore();
-  function getFirstDescendants(parentId: string | null): Task[] {
-    const firstDescendant = byParent.get(parentId)?.filter(isPlanned)?.[0];
-    if (!firstDescendant) {
-      return []
-    } else {
-      return [firstDescendant, ...getFirstDescendants(sid(firstDescendant))];
-    }
-  }
-  return getFirstDescendants(null);
+  return headTaskAncestry(byParent);
 }

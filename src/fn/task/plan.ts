@@ -102,3 +102,15 @@ export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: num
     return result;
   }
 }
+
+export function headTaskAncestry(byParent: ReadonlyMap<string | null, Task[]>): Task[] {
+  function getFirstDescendants(parentId: string | null): Task[] {
+    const firstDescendant = byParent.get(parentId)?.filter(isPlanned)?.[0];
+    if (!firstDescendant) {
+      return []
+    } else {
+      return [firstDescendant, ...getFirstDescendants(sid(firstDescendant))];
+    }
+  }
+  return getFirstDescendants(null);
+}

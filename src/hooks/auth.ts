@@ -11,7 +11,8 @@ export function useAuthedUser() {
   if (!user) {
     throw new Error('Missing user - wat');
   }
-  const convexUser = useQuery('user/current');
+  // TODO(someday) add a useQueryWithAuth hook to generalize this
+  const convexUser = useQuery('user/current', null);
   const logOut = useCallback(() => {
     return logout({
       returnTo: window.location.href,

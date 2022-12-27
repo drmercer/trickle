@@ -1,13 +1,12 @@
 import { useRouter } from "next/router"
 import { useState } from "react";
-import { AddByGrantResult } from "../convex/task/addByGrant";
 import { useShowAlert } from "../src/components/providers/AlertsProvider";
-import { useTaskAddByGrant } from "../src/db/hooks/task";
+import { useTaskAdd } from "../src/db/hooks/task";
 import { parseUserDate } from "../src/utils/userdate";
 
 export default function AddTaskPage() {
   const router = useRouter();
-  const addTask = useTaskAddByGrant();
+  const addTask = useTaskAdd();
   const grantKey = String(router.query.grant || '');
 
   const [newTaskText, setNewTaskText] = useState('');
@@ -30,18 +29,14 @@ export default function AddTaskPage() {
       setNewTaskText('');
       setNewTaskUrgentAt('');
       setSaving(true);
-      const result = await addTask({
-        grantKey,
-        text,
-        urgentAt,
-      });
-      if (result === AddByGrantResult.Success) {
-        showAlert('Task added!', 'success');
-      } else if (result === AddByGrantResult.InvalidGrantKey) {
-        console.error('Invalid grant key');
-        showAlert('Failed to add task :(', 'error');
-        setNewTaskText(text);
-      }
+      await addTask(
+        {
+          text,
+          urgentAt,
+        },
+        { grantKey },
+      );
+      showAlert('Task added!', 'success');
     } catch (err) {
       setNewTaskText(text);
       console.error('Failed to add task', err);

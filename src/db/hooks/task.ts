@@ -1,35 +1,31 @@
-import { AddByGrantResult } from './../../../convex/task/addByGrant';
+import { TrickleAuthParams } from './../../../convex/util/auth';
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
-import { applyUpdates, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, newTask, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback } from 'react';
 import { transformQueryIfLoaded } from './utils';
-import { NewTaskByGrant } from '../../../convex/task/addByGrant';
 
 export function useTaskList(): Task[] | undefined {
   return useQuery('task/list');
 }
 
-export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
-  return useMutation('task/add').withOptimisticUpdate((localStore, params: NewTask) => {
+export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) => Promise<unknown> {
+  const f = useMutation('task/add').withOptimisticUpdate((localStore, _authParams, params: NewTask) => {
     transformQueryIfLoaded(localStore, 'task/list', [], (currentList): Task[] => {
       return [
         ...currentList,
         {
           _id: randomTaskId(),
           ownerId: currentList[0]?.ownerId!, // TODO clean this up someday - maybe don't even send ownerId to client? Or something
-          ...params,
-          displayOrder: params.displayOrder ?? null,
+          ...newTask(
+            params,
+          ),
         },
       ].sort(sortByDisplayOrder);
     })
   });
-}
-
-export function useTaskAddByGrant(): (params: NewTaskByGrant) => Promise<AddByGrantResult> {
-  // when I have a "tasks created by grant" query, add optimistic update here
-  return useMutation('task/addByGrant');
+  return useCallback((params: NewTask, authParams?: TrickleAuthParams) => f(authParams ?? null, params), [f]);
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {

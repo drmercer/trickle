@@ -1,9 +1,8 @@
 import { ConvexHttpClient } from 'convex/browser';
-import { AddByGrantResult } from '../../../convex/task/addByGrant';
 import { API } from '../../../convex/_generated/api';
 import clientConfig from '../../../convex/_generated/clientConfig';
 import { apiHandler } from '../../../src/backend/apihandler';
-import { assertNever } from '../../../src/utils/assert';
+import { NewTask } from '../../../src/types/task';
 
 /*
 Example:
@@ -16,29 +15,16 @@ curl -iX POST http://localhost:3000/api/task/add \
 */
 
 interface AddTaskParams {
-  task: {
-    text: string
-    urgentAt?: number
-  }
+  task: NewTask
 }
 
 const handler = apiHandler<AddTaskParams>(async ({ body: params, grantKey }) => {
   const convex = new ConvexHttpClient<API>(clientConfig);
-  const result = await convex.mutation('task/addByGrant')({
-    ...params.task,
-    urgentAt: params.task.urgentAt ?? null,
-    grantKey,
-  });
-  if (result === AddByGrantResult.InvalidGrantKey) {
-    return {
-      status: 403,
-      data: 'Invalid access key provided',
-    };
-  } else if (result === AddByGrantResult.Success) {
-    return { status: 204 };
-  } else {
-    assertNever(result);
-  }
+  await convex.mutation('task/add')(
+    { grantKey },
+    params.task,
+  );
+  return { status: 204 };
 });
 
 export default handler;

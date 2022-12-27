@@ -48,7 +48,16 @@ export interface TasksStore {
   byParent: ReadonlyMap<string | null, Task[]>;
 }
 
-export type NewTask = Omit<Task, '_id' | 'complete' | 'ownerId'>;
+export type NewTask = Omit<Partial<Task>, '_id' | 'ownerId'> & Pick<Task, 'text'>;
+
+export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id'> {
+  return {
+    ...params,
+    urgentAt: params.urgentAt ?? null,
+    parentId: params.parentId ?? null,
+    displayOrder: params.displayOrder ?? null,
+  }
+}
 
 export function sid(t: Task): string {
   return t._id.toString();

@@ -34,7 +34,6 @@ export async function findGrantByGrantKey(db: DatabaseReader, grantKey: string):
   }
 }
 
-
 type Ctx = MutationCtx | QueryCtx;
 
 export interface TrickleAuth {

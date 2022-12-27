@@ -22,6 +22,10 @@ export interface PlannedTask extends Task {
   readonly displayOrder: number
 }
 
+export interface UrgentTask extends Task {
+  readonly urgentAt: number
+}
+
 export function isPlanned(t: Task): t is PlannedTask {
   return t.displayOrder != null;
 }
@@ -30,7 +34,7 @@ export function isUnplanned(t: Task): t is (Task & { displayOrder: null }) {
   return t.displayOrder == null;
 }
 
-export function isUrgent(t: Task): t is (Task & { urgentAt: number }) {
+export function isUrgent(t: Task): t is UrgentTask {
   return typeof t.urgentAt === 'number';
 }
 
@@ -42,7 +46,8 @@ export interface TasksStore {
   open: Task[]
   planned: PlannedTask[]
   unplanned: Task[]
-  scheduledUnplanned: Task[]
+  scheduled: UrgentTask[]
+  scheduledUnplanned: UrgentTask[]
   unscheduledUnplanned: Task[]
   byId: ReadonlyMap<string, Task>;
   byParent: ReadonlyMap<string | null, Task[]>;

@@ -1,4 +1,4 @@
-import { isPlanned, isUnplanned, isUrgent, sid, Task, TasksStore } from "../../types/task";
+import { isPlanned, isUnplanned, isUrgent, sid, Task, TasksStore, UrgentTask } from "../../types/task";
 import { groupBy, partition, toMap } from "../generic/array";
 
 export function tasksStore(allTasks: Task[]): TasksStore {
@@ -10,11 +10,16 @@ export function tasksStore(allTasks: Task[]): TasksStore {
   );
   const planned = open.filter(isPlanned);
   const unplanned = open.filter(isUnplanned);
-  const [scheduledUnplanned, unscheduledUnplanned] = partition(unplanned, isUrgent);
+  const scheduled = open.filter(isUrgent).sort((a, b) => a.urgentAt - b.urgentAt);
+
+  const [scheduledUnplannedUnsorted, unscheduledUnplanned] = partition<Task, UrgentTask>(unplanned, isUrgent);
+  const scheduledUnplanned = scheduledUnplannedUnsorted.sort((a, b) => a.urgentAt - b.urgentAt);
+
   return {
     open,
     planned,
     unplanned,
+    scheduled,
     scheduledUnplanned,
     unscheduledUnplanned,
     byId,

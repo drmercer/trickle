@@ -30,9 +30,11 @@ export function apiHandler<REQ, RES = unknown>(f: (params: ApiHandlerParams<REQ>
         .setHeader('content-type', 'application/json')
         .send(responseBody);
     }
+
     const urlWithoutHost = req.url;
     const url = new URL(urlWithoutHost || '', process.env.NEXT_PUBLIC_ORIGIN);
-    const grantKey = req.headers.authorization?.match(/bearer grant (.*)/i)?.[1]?.trim();
+    const grantKey = req.headers.authorization?.match(/bearer grant (.*)/i)?.[1]?.trim() ?? url.searchParams.get('grant');
+
     try {
       if (urlWithoutHost === undefined) {
         throw new Error('req.url is undefined!');

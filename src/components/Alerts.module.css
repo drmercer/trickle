@@ -15,7 +15,7 @@
 
 .alert {
   max-width: 500px;
-  background: var(--color-bg-1);
+  background: var(--color-bg);
   padding: 10px;
   border-radius: 3px;
   box-shadow: rgb(0 0 0 / 24%) 0px 2px 5px;

@@ -3,7 +3,7 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
     Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
-  background-color: var(--color-bg);
+  background-color: var(--color-bg-1);
   color: var(--color-text);
 }
 
@@ -30,19 +30,21 @@ a {
 /* TODO move to TaskSelect or something */
 body [data-reach-combobox-popover] {
   border: solid 1px #888;
-  background-color: var(--color-bg);
+  background-color: var(--color-bg-1);
   color: inherit;
 }
 
 body [data-reach-combobox-option][data-highlighted],
 body [data-reach-combobox-option]:hover {
-  background-color: var(--color-bg-1);
+  background-color: var(--color-bg);
 }
 
 :root {
   color-scheme: light;
+  /* IMPORTANT: number = depth  */
   --color-bg: white;
   --color-bg-1: hsl(192deg 100% 95%);
+  /* other colors: */
   --color-text: #222;
   --color-accent: hsl(192deg 89% 33%);
   --color-alert: hsl(0, 100%, 27%);

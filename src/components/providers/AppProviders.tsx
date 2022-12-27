@@ -1,10 +1,10 @@
 import { ReactNode, useEffect } from "react";
 import { ConvexProvider, ConvexReactClient } from 'convex/react'
-import clientConfig from "../../convex/_generated/clientConfig";
-import convexConfig from "../../convex.json";
+import clientConfig from "../../../convex/_generated/clientConfig";
+import convexConfig from "../../../convex.json";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
-import { API } from "../../convex/_generated/api";
-import { AlertsProvider } from "./providers/AlertsProvider";
+import { API } from "../../../convex/_generated/api";
+import { AlertsProvider } from "./AlertsProvider";
 
 export interface AppProvidersProps {
   children: ReactNode

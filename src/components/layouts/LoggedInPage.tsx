@@ -1,6 +1,6 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { ReactNode } from "react";
-import { LoadingPage } from "./pages/LoadingPage";
+import { LoadingPage } from "../pages/LoadingPage";
 
 export interface LoggedInPageProps {
   // TODO add fallback prop

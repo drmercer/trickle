@@ -1,14 +1,14 @@
-import { Link } from './pres/Link';
+import { Link } from '../pres/Link';
 import { useState } from 'react';
-import { AddTaskView } from './AddTaskView';
-import { TaskList } from './TaskList';
-import { TaskListItem } from './TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../types/task';
-import { DebugLinks } from './DebugLinks';
-import { useBumpUrgentTasksWithSoundAndNotification } from '../hooks/urgent';
-import { useAuthedUser } from '../hooks/auth';
-import { useTaskById, useTasksByParent } from '../db/hooks/taskstore';
-import { TaskText } from './TaskText';
+import { AddTaskView } from '../AddTaskView';
+import { TaskList } from '../TaskList';
+import { TaskListItem } from '../TaskListItem';
+import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../../types/task';
+import { DebugLinks } from '../DebugLinks';
+import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
+import { useAuthedUser } from '../../hooks/auth';
+import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
+import { TaskText } from '../TaskText';
 
 export interface PlanPageProps {
   parentId?: string | null

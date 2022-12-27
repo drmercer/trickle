@@ -1,4 +1,4 @@
-import { LoggedInPage } from '../../src/components/LoggedInPage';
+import { LoggedInPage } from '../../src/components/layouts/LoggedInPage';
 import { FocusPage } from '../../src/components/pages/FocusPage';
 import { TaskStoreProvider } from '../../src/components/providers/TaskStoreProvider';
 

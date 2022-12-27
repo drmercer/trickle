@@ -2,7 +2,7 @@ import '../src/globals.css'
 import type { AppProps } from 'next/app'
 
 import Head from 'next/head';
-import { AppProviders } from '../src/components/AppProviders';
+import { AppProviders } from '../src/components/providers/AppProviders';
 
 function MyApp({ Component, pageProps }: AppProps) {
   const title = 'Trickle';

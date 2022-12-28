@@ -49,8 +49,8 @@ export function withAuth<T, C extends Ctx, P extends unknown[]>(
   f: (params: C & TrickleAuth, ...args: P) => Promise<T>,
 ): (ctx: C, authParams: TrickleAuthParams | null, ...args: P) => Promise<T> {
   return async (ctx: C, authParams, ...args) => {
-    const user = await maybeGetAuthUser(ctx);
-    const grant = !user && authParams?.grantKey ? await findGrantByGrantKey(ctx.db, authParams?.grantKey) : undefined;
+    const grant = authParams?.grantKey ? await findGrantByGrantKey(ctx.db, authParams?.grantKey) : undefined;
+    const user = authParams?.grantKey ? undefined : await maybeGetAuthUser(ctx);
     return await f({ ...ctx, user, grant }, ...args);
   };
 }

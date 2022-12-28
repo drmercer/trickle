@@ -1,10 +1,14 @@
 import { sortByDisplayOrder, Task } from "../../src/types/task";
-import { withAuthUser } from "../util/auth";
+import { withAuth } from "../util/auth";
 import { query } from "../_generated/server";
 
-export default query(withAuthUser(async ({ db, user }): Promise<Task[]> => {
+export default query(withAuth(async ({ db, user, grant }): Promise<Task[]> => {
+  const ownerId = grant?.ownerId ?? user?._id;
+  if (!ownerId) {
+    throw new Error('Not authenticated');
+  }
   const tasks = await db.query("tasks").collect() as Task[];
   return tasks
-    .filter(t => t.ownerId.equals(user._id))
+    .filter(t => t.ownerId.equals(ownerId))
     .sort(sortByDisplayOrder);
 }));

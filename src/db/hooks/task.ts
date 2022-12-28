@@ -7,12 +7,13 @@ import { useCallback } from 'react';
 import { transformQueryIfLoaded } from './utils';
 
 export function useTaskList(): Task[] | undefined {
-  return useQuery('task/list');
+  return useQuery('task/list', null);
 }
 
 export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) => Promise<unknown> {
-  const f = useMutation('task/add').withOptimisticUpdate((localStore, _authParams, params: NewTask) => {
-    transformQueryIfLoaded(localStore, 'task/list', [], (currentList): Task[] => {
+  const f = useMutation('task/add').withOptimisticUpdate((localStore, authParams, params: NewTask) => {
+    // TODO does this work??
+    transformQueryIfLoaded(localStore, 'task/list', [authParams], (currentList): Task[] => {
       return [
         ...currentList,
         {
@@ -30,7 +31,7 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
-    transformQueryIfLoaded(localStore, 'task/list', [], currentList => applyUpdates(currentList, updates));
+    transformQueryIfLoaded(localStore, 'task/list', [null], currentList => applyUpdates(currentList, updates));
   });
 }
 

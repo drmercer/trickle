@@ -18,6 +18,12 @@ require("Storage").write("trickle.data.json", {
 
 */
 
+// DEBUGGING ONLY
+Bangle.setLCDTimeout(0); // turn off the timeout
+Bangle.setLCDPower(1); // keep screen on
+
+Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
+
 (function () {
   global.Trickle = global.Trickle || Object.create(null);
   Trickle.timeoutHandles = Trickle.timeoutHandles || Object.create(null);
@@ -41,6 +47,11 @@ require("Storage").write("trickle.data.json", {
   }
 
   const URL = "https://trickle.danmercer.net/api/task/list?grant=" + grantKey;
+  Bangle.http.mocks[URL] = JSON.stringify({
+    current: {
+      text: "Fake Task " + new Date().getSeconds(),
+    },
+  });
 
   function log(text) {
     console.log(text);
@@ -49,25 +60,21 @@ require("Storage").write("trickle.data.json", {
     g.drawString(text + " ".repeat(20), 5, g.getHeight() - 5, true);
   }
 
-  let fakeData;
   function refresh() {
-    let dataPromise;
     log("Refreshing Trickle data");
-    if (fakeData) {
-      log("Using fake data");
-      dataPromise = Promise.resolve(fakeData);
-    } else {
-      dataPromise = Bangle.http(URL, {
-        id: "TrickleDataId",
-        timeout: 10000,
-      }).then(res => JSON.parse(res.resp));
-    }
-    return dataPromise.then((data) => {
-      log("Success, drawing task");
-      update(data);
-    }, (err) => {
-      log("Trickle data err :( " + err);
-    });
+    return Bangle
+      .http(URL, { timeout: 10000 })
+      .then(res => {
+        console.log("trickle res", res);
+        return JSON.parse(res.resp);
+      })
+      .then((data) => {
+        log("Success, drawing task");
+        update(data);
+      }, (err) => {
+        console.log(err);
+        log("Trickle data err :( " + err);
+      });
   }
 
   /**
@@ -122,26 +129,8 @@ require("Storage").write("trickle.data.json", {
   // To simulate a response from GB:
   // GB({t:"http",resp:"simulated response",id:"TrickleDataId"});
 
-  global.Trickle.fakeData = () => {
-    fakeData = {
-      current: {
-        text: "Fake Task " + new Date().getSeconds(),
-      },
-    };
-    refresh();
-  };
-
-  function debug(dir) {
-    if (dir === -1) {
-      fakeData = undefined;
-      log("Cleared fake data");
-    } else {
-      Trickle.fakeData();
-    }
-  }
-
   // === Init ===
   refresh();
   drawTime();
-  Bangle.setUI('clockupdown', debug);
+  Bangle.setUI('clock');
 })();

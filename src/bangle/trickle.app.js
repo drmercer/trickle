@@ -7,6 +7,7 @@
 require("Storage").write("trickle.info",{
   "id":"trickledanmercer",
   "name":"Trickle",
+  "type":"clock",
   "src":"trickle.app.js"
 });
 
@@ -24,7 +25,8 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   global.Trickle = global.Trickle || Object.create(null);
   Trickle.timeoutHandles = Trickle.timeoutHandles || Object.create(null);
 
-  // require("Font7x11Numeric7Seg").add(Graphics);
+  require("Font7x11Numeric7Seg").add(Graphics);
+  require("Font8x12").add(Graphics);
 
   const Layout = require("Layout");
   const layout = new Layout({
@@ -33,15 +35,15 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     c: [
       {
         type: "txt",
-        font: "6x8:2",
+        font: "7x11Numeric7Seg:2",
         label: "12:00",
         id: "t_time",
         fillx: 1,
       },
       {
         type: "txt",
-        font: "6x8:3",
-        label: "Loading...",
+        font: "8x12:2",
+        label: "", // empty while loading
         id: "t_task",
         filly: 1,
         fillx: 1,
@@ -50,7 +52,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
       },
       {
         type: "txt",
-        font: "6x8",
+        font: "4x6",
         label: "Loading...",
         id: "t_log",
         fillx: 1,
@@ -58,7 +60,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     ]
   }, {
     lazy: true,
-  })
+  });
 
   function log(text) {
     console.log(text);
@@ -91,7 +93,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   function refresh() {
     log("Refreshing Trickle data");
     return Bangle
-      .http(URL, { timeout: 10000 })
+      .http(URL, { timeout: 10_000 })
       .then(res => {
         console.log("trickle res", res);
         return JSON.parse(res.resp);
@@ -122,19 +124,16 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   function drawTime() {
     // work out how to display the current time
     var d = new Date();
-    var h = d.getHours();
-    var m = d.getMinutes();
-    var s = d.getSeconds();
-    var time = String(h).padStart(2, " ") + ":" + String(m).padStart(2,0) + ":" + String(s).padStart(2, 0);
     // Reset the state of the graphics library
-    layout.t_time.label = time;
+    layout.t_time.label = require("locale").time(d, 1);
     layout.render();
   }
 
-  setInterval(refresh, 30000);
-  setInterval(drawTime, 1000);
+  setInterval(refresh, 30_000);
+  setInterval(drawTime, 60_000);
 
   // === Init ===
+  g.clear();
   drawTime();
   // layout.render(); -- called by drawTime()
   refresh();

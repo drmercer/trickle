@@ -86,7 +86,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   const URL = "https://trickle.danmercer.net/api/task/list?grant=" + grantKey;
   Bangle.http.mocks[URL] = JSON.stringify({
     current: {
-      text: "Fake Task " + new Date().getSeconds(),
+      text: "Fake Task " + new Date().getSeconds() + " " + URL,
     },
   });
 
@@ -117,6 +117,12 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   }
 
   function drawTask(task) {
+    // Based on taskLink() in Trickle source, but string.replace() is not available :(
+    // The regex syntax is also more limited :cry: - e.g. `?` is not supported
+    const res = /https:\/\/\S+/.exec(task);
+    if (res) {
+      task = task.substring(0, res.index).trim() + ' ' + task.substring(res.index + res[0].length);
+    }
     layout.t_task.label = task;
     layout.render();
   }
@@ -132,10 +138,13 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   setInterval(refresh, 30_000);
   setInterval(drawTime, 60_000);
 
+  // Attempt to refresh when BT connects
+  NRF.on('connect', refresh);
+
   // === Init ===
   g.clear();
   drawTime();
-  // layout.render(); -- called by drawTime()
+  // layout.render(); -- not needed, called by drawTime()
   refresh();
   Bangle.setUI('clock');
 })();

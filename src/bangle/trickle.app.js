@@ -18,7 +18,7 @@ require("Storage").write("trickle.data.json", {
 
 */
 
-Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
+Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
 
 (function () {
   global.Trickle = global.Trickle || Object.create(null);
@@ -131,20 +131,8 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
     layout.render();
   }
 
-  // Avoid duplicate intervals
-  if (Trickle.timeoutHandles.refresh) {
-    clearInterval(Trickle.timeoutHandles.refresh);
-  }
-  Trickle.timeoutHandles.refresh = setInterval(refresh, 30000);
-  if (Trickle.timeoutHandles.drawTime) {
-    clearInterval(Trickle.timeoutHandles.drawTime);
-  }
-  Trickle.timeoutHandles.drawTime = setInterval(drawTime, 1000);
-
-  // === Debugging ===
-
-  // To simulate a response from GB:
-  // GB({t:"http",resp:"simulated response",id:"TrickleDataId"});
+  setInterval(refresh, 30000);
+  setInterval(drawTime, 1000);
 
   // === Init ===
   drawTime();

@@ -18,18 +18,53 @@ require("Storage").write("trickle.data.json", {
 
 */
 
-// DEBUGGING ONLY
-Bangle.setLCDTimeout(0); // turn off the timeout
-Bangle.setLCDPower(1); // keep screen on
-
 Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
 
 (function () {
   global.Trickle = global.Trickle || Object.create(null);
   Trickle.timeoutHandles = Trickle.timeoutHandles || Object.create(null);
 
-  require("Font7x11Numeric7Seg").add(Graphics);
-  g.clear();
+  // require("Font7x11Numeric7Seg").add(Graphics);
+
+  const Layout = require("Layout");
+  const layout = new Layout({
+    type: "v",
+    pad: 4,
+    c: [
+      {
+        type: "txt",
+        font: "6x8:2",
+        label: "12:00",
+        id: "t_time",
+        fillx: 1,
+      },
+      {
+        type: "txt",
+        font: "6x8:3",
+        label: "Loading...",
+        id: "t_task",
+        filly: 1,
+        fillx: 1,
+        wrap: 1,
+        col: '#09819f',
+      },
+      {
+        type: "txt",
+        font: "6x8",
+        label: "Loading...",
+        id: "t_log",
+        fillx: 1,
+      },
+    ]
+  }, {
+    lazy: true,
+  })
+
+  function log(text) {
+    console.log(text);
+    layout.t_log.label = text;
+    layout.render();
+  }
 
   function loadSettings() {
     const data = require("Storage").read("trickle.data.json");
@@ -53,13 +88,6 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
     },
   });
 
-  function log(text) {
-    console.log(text);
-    g.reset();
-    g.setFontAlign(-1,1);
-    g.drawString(text + " ".repeat(20), 5, g.getHeight() - 5, true);
-  }
-
   function refresh() {
     log("Refreshing Trickle data");
     return Bangle
@@ -81,22 +109,14 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
   * Data comes from /api/task/list endpt
   */
   function update(data) {
-    // TODO update display
     // TODO cache data
-    g.reset();
     const text = data.current ? data.current.text : 'No current task';
     drawTask(text);
   }
 
-  function pad(text, count) {
-    const pad = " ".repeat(count || 5);
-    return pad + text + pad;
-  }
-
   function drawTask(task) {
-    g.setFontAlign(0,0); // center font
-    g.setFont("6x8",2);
-    g.drawString(pad(task), g.getWidth()/2, g.getHeight()/2, true);
+    layout.t_task.label = task;
+    layout.render();
   }
 
   function drawTime() {
@@ -107,11 +127,8 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
     var s = d.getSeconds();
     var time = String(h).padStart(2, " ") + ":" + String(m).padStart(2,0) + ":" + String(s).padStart(2, 0);
     // Reset the state of the graphics library
-    g.reset();
-    // draw the current time (4x size 7 segment)
-    g.setFont("7x11Numeric7Seg",2);
-    g.setFontAlign(0,-1); // align center top
-    g.drawString(pad(time, 1), g.getWidth()/2, 10, true /*clear background*/);
+    layout.t_time.label = time;
+    layout.render();
   }
 
   // Avoid duplicate intervals
@@ -130,7 +147,8 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // desktop
   // GB({t:"http",resp:"simulated response",id:"TrickleDataId"});
 
   // === Init ===
-  refresh();
   drawTime();
+  // layout.render(); -- called by drawTime()
+  refresh();
   Bangle.setUI('clock');
 })();

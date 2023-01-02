@@ -123,27 +123,32 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     if (res) {
       task = task.substring(0, res.index).trim() + ' ' + task.substring(res.index + res[0].length);
     }
-    layout.t_task.label = task;
-    layout.render();
+    if (layout.t_task.label !== task) {
+      layout.t_task.label = task;
+      layout.render();
+    }
   }
 
   function drawTime() {
-    // work out how to display the current time
     var d = new Date();
-    // Reset the state of the graphics library
     layout.t_time.label = require("locale").time(d, 1);
     layout.render();
   }
 
+  function drawTimeEachMinute() {
+    // redraw at top of next minute (called first in case drawTime() throws for some reason)
+    setTimeout(drawTimeEachMinute, 60_000 - Date.now() % 60_000);
+    drawTime();
+  }
+
   setInterval(refresh, 30_000);
-  setInterval(drawTime, 60_000);
 
   // Attempt to refresh when BT connects
   NRF.on('connect', refresh);
 
   // === Init ===
   g.clear();
-  drawTime();
+  drawTimeEachMinute();
   // layout.render(); -- not needed, called by drawTime()
   refresh();
   Bangle.setUI('clock');

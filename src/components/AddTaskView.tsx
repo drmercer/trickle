@@ -17,6 +17,7 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
+  const [newTaskIndex, setNewTaskIndex] = useState<number | undefined>(undefined);
   const showAlert = useShowAlert();
 
   const parentTask = useTaskById(parentId);
@@ -24,7 +25,8 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
   const currentPlan = useTasksByParent(parentId).filter(isPlanned);
 
   const addTask = useTaskAdd();
-  async function addAtIndex(position: number | undefined) {
+  async function submit() {
+    const position = newTaskIndex;
     const text = newTaskText;
     if (text === 'throw an error please') {
       throw new Error('test error because user said to');
@@ -52,12 +54,10 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
     }
   }
 
-  const addNow = () => addAtIndex(0);
-  const addNext = () => addAtIndex(1);
-  const addLater = () => addAtIndex(currentPlan.length);
-  const addUnprioritized = () => addAtIndex(undefined);
-
-  return <div>
+  return <form onSubmit={(e) => {
+    e.preventDefault();
+    submit();
+  }}>
     <label>
       Add a task:
       <input
@@ -68,7 +68,8 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
         onKeyDown={(e) => {
           if (e.key === "Enter") {
             e.preventDefault();
-            addUnprioritized();
+            submit();
+            e.currentTarget.focus();
           }
         }}
       />
@@ -83,18 +84,33 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
       </label>
     </div>
     <div>
-      <button onClick={addUnprioritized}>
-        Prioritize later
-      </button>
-      <button onClick={addNext}>
-        Do next
-      </button>
-      <button onClick={addNow}>
-        Do right now
-      </button>
-      <button onClick={addLater}>
-        Do later
+      <label>
+        Priority:
+        <select onChange={e => {
+          let index: number | undefined;
+          switch (e.currentTarget.value) {
+            case "plater":
+              index = undefined;
+              break;
+            case "next":
+              index = 1;
+              break;
+            case "now":
+              index = 0;
+              break;
+          }
+          setNewTaskIndex(index);
+        }}>
+          <option value="plater" selected>Prioritize later</option>
+          <option value="next">Do next</option>
+          <option value="now">Do right now</option>
+        </select>
+      </label>
+    </div>
+    <div>
+      <button type="submit">
+        Add
       </button>
     </div>
-  </div>
+  </form>
 }

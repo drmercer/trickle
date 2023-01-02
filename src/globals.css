@@ -52,8 +52,9 @@ body [data-reach-combobox-option]:hover {
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --color-bg: black;
-    --color-bg-1: hsl(192deg 40% 40%);
+    /* IMPORTANT: number = depth  */
+    --color-bg: hsl(192deg 40% 40%);
+    --color-bg-1: black;
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);

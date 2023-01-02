@@ -1,14 +1,13 @@
-import { Link } from './pres/Link';
-import { useAuthedUser } from '../hooks/auth';
+import { LoadingPage } from './pages/LoadingPage';
+import { useRouter } from 'next/router';
+import { useEffect } from 'react';
 
 export function Index() {
-  const { user, logOut } = useAuthedUser();
+  const router = useRouter();
 
-  return (
-    <div>
-      <h1>Welcome to trickle</h1>
-      <p>You are logged in as <strong>{user.name ?? 'Unknown'}</strong> <button onClick={logOut}>Log out</button></p>
-      <p><Link href='/plan'>My plan</Link></p>
-    </div>
-  )
+  useEffect(() => {
+    router.replace('/focus');
+  }, [router])
+
+  return <LoadingPage />
 }

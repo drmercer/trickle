@@ -33,32 +33,34 @@ interface MaybeAuthedConvexProviderProps {
 }
 
 function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps) {
-  const { isAuthenticated, getIdTokenClaims } = useAuth0();
+  const { isAuthenticated, isLoading, getIdTokenClaims } = useAuth0();
 
+  // See node_modules/convex/dist/esm/react-auth0/ConvexProviderWithAuth0.js for how Convex does it
   useEffect(() => {
     async function updateAuthToken() {
       if (isAuthenticated) {
         const idTokenClaims = await getIdTokenClaims()
         const token = idTokenClaims?.__raw
         if (!token) {
-          console.error('isAuthenticated is true, but no ID token found!');
-          convex.clearAuth();
-        } else {
-          convex.setAuth(token);
-          const createUser = convex.mutation('user/create');
-          try {
-            await createUser()
-          } catch (e) {
-            console.error(`Failed to get/create convex user :(`, e);
-          }
+          throw new Error('isAuthenticated is true, but no ID token found!');
+        }
+        convex.setAuth(token);
+        const createUser = convex.mutation('user/create');
+        try {
+          await createUser()
+        } catch (e) {
+          throw new Error(`Failed to get/create convex user :( ${e}`, { cause: e });
         }
       } else {
         convex.clearAuth();
       }
     }
     updateAuthToken()
-      .catch(err => console.error(`updateAuthToken failed!`, err));
-  }, [getIdTokenClaims, isAuthenticated])
+      .catch(err => {
+        throw new Error(`updateAuthToken failed! ${err}`, { cause: err });
+      });
+    return () => convex.clearAuth();
+  }, [getIdTokenClaims, isAuthenticated, isLoading])
 
   return <ConvexProvider client={convex}>
     {children}

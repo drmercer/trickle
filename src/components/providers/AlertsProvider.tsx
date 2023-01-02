@@ -32,7 +32,8 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
   useEffect(() => {
     const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
       console.error('Uncaught error!', e);
-      showAlert('Oops, an error occurred, see the browser logs');
+      const error = (e as any).error || (e as any).reason;
+      showAlert('Oops, an error occurred: ' + error);
     };
     window.addEventListener('error', listener);
     window.addEventListener('unhandledrejection', listener);

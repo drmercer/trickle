@@ -1,5 +1,6 @@
 import { useRouter } from "next/router"
 import { useState } from "react";
+import { StandardLayout } from "../src/components/layouts/StandardLayout";
 import { useShowAlert } from "../src/components/providers/AlertsProvider";
 import { useTaskAdd } from "../src/db/hooks/task";
 import { parseUserDate } from "../src/utils/userdate";
@@ -46,7 +47,7 @@ export default function AddTaskPage() {
     }
   }
 
-  return <div>
+  return <StandardLayout>
     <h1>
       Add a task
     </h1>
@@ -90,5 +91,5 @@ export default function AddTaskPage() {
         {saving ? 'Saving...' : 'Submit'}
       </button>
     </p>
-  </div>
+  </StandardLayout>
 }

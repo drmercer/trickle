@@ -8,6 +8,7 @@ import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
 import { sid } from "../../types/task";
 import { AddTaskView } from "../AddTaskView";
 import { DebugLinks } from "../DebugLinks";
+import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../pres/Link";
 import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
 import { TaskText } from "../TaskText";
@@ -32,7 +33,7 @@ export function FocusPage() {
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
   return (
-    <section className={s.page}>
+    <StandardLayout className={s.page}>
       <header>
         {'You\'re in focus mode | '}
         <Link href='/plan'>
@@ -70,6 +71,6 @@ export function FocusPage() {
         </div>
         <AddTaskView />
       </footer>
-    </section>
+    </StandardLayout>
   )
 }

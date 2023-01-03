@@ -1,5 +1,9 @@
+import { StandardLayout } from "../layouts/StandardLayout";
+
 export function LoadingPage() {
-  return <p>
-    Loading...
-  </p>
+  return <StandardLayout>
+    <p>
+      Loading...
+    </p>
+  </StandardLayout>
 }

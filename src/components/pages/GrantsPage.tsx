@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../db/hooks/grants";
 import { Grant } from "../../types/grant";
+import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../pres/Link";
 import { useShowAlert } from "../providers/AlertsProvider";
 
@@ -36,7 +37,7 @@ export function GrantsPage() {
     )
   }
 
-  return <div>
+  return <StandardLayout>
     <p>
       Anyone with the <strong>key</strong> of a grant can use that grant to access your plan.
     </p>
@@ -58,6 +59,6 @@ export function GrantsPage() {
       <label>Grant name: <input defaultValue={newGrantName} onChange={e => setNewGrantName(e.currentTarget.value)}></input></label>
     </p>
     <button onClick={addGrant}>Add grant</button>
-  </div>
+  </StandardLayout>
 }
 

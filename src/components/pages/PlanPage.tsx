@@ -9,6 +9,7 @@ import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useAuthedUser } from '../../hooks/auth';
 import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
 import { TaskText } from '../TaskText';
+import { StandardLayout } from '../layouts/StandardLayout';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -37,7 +38,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   }
 
   return (
-    <div>
+    <StandardLayout>
       <p>
         You are logged in as <strong>{user?.email ?? 'unknown'}</strong>
       </p>
@@ -98,6 +99,6 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         ))}
       </ul>
       <AddTaskView defaultParent={parentTask?._id} />
-    </div>
+    </StandardLayout>
   )
 }

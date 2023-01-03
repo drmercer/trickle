@@ -98,12 +98,18 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
             case "now":
               index = 0;
               break;
+            case "later":
+              // lel hacky
+              index = Number.MAX_SAFE_INTEGER;
+              break;
           }
           setNewTaskIndex(index);
         }}>
           <option value="plater" selected>Prioritize later</option>
           <option value="next">Do next</option>
           <option value="now">Do right now</option>
+          {/* TODO remove "Do later" and use a draggable cursor in the plan list instead */}
+          <option value="later">Do later</option>
         </select>
       </label>
     </div>

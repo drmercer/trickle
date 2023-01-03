@@ -86,7 +86,7 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
     <div>
       <label>
         Priority:
-        <select onChange={e => {
+        <select defaultValue="plater" onChange={e => {
           let index: number | undefined;
           switch (e.currentTarget.value) {
             case "plater":
@@ -105,7 +105,7 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
           }
           setNewTaskIndex(index);
         }}>
-          <option value="plater" selected>Prioritize later</option>
+          <option value="plater">Prioritize later</option>
           <option value="next">Do next</option>
           <option value="now">Do right now</option>
           {/* TODO remove "Do later" and use a draggable cursor in the plan list instead */}

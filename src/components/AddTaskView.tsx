@@ -63,6 +63,7 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
       <input
         className={s.input}
         type="text"
+        enterKeyHint="done"
         value={newTaskText}
         onInput={e => setNewTaskText(e.currentTarget.value)}
         onKeyDown={(e) => {

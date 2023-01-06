@@ -19,6 +19,29 @@ require("Storage").write("trickle.data.json", {
 
 */
 
+// From httpmock.js
+{
+  const http = Bangle.http && Bangle.http.bind(Bangle);
+  if (!http) {
+    console.log("WARNING: android integration is not installed! Mocking all http requests.");
+  }
+  Bangle.http = (url, opts) => {
+    if (Bangle.http.isMocking()) {
+      const res = Bangle.http.mocks[url] || "mocked";
+      return Promise.resolve({ t: "http", resp: res, id: opts && opts.id || "mocked" });
+    } else {
+      return http(url, opts);
+    }
+  };
+  Bangle.http.isMocking = () => {
+    const addr = NRF.getSecurityStatus().connected_addr || "";
+    const mock_addr = Bangle.http.mock_addr;
+    return !http || (mock_addr && addr.includes(mock_addr));
+  };
+  Bangle.http.mocks = Object.create(null);
+}
+// end httpmock.js
+
 Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
 
 (function () {
@@ -31,13 +54,13 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   const Layout = require("Layout");
   const layout = new Layout({
     type: "v",
-    pad: 4,
     c: [
       {
         type: "txt",
         font: "7x11Numeric7Seg:2",
         label: "12:00",
         id: "t_time",
+        pad: 8,
         fillx: 1,
       },
       {
@@ -47,6 +70,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
         id: "t_task",
         filly: 1,
         fillx: 1,
+        pad: 4,
         wrap: 1,
         col: '#09819f',
       },
@@ -55,6 +79,11 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
         font: "4x6",
         label: "Loading...",
         id: "t_log",
+        pad: 4,
+        fillx: 1,
+      },
+      { // padding at bottom for system errors
+        height: 10,
         fillx: 1,
       },
     ]
@@ -73,7 +102,9 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     if (data) {
       return JSON.parse(data);
     } else {
-      return {};
+      return {
+        grantKey: Bangle.http.isMocking() ? "mock" : undefined,
+      };
     }
   }
   const grantKey = loadSettings().grantKey;

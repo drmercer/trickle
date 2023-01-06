@@ -33,7 +33,7 @@ interface MaybeAuthedConvexProviderProps {
 }
 
 function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps) {
-  const { isAuthenticated, isLoading, getIdTokenClaims } = useAuth0();
+  const { isAuthenticated, isLoading, getIdTokenClaims, getAccessTokenSilently } = useAuth0();
 
   // See node_modules/convex/dist/esm/react-auth0/ConvexProviderWithAuth0.js for how Convex does it
 
@@ -44,6 +44,7 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
     async function updateAuthToken() {
       try {
         if (isAuthenticated) {
+          await getAccessTokenSilently(); // side effect: get new ID token
           const idTokenClaims = await getIdTokenClaims()
           const token = idTokenClaims?.__raw
           if (!token) {
@@ -63,7 +64,7 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
     return () => {
       clearInterval(tokenWatcher);
     };
-  }, [getIdTokenClaims, isAuthenticated, isLoading]);
+  }, [getAccessTokenSilently, getIdTokenClaims, isAuthenticated, isLoading]);
 
 
   // When ID token changes, update convex auth

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task } from '../../types/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task, UrgentTask } from '../../types/task';
 import { DebugLinks } from '../DebugLinks';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useAuthedUser } from '../../hooks/auth';
@@ -23,7 +23,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   const tasks: Task[] = useTasksByParent(parentId);
   const parentTask: Task | undefined = useTaskById(parentId);
   const planned = tasks.filter(isPlanned);
-  const scheduledUnplanned = tasks.filter(isUnplanned).filter(isUrgent);
+  const scheduledUnplanned: UrgentTask[] = tasks.filter<Task>(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
 
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
@@ -72,7 +72,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         Scheduled tasks:
       </h2>
       <ul>
-        {scheduledUnplanned.map(t => (
+        {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
           <li key={sid(t)}>
             <TaskListItem
               task={t}

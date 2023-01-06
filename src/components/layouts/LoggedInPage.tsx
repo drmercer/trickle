@@ -1,6 +1,7 @@
 import { useAuth0 } from "@auth0/auth0-react";
 import { ReactNode } from "react";
 import { LoadingPage } from "../pages/LoadingPage";
+import { LoginPage } from "../pages/LoginPage";
 
 export interface LoggedInPageProps {
   // TODO add fallback prop
@@ -8,7 +9,7 @@ export interface LoggedInPageProps {
 }
 
 export function LoggedInPage({ children }: LoggedInPageProps) {
-  const { isLoading, isAuthenticated, loginWithRedirect } = useAuth0();
+  const { isLoading, isAuthenticated } = useAuth0();
 
   if (isLoading) {
     return <LoadingPage />
@@ -17,9 +18,6 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
       {children}
     </>
   } else {
-    return <>
-      <p>You need to log in.</p>
-      <button onClick={loginWithRedirect}>Log in</button>
-    </>
+    return <LoginPage />
   }
 }

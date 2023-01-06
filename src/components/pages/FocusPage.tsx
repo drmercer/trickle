@@ -1,5 +1,4 @@
-import { ReactNode } from "react";
-import { useHeadTaskAncestry, useTaskStore } from "../../db/hooks/taskstore";
+import { useHeadTaskAncestry } from "../../db/hooks/taskstore";
 import { last } from "../../fn/generic/array";
 import { taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/view";
@@ -18,16 +17,8 @@ export function FocusPage() {
 
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const {
-    planned: plan,
-    scheduledUnplanned: scheduled,
-    unscheduledUnplanned: unscheduled,
-  } = useTaskStore();
-
   const now = useNow();
 
-  const scheduledCount = scheduled.length;
-  const unscheduledCount = unscheduled.length;
   const headTaskAncestry = useHeadTaskAncestry();
   const [ancestors, headTask] = last(headTaskAncestry);
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
@@ -66,9 +57,6 @@ export function FocusPage() {
         </div>}
       </main>
       <footer className={s.footer}>
-        <div>
-          {`${plan?.length} items in your plan, ${scheduledCount ? `${scheduledCount} scheduled, and` : ''} ${unscheduledCount} to prioritize later`}
-        </div>
         <AddTaskView />
       </footer>
     </StandardLayout>

@@ -46,8 +46,8 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
 
   useBumpUrgentTasks(async (topTask) => {
     playSoundEffect();
-    // Fire notification, if possible (Notification is undefined on mobile)
-    const permission = await window.Notification?.requestPermission();
+    // Fire notification, if possible (Notification ctor is not allowed on mobile)
+    const permission = !navigator.userAgent.toLowerCase().includes('mobile') && await window.Notification?.requestPermission();
     if (permission === 'granted') {
       const n = new Notification('Urgent task: ' + topTask.text, {
         body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),

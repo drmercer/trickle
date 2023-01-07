@@ -56,12 +56,30 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     type: "v",
     c: [
       {
-        type: "txt",
-        font: "7x11Numeric7Seg:2",
-        label: "12:00",
-        id: "t_time",
-        pad: 8,
+        type: "h",
         fillx: 1,
+        c: [
+          {
+            type: "txt",
+            font: "7x11Numeric7Seg:2",
+            label: "12:00",
+            id: "t_time",
+            pad: 8,
+            width: 70,
+          },
+          { // spacer
+            fillx: 1,
+          },
+          {
+            type: "txt",
+            font: "7x11Numeric7Seg:2",
+            label: "",
+            id: "t_cdown",
+            col: "#800",
+            pad: 8,
+            width: 70,
+          },
+        ],
       },
       {
         type: "txt",
@@ -116,7 +134,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
 
   const URL = "https://trickle.danmercer.net/api/task/list?grant=" + grantKey;
   const bootTime = Date.now();
-  const bootTimePlus45sec = bootTime + 45 * 1000;
+  const fakeUrgentAt = bootTime + 3 * 60000;
   Bangle.http.mocks[URL] = JSON.stringify({
     current: {
       text: "Fake Task " + new Date().getSeconds() + " " + URL,
@@ -127,7 +145,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
     scheduled: [
       {
         text: "Fake Urgent Task",
-        urgentAt: bootTimePlus45sec,
+        urgentAt: fakeUrgentAt,
         _id: {
           $id: "faketask|56789",
         },
@@ -153,7 +171,7 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
   }
 
   /**
-   * {timeout: handle, tid: string}
+   * {timeout: handle, tid: string, urgentAt: number}
    */
   let urgentData;
 
@@ -178,12 +196,14 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
       log('Scheduled urgent task in ' + Math.floor(time / 1000) + 'sec');
       urgentData = {
         tid: nextUrgentId,
+        urgentAt: nextUrgent.urgentAt,
         timeout: setTimeout(() => {
           urgentBuzz();
           drawTask(text);
         }, time),
       };
     }
+    drawTime(); // update countdown
     // handle current task (urgent if applicable)
     const text = nextUrgent && nextUrgent.urgentAt < Date.now() ? nextUrgent.text
       : data.current ? data.current.text
@@ -226,7 +246,10 @@ Bangle.http.mock_addr = "9c:30:5b:49:f2:82"; // Dan's desktop
 
   function drawTime() {
     var d = new Date();
+    const minutes = urgentData ? Math.ceil((urgentData.urgentAt - d.getTime()) / 60000) : 0;
+    const countdown = (minutes && minutes <= 120) ? String(minutes) : "";
     layout.t_time.label = require("locale").time(d, 1);
+    layout.t_cdown.label = countdown;
     layout.render();
   }
 

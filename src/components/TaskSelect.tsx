@@ -54,7 +54,7 @@ export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
         <ComboboxOption value={noParent} />
         {/* TODO sort children properly beneath their parents */}
         {open
-          .filter(t => !searchText || t.text.includes(searchText))
+          .filter(t => !searchText || t.text.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()))
           .slice(0, 5)
           .map(t => {
             const text = taskDesc(t);

@@ -8,17 +8,19 @@ import {
 import "@reach/combobox/styles.css";
 import { useState } from "react";
 import { useTaskStore } from "../db/hooks/taskstore";
-import { sid, Task } from "../types/task";
+import { ancestry } from "../fn/task/parent";
+import { sid, Task, TaskId } from "../types/task";
 
 export interface TaskSelectProps {
   onSelect: (t: Task | undefined) => void
   selected: Task | undefined
+  context?: TaskId
 }
 
-(globalThis as any).__DEV__ = true
+// (globalThis as any).__DEV__ = true
 
-export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
-  const { open, byParent } = useTaskStore();
+export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
+  const { open, byParent, byId } = useTaskStore();
   const [isOpen, setOpen] = useState(false);
   const [searchText, setSearchText] = useState('');
 
@@ -26,7 +28,14 @@ export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
     const childrenCount = byParent.get(sid(t))?.length ?? 0;
     return `${t.text}${childrenCount ? ` (${childrenCount} sub-tasks)` : ''} (${sid(t).slice(-10)})`
   }
-  const noParent = '(no parent)';
+  const noParent = 'My Plan';
+
+  const lowercaseSearch = searchText.toLocaleLowerCase();
+  const contextAncestry = context && [...ancestry(byId, context)];
+  const results: Task[] =
+    (contextAncestry && !lowercaseSearch) ? contextAncestry
+      : !lowercaseSearch ? open
+        : open.filter(t => t.text.toLocaleLowerCase().includes(lowercaseSearch));
 
   return <Combobox
     as='span'
@@ -53,8 +62,7 @@ export function TaskSelect({ onSelect, selected }: TaskSelectProps) {
       <ComboboxList persistSelection>
         <ComboboxOption value={noParent} />
         {/* TODO sort children properly beneath their parents */}
-        {open
-          .filter(t => !searchText || t.text.toLocaleLowerCase().includes(searchText.toLocaleLowerCase()))
+        {results
           .slice(0, 5)
           .map(t => {
             const text = taskDesc(t);

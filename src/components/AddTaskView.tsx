@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/hooks/task";
-import { isPlanned, TaskId } from "../types/task";
+import { isPlanned, Task, TaskId } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
@@ -11,9 +11,10 @@ import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
 export interface AddTaskProps {
   defaultText?: string
   defaultParent?: TaskId
+  context?: TaskId
 }
 
-export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
@@ -77,10 +78,11 @@ export function AddTaskView({ defaultText, defaultParent }: AddTaskProps) {
     </label>
     <div>
       <label>
-        Parent task:
+        Parent:
         <TaskSelect
           onSelect={t => setParentId(t?._id ?? null)}
           selected={parentTask}
+          context={context}
         />
       </label>
     </div>

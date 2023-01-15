@@ -1,8 +1,7 @@
 import { useContext } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
-import { last } from "../../fn/generic/array";
-import { headTaskAncestry } from "../../fn/task/plan";
-import { isPlanned, sid, Task, TaskId, TasksStore } from "../../types/task";
+import { headTaskAncestry } from "../../fn/task/parent";
+import { Task, TaskId, TasksStore } from "../../types/task";
 
 export function useTaskStore(): TasksStore {
   const store = useContext(TaskStoreContext);

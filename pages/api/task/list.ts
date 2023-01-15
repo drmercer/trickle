@@ -3,7 +3,7 @@ import { API } from '../../../convex/_generated/api';
 import clientConfig from '../../../convex/_generated/clientConfig';
 import { apiHandler } from '../../../src/backend/apihandler';
 import { last } from '../../../src/fn/generic/array';
-import { headTaskAncestry } from '../../../src/fn/task/plan';
+import { headTaskAncestry } from '../../../src/fn/task/parent';
 import { tasksStore } from '../../../src/fn/task/store';
 import { Task } from '../../../src/types/task';
 

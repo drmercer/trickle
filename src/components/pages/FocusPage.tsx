@@ -57,7 +57,7 @@ export function FocusPage() {
         </div>}
       </main>
       <footer className={s.footer}>
-        <AddTaskView />
+        <AddTaskView context={headTask?._id} />
       </footer>
     </StandardLayout>
   )

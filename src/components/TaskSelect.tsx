@@ -10,6 +10,7 @@ import { useState } from "react";
 import { useTaskStore } from "../db/hooks/taskstore";
 import { ancestry } from "../fn/task/parent";
 import { sid, Task, TaskId } from "../types/task";
+import s from './TaskSelect.module.css';
 
 export interface TaskSelectProps {
   onSelect: (t: Task | undefined) => void
@@ -53,9 +54,15 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
         onBlur={() => setOpen(false)}
         value={searchText}
         onInput={e => setSearchText(e.currentTarget.value)}
+        className={s.TaskSelect}
       />
     </> : <>
-      <button onClick={() => setOpen(true)}>{selected ? `Parent: ${selected.text}` : noParent}</button>
+        <button
+          className={s.TaskSelect}
+          onClick={() => setOpen(true)}
+        >
+          {selected ? `Parent: ${selected.text}` : noParent}
+        </button>
     </>}
 
     <ComboboxPopover>

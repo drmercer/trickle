@@ -1,6 +1,6 @@
-.taskListItem {
-  overflow-x: hidden;
-}
+/* .taskListItem {
+  // nothing here anymore
+} */
 
 .urgent {
   color: var(--color-alert);

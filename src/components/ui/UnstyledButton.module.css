@@ -1,0 +1,20 @@
+.UnstyledButton {
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  padding: 0;
+  cursor: pointer;
+  text-align: inherit;
+  /* To make outline look nice when focused: */
+  border-radius: 2px;
+}
+
+.UnstyledButton:focus {
+  outline: none;
+}
+
+.UnstyledButton:focus-visible {
+  outline: 2px solid var(--color-button-bg);
+  outline-offset: 1px;
+}

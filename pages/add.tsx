@@ -3,6 +3,7 @@ import { useState } from "react";
 import { StandardLayout } from "../src/components/layouts/StandardLayout";
 import { useShowAlert } from "../src/components/providers/AlertsProvider";
 import { Button } from "../src/components/ui/Button";
+import { Input } from "../src/components/ui/Input";
 import { useTaskAdd } from "../src/db/hooks/task";
 import { parseUserDate } from "../src/utils/userdate";
 
@@ -56,7 +57,7 @@ export default function AddTaskPage() {
       <label>
         Task text:
         {' '}
-        <input
+        <Input
           type="text"
           value={newTaskText}
           onInput={e => setNewTaskText(e.currentTarget.value)}
@@ -73,7 +74,7 @@ export default function AddTaskPage() {
       <label>
         Urgent at (optional):
         {' '}
-        <input
+        <Input
           type="text"
           value={newTaskUrgentAt}
           onInput={e => setNewTaskUrgentAt(e.currentTarget.value)}

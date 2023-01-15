@@ -2,6 +2,7 @@
   background-color: var(--color-button-bg);
   color: var(--color-button-text);
   border: none;
+  /* Same as Input */
   border-radius: 5px;
   padding: 5px 10px;
   margin: 5px;

@@ -8,6 +8,7 @@ import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
 import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
 import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
 import ButtonStyles from './ui/Button.module.css';
 
 export interface AddTaskProps {
@@ -63,7 +64,7 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
   }}>
     <label>
       Add a task:
-      <input
+      <Input
         className={s.input}
         type="text"
         enterKeyHint="done"

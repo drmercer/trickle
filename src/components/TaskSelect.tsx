@@ -12,6 +12,7 @@ import { ancestry } from "../fn/task/parent";
 import { sid, Task, TaskId } from "../types/task";
 import s from './TaskSelect.module.css';
 import { Button } from "./ui/Button";
+import { Input } from "./ui/Input";
 
 export interface TaskSelectProps {
   onSelect: (t: Task | undefined) => void
@@ -52,6 +53,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
   >
     {isOpen ? <>
       <ComboboxInput
+        as={Input}
         onBlur={() => setOpen(false)}
         value={searchText}
         onInput={e => setSearchText(e.currentTarget.value)}

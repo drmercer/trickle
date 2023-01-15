@@ -5,6 +5,7 @@ import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../ui/Link";
 import { useShowAlert } from "../providers/AlertsProvider";
 import { Button } from "../ui/Button";
+import { Input } from "../ui/Input";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -57,7 +58,7 @@ export function GrantsPage() {
       )}
     </ul>
     <p>
-      <label>Grant name: <input defaultValue={newGrantName} onChange={e => setNewGrantName(e.currentTarget.value)}></input></label>
+      <label>Grant name: <Input defaultValue={newGrantName} onChange={e => setNewGrantName(e.currentTarget.value)} /></label>
     </p>
     <Button onClick={addGrant}>Add grant</Button>
   </StandardLayout>

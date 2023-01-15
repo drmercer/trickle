@@ -119,7 +119,7 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
       </label>
     </div>
     <div>
-      <Button type="submit">
+      <Button className={s.submit} type="submit">
         Add
       </Button>
     </div>

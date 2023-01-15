@@ -9,12 +9,8 @@
   font-size: 1em;
 }
 
-.Button:first-child {
+.Button + .Button {
   margin-left: 0;
-}
-
-.Button:last-child {
-  margin-right: 0;
 }
 
 .Button:focus {

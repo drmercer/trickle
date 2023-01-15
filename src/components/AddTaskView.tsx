@@ -8,6 +8,7 @@ import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
 import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
 import { Button } from "./ui/Button";
+import ButtonStyles from './ui/Button.module.css';
 
 export interface AddTaskProps {
   defaultText?: string
@@ -90,7 +91,7 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
     <div>
       <label>
         Priority:
-        <select defaultValue="plater" onChange={e => {
+        <select className={ButtonStyles.Button} defaultValue="plater" onChange={e => {
           let index: number | undefined;
           switch (e.currentTarget.value) {
             case "plater":

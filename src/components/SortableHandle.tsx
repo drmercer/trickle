@@ -1,6 +1,7 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { ReactNode } from "react";
+import { UnstyledButton } from "./ui/UnstyledButton";
 
 export interface SortableHandleProps {
   id: string
@@ -25,9 +26,10 @@ export function SortableHandle({ id, children }: SortableHandleProps) {
   };
 
   return <div ref={setNodeRef} style={style}>
-    <a {...attributes} {...listeners} style={{ fontSize: '1.2rem', opacity: .5, cursor: 'ns-resize' }}>
+    {/* TODO remove opacity, it lightens the focus outline too */}
+    <UnstyledButton {...attributes} {...listeners} style={{ opacity: .5, cursor: 'ns-resize' }}>
       #&nbsp;
-    </a>
+    </UnstyledButton>
     {children}
   </div>
 }

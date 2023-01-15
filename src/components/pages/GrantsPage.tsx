@@ -2,7 +2,7 @@ import { useState } from "react";
 import { useGrantAdd, useGrantRevoke, useGrantsList } from "../../db/hooks/grants";
 import { Grant } from "../../types/grant";
 import { StandardLayout } from "../layouts/StandardLayout";
-import { Link } from "../pres/Link";
+import { Link } from "../ui/Link";
 import { useShowAlert } from "../providers/AlertsProvider";
 
 async function copyToClipboard(id: string): Promise<boolean> {

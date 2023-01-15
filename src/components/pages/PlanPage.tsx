@@ -1,4 +1,4 @@
-import { Link } from '../pres/Link';
+import { Link } from '../ui/Link';
 import { useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';

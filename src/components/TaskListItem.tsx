@@ -6,9 +6,9 @@ import s from './TaskListItem.module.css';
 import { isUrgentNow } from "../fn/task/view";
 import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
-import { Link } from "./pres/Link";
+import { Link } from "./ui/Link";
 import { useTasksByParent } from "../db/hooks/taskstore";
-import { UnstyledButton } from "./pres/UnstyledButton";
+import { UnstyledButton } from "./ui/UnstyledButton";
 
 export interface TaskListItemProps {
   task: Task

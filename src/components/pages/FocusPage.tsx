@@ -8,7 +8,7 @@ import { sid } from "../../types/task";
 import { AddTaskView } from "../AddTaskView";
 import { DebugLinks } from "../DebugLinks";
 import { StandardLayout } from "../layouts/StandardLayout";
-import { Link } from "../pres/Link";
+import { Link } from "../ui/Link";
 import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
 import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';

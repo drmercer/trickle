@@ -1,4 +1,4 @@
-import { Link } from "./pres/Link";
+import { Link } from "./ui/Link";
 
 export function DebugLinks() {
   return <>

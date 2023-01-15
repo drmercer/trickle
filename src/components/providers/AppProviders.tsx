@@ -1,10 +1,11 @@
-import { ReactNode, useEffect, useState } from "react";
+import { createContext, ReactNode, useEffect, useState } from "react";
 import { ConvexProvider, ConvexReactClient } from 'convex/react'
 import clientConfig from "../../../convex/_generated/clientConfig";
 import convexConfig from "../../../convex.json";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { API } from "../../../convex/_generated/api";
 import { AlertsProvider } from "./AlertsProvider";
+import { User } from "../../types/user";
 
 export interface AppProvidersProps {
   children: ReactNode
@@ -28,6 +29,8 @@ export function AppProviders({ children }: AppProvidersProps) {
   </Auth0Provider>
 }
 
+export const ConvexUserContext = createContext<User | undefined>(undefined);
+
 interface MaybeAuthedConvexProviderProps {
   children: ReactNode
 }
@@ -38,6 +41,7 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
   // See node_modules/convex/dist/esm/react-auth0/ConvexProviderWithAuth0.js for how Convex does it
 
   const [idToken, setIdToken] = useState<string | undefined>(undefined);
+  const [convexUser, setConvexUser] = useState<User | undefined>(undefined);
 
   // When Auth0 state changes, update ID token (also poll on regular interval)
   useEffect(() => {
@@ -73,16 +77,24 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
       convex.setAuth(idToken);
       const createUser = convex.mutation('user/create');
       createUser()
-        .catch(e => {
+        .then((convexUser) => {
+          setConvexUser(convexUser);
+        }, e => {
           throw new Error(`Failed to get/create convex user :( ${e}`, { cause: e });
         })
     } else {
       convex.clearAuth();
+      setConvexUser(undefined);
     }
-    return () => convex.clearAuth();
+    return () => {
+      convex.clearAuth();
+      setConvexUser(undefined);
+    }
   }, [idToken]);
 
   return <ConvexProvider client={convex}>
-    {children}
+    <ConvexUserContext.Provider value={convexUser}>
+      {children}
+    </ConvexUserContext.Provider>
   </ConvexProvider>
 }

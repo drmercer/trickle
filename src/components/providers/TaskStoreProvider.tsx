@@ -2,6 +2,7 @@ import { ReactNode } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
 import { useTaskList } from "../../db/hooks/task";
 import { tasksStore } from "../../fn/task/store";
+import { useAuthedUser } from "../../hooks/auth";
 import { LoadingPage } from "../pages/LoadingPage";
 
 export interface TaskStoreProviderProps {
@@ -13,6 +14,7 @@ export function TaskStoreProvider({
   children,
   fallback = <LoadingPage />,
 }: TaskStoreProviderProps) {
+  useAuthedUser(); // for better errors if I ever put a TaskStoreProvider in the wrong place
   const allTasks = useTaskList();
   if (!allTasks) {
     return <>

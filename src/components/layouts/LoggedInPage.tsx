@@ -1,5 +1,5 @@
-import { useAuth0 } from "@auth0/auth0-react";
 import { ReactNode } from "react";
+import { useAuthState } from "../../hooks/auth";
 import { LoadingPage } from "../pages/LoadingPage";
 import { LoginPage } from "../pages/LoginPage";
 
@@ -9,11 +9,11 @@ export interface LoggedInPageProps {
 }
 
 export function LoggedInPage({ children }: LoggedInPageProps) {
-  const { isLoading, isAuthenticated } = useAuth0();
+  const { isAuthed, isLoading } = useAuthState();
 
   if (isLoading) {
     return <LoadingPage />
-  } else if (isAuthenticated) {
+  } else if (isAuthed) {
     return <>
       {children}
     </>

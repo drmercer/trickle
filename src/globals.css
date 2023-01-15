@@ -37,6 +37,9 @@ body [data-reach-combobox-option]:hover {
   --color-text: #222;
   --color-accent: hsl(192deg 89% 33%);
   --color-alert: hsl(0, 100%, 27%);
+  /* aliases */
+  --color-button-bg: var(--color-accent);
+  --color-button-text: white;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -7,6 +7,7 @@ import { parseUserDate } from "../utils/userdate";
 import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
 import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
+import { Button } from "./ui/Button";
 
 export interface AddTaskProps {
   defaultText?: string
@@ -117,9 +118,9 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
       </label>
     </div>
     <div>
-      <button type="submit">
+      <Button type="submit">
         Add
-      </button>
+      </Button>
     </div>
   </form>
 }

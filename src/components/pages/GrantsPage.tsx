@@ -4,6 +4,7 @@ import { Grant } from "../../types/grant";
 import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../ui/Link";
 import { useShowAlert } from "../providers/AlertsProvider";
+import { Button } from "../ui/Button";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -47,9 +48,9 @@ export function GrantsPage() {
       {grants?.map((g) =>
         <li key={g._id.toString()}>
           {g.name + ' '}
-          <button onClick={() => revokeGrant({ id: g._id })}>Revoke</button>
+          <Button onClick={() => revokeGrant({ id: g._id })}>Revoke</Button>
           {' '}
-          <button onClick={() => copyKey(g)}>Copy key</button>
+          <Button onClick={() => copyKey(g)}>Copy key</Button>
           {' '}
           <Link href={`/add?grant=${g._id.id}`}>{'"Add task" view'}</Link>
         </li>
@@ -58,7 +59,7 @@ export function GrantsPage() {
     <p>
       <label>Grant name: <input defaultValue={newGrantName} onChange={e => setNewGrantName(e.currentTarget.value)}></input></label>
     </p>
-    <button onClick={addGrant}>Add grant</button>
+    <Button onClick={addGrant}>Add grant</Button>
   </StandardLayout>
 }
 

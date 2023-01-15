@@ -11,6 +11,7 @@ import { useTaskStore } from "../db/hooks/taskstore";
 import { ancestry } from "../fn/task/parent";
 import { sid, Task, TaskId } from "../types/task";
 import s from './TaskSelect.module.css';
+import { Button } from "./ui/Button";
 
 export interface TaskSelectProps {
   onSelect: (t: Task | undefined) => void
@@ -57,12 +58,12 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
         className={s.TaskSelect}
       />
     </> : <>
-        <button
+        <Button
           className={s.TaskSelect}
           onClick={() => setOpen(true)}
         >
           {selected ? `Parent: ${selected.text}` : noParent}
-        </button>
+        </Button>
     </>}
 
     <ComboboxPopover>

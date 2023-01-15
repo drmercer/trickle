@@ -1,4 +1,5 @@
 import { useShowAlert } from "../../src/components/providers/AlertsProvider";
+import { Button } from "../../src/components/ui/Button";
 import { useWebextReducer } from "../../src/hooks/webext";
 
 export default function WebextPopupPage() {
@@ -25,7 +26,7 @@ export default function WebextPopupPage() {
     <h1>
       Webext popup
     </h1>
-    {currentSite ? <button onClick={testAction}>Do the thing!</button>
+    {currentSite ? <Button onClick={testAction}>Do the thing!</Button>
       : currentSite === null ? <p>No current site</p>
         : <p>Loading...</p>}
     {store ? <pre>{JSON.stringify(store, null, 2)}</pre> : <p>Loading store...</p>}

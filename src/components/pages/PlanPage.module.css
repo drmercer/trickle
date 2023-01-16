@@ -1,0 +1,7 @@
+.unsortedTasks {
+  padding: 0;
+}
+
+.unsortedTasks > li {
+  list-style-type: none;
+}

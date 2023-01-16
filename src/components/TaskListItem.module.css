@@ -1,6 +1,10 @@
-/* .taskListItem {
-  // nothing here anymore
-} */
+.taskHeader {
+  display: flex;
+}
+
+.title {
+  flex-grow: 1;
+}
 
 .urgent {
   color: var(--color-alert);

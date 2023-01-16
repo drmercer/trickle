@@ -10,6 +10,7 @@ import { useAuthedUser } from '../../hooks/auth';
 import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
 import { TaskText } from '../TaskText';
 import { StandardLayout } from '../layouts/StandardLayout';
+import s from './PlanPage.module.css';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -68,30 +69,30 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         selectedTask={selectedTask}
         onSelectedChange={setTaskIsSelected}
       />
-      <h2>
-        Scheduled tasks:
-      </h2>
-      <ul>
-        {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
-          <li key={sid(t)}>
-            <TaskListItem
-              task={t}
-              plannedList={planned}
-              selected={t === selectedTask}
-              onSelectedChange={setTaskIsSelected}
-            />
-          </li>
-        ))}
-      </ul>
+      {!!scheduledUnplanned.length && <>
+        <h2>
+          Scheduled tasks:
+        </h2>
+        <ul className={s.unsortedTasks}>
+          {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
+            <li key={sid(t)}>
+              <TaskListItem
+                task={t}
+                selected={t === selectedTask}
+                onSelectedChange={setTaskIsSelected}
+              />
+            </li>
+          ))}
+        </ul>
+      </>}
       <h2>
         Unprioritized tasks:
       </h2>
-      <ul>
+      <ul className={s.unsortedTasks}>
         {unscheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem
               task={t}
-              plannedList={planned}
               selected={t === selectedTask}
               onSelectedChange={setTaskIsSelected}
             />

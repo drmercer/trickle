@@ -15,9 +15,8 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { TaskListItem } from "./TaskListItem";
 import { moveTaskToIdx } from "../fn/task/plan";
-import { SortableHandle } from "./SortableHandle";
+import { SortableTaskListItem } from "./SortableTaskListItem";
 
 
 export interface TaskListProps {
@@ -71,14 +70,11 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
         <ol style={{ listStyle: 'none', padding: 0 }}>
           {tasks.map((t) =>
             <li key={sid(t)}>
-              <SortableHandle id={sid(t)}>
-                <TaskListItem
-                  task={t}
-                  plannedList={tasks}
-                  selected={t === selectedTask}
-                  onSelectedChange={onSelectedChange}
-                />
-              </SortableHandle>
+              <SortableTaskListItem
+                task={t}
+                selected={t === selectedTask}
+                onSelectedChange={onSelectedChange}
+              />
             </li>
           )}
         </ol>

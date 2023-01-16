@@ -11,14 +11,13 @@ import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
 import { TaskText } from '../TaskText';
 import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
+import { AppBar } from '../AppBar';
 
 export interface PlanPageProps {
   parentId?: string | null
 }
 
 export default function PlanPage({ parentId = null }: PlanPageProps) {
-  const { user } = useAuthedUser();
-
   useBumpUrgentTasksWithSoundAndNotification();
 
   const tasks: Task[] = useTasksByParent(parentId);
@@ -39,10 +38,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   }
 
   return (
-    <StandardLayout>
-      <p>
-        You are logged in as <strong>{user?.email ?? 'unknown'}</strong>
-      </p>
+    <StandardLayout header={<AppBar />}>
       <h1>
         My tasks list
       </h1>

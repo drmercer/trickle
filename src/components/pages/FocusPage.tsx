@@ -12,6 +12,7 @@ import { Link } from "../ui/Link";
 import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
 import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';
+import { AppBar } from "../AppBar";
 
 export function FocusPage() {
 
@@ -24,7 +25,7 @@ export function FocusPage() {
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
   return (
-    <StandardLayout className={s.page}>
+    <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <header>
         {'You\'re in focus mode | '}
         <Link href='/plan'>

@@ -1,0 +1,11 @@
+.AppBar {
+  width: 100%;
+  background-color: var(--color-appbar-bg);
+  color: var(--color-appbar-text);
+  padding: 10px 15px;
+  display: flex;
+}
+
+.title {
+  flex-grow: 1;
+}

@@ -41,6 +41,8 @@ body [data-reach-combobox-option]:hover {
   /* aliases */
   --color-button-bg: var(--color-accent);
   --color-button-text: white;
+  --color-appbar-bg: var(--color-accent);
+  --color-appbar-text: white;
 }
 
 @media (prefers-color-scheme: dark) {

@@ -27,12 +27,10 @@ export function FocusPage() {
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <header>
-        {'You\'re in focus mode | '}
+        {/* TODO remove, but have to figure out better page CSS */}
         <Link href='/plan'>
-          Exit focus mode
+          My plan
         </Link>
-        {' | '}
-        <DebugLinks />
       </header>
       <main className={s.main}>
         {!headTask && <div>

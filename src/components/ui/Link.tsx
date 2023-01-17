@@ -7,12 +7,14 @@ export interface LinkProps extends NextLinkProps {
   children: ReactNode
   disabled?: boolean
   target?: '_blank'
+  className?: string
 }
 
-export function Link({ children, target, disabled, ...linkProps }: LinkProps) {
+export function Link({ children, target, disabled, className, ...linkProps }: LinkProps) {
   const c = classList(
     disabled && s.disabled,
     s.link,
+    className,
   );
 
   if (disabled) {

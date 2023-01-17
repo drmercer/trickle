@@ -43,14 +43,12 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         My tasks list
       </h1>
       <Link href='/focus'>
-        Enter focus mode
+        Back to focusing
       </Link>
       {' | '}
       <Link href='/grants'>
         Manage access grants
       </Link>
-      {' | '}
-      <DebugLinks />
       {parentTask && <>
         <h2>
           This activity:

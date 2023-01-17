@@ -1,3 +1,8 @@
+.page {
+  margin: 0 auto;
+  width: min(500px, 100vw);
+}
+
 .unsortedTasks {
   padding: 0;
 }

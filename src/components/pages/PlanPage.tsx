@@ -38,7 +38,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   }
 
   return (
-    <StandardLayout header={<AppBar />}>
+    <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <h1>
         My tasks list
       </h1>

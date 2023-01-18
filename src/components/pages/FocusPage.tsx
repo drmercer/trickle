@@ -12,6 +12,7 @@ import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
 import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
+import { Card } from "../ui/Card";
 
 export function FocusPage() {
 
@@ -29,8 +30,8 @@ export function FocusPage() {
         {!headTask && <div>
           No more planned tasks! Exit focus mode to continue.
         </div>}
-        {headTask && <div className={s.focusTask}>
-          <div>
+        {headTask && <Card className={s.focusTask}>
+          <header>
             <span>
               <Link href='/app/plan'>My plan</Link>
             </span>
@@ -38,15 +39,17 @@ export function FocusPage() {
               {` > `}
               <Link href={`/app/plan/${sid(a)}`}>{a.text}</Link>
             </span>)}
+          </header>
+          <div className={s.focusTaskTitle} >
+            <a href={link} target='_blank' rel='noreferrer'>
+              <TaskText>{headTaskText}</TaskText>
+            </a>
           </div>
-          <a href={link} target='_blank' rel='noreferrer'>
-            <TaskText className={s.focusTaskTitle}>{headTaskText}</TaskText>
-          </a>
           {isUrgentNow(now)(headTask) && <p className={s.urgent}>
             Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
           </p>}
           <TaskQuickActionsBar t={headTask} />
-        </div>}
+        </Card>}
       </main>
       <footer className={s.footer}>
         <AddTaskView context={headTask?._id} />

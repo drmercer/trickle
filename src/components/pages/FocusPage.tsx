@@ -28,7 +28,7 @@ export function FocusPage() {
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <main className={s.main}>
         {!headTask && <div>
-          No more planned tasks! Exit focus mode to continue.
+          No more planned tasks! <Link href='/app/plan'>Plan more tasks</Link>.
         </div>}
         {headTask && <Card className={s.focusTask}>
           <header>

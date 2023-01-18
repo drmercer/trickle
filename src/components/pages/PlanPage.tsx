@@ -93,7 +93,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           </li>
         ))}
       </ul>
-      <AddTaskView defaultParent={parentTask?._id} />
+      <AddTaskView defaultParent={parentTask?._id} hideParent />
     </StandardLayout>
   )
 }

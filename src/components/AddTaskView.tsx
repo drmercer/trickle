@@ -15,9 +15,10 @@ export interface AddTaskProps {
   defaultText?: string
   defaultParent?: TaskId
   context?: TaskId
+  hideParent?: boolean
 }
 
-export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultParent, hideParent, context }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
@@ -79,7 +80,7 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
         }}
       />
     </label>
-    <div>
+    {!hideParent && <div>
       <label>
         Parent:
         <TaskSelect
@@ -88,7 +89,7 @@ export function AddTaskView({ defaultText, defaultParent, context }: AddTaskProp
           context={context}
         />
       </label>
-    </div>
+    </div>}
     <div>
       <label>
         Priority:

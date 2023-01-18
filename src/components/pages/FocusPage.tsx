@@ -26,12 +26,6 @@ export function FocusPage() {
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
-      <header>
-        {/* TODO remove, but have to figure out better page CSS */}
-        <Link href='/plan'>
-          My plan
-        </Link>
-      </header>
       <main className={s.main}>
         {!headTask && <div>
           No more planned tasks! Exit focus mode to continue.

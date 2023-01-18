@@ -2,7 +2,6 @@
   padding: 1rem;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
 }
 
 .page > * {
@@ -12,6 +11,10 @@
 .main {
   padding: 60px 20px;
   align-self: center;
+  flex-grow: 1;
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 
 .focusTask {

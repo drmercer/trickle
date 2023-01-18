@@ -45,9 +45,9 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
           {` (Urgent at ${urgentTimeStr})`}
         </span>}
       </UnstyledButton>
-      {childrenCount && <span>
-        {` (${childrenCount} children)`}
-      </span>}
+      <Link href={`/app/plan/` + sid(task)}>
+        {`(${childrenCount || 'no'} children)`}
+      </Link>
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗
       </a>}
@@ -55,7 +55,6 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} />
-      {childrenCount && <div><Link href={`/app/plan/` + sid(task)}>View children</Link></div>}
     </div>}
   </Card>
 }

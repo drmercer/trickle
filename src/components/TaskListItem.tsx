@@ -1,5 +1,5 @@
 import { useDebug } from "../hooks/debug";
-import { sid, Task } from "../types/task";
+import { isPlanned, sid, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
@@ -11,6 +11,7 @@ import { useTasksByParent } from "../db/hooks/taskstore";
 import { UnstyledButton } from "./ui/UnstyledButton";
 import { Card } from "./ui/Card";
 import { ReactNode } from "react";
+import { useAvailableQuickActions } from "../hooks/quickactions";
 
 export interface TaskListItemProps {
   task: Task
@@ -28,9 +29,20 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
   const urgentNow = isUrgentNow(currentTime)(task)
   const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
   const [text, link] = taskLink(task.text);
+
+  const siblings = useTasksByParent(task.parentId).filter(isPlanned);
+  const { doLater, doNext, doNow, prioritizeLater: removeFromPlan } = useAvailableQuickActions(task, siblings);
+  // TODO implement "add at cursor" feature
+  const addToPlan = doLater || doNext || doNow;
+
   return <Card data-task={JSON.stringify(task)}>
     <div className={s.taskHeader}>
       {dragHandle}
+
+      {/* TODO make these buttons accessible and more explanatory */}
+      {!isPlanned(task) && <UnstyledButton onClick={addToPlan}>+&nbsp;</UnstyledButton>}
+      {isPlanned(task) && <UnstyledButton onClick={removeFromPlan}>&times;&nbsp;</UnstyledButton>}
+
       <UnstyledButton className={s.title} onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}>
         <TaskText
           style={{ textDecoration: task.complete ? 'line-through' : '' }}

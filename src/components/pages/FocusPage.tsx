@@ -6,7 +6,6 @@ import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
 import { sid } from "../../types/task";
 import { AddTaskView } from "../AddTaskView";
-import { DebugLinks } from "../DebugLinks";
 import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../ui/Link";
 import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
@@ -33,11 +32,11 @@ export function FocusPage() {
         {headTask && <div className={s.focusTask}>
           <div>
             <span>
-              <Link href='plan'>My plan</Link>
+              <Link href='/app/plan'>My plan</Link>
             </span>
             {ancestors.map((a, i) => <span key={sid(a)}>
               {` > `}
-              <Link href={`/plan/${sid(a)}`}>{a.text}</Link>
+              <Link href={`/app/plan/${sid(a)}`}>{a.text}</Link>
             </span>)}
           </div>
           <a href={link} target='_blank' rel='noreferrer'>

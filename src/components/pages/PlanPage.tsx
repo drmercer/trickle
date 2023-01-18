@@ -42,11 +42,11 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       <h1>
         My tasks list
       </h1>
-      <Link href='/focus'>
+      <Link href='/app'>
         Back to focusing
       </Link>
       {' | '}
-      <Link href='/grants'>
+      <Link href='/app/grants'>
         Manage access grants
       </Link>
       {parentTask && <>

@@ -55,7 +55,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} />
-      {childrenCount && <div><Link href={`/plan/` + sid(task)}>View children</Link></div>}
+      {childrenCount && <div><Link href={`/app/plan/` + sid(task)}>View children</Link></div>}
     </div>}
   </Card>
 }

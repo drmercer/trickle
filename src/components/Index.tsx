@@ -6,7 +6,7 @@ export function Index() {
   const router = useRouter();
 
   useEffect(() => {
-    router.replace('/focus');
+    router.replace('/app');
   }, [router])
 
   return <LoadingPage />

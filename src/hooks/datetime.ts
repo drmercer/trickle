@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 
-export function useNow(interval = 15 * 1000) {
+export function useNow(interval = 5 * 1000) {
   const [time, setTime] = useState(() => Date.now());
 
   useEffect(() => {

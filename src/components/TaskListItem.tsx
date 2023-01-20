@@ -23,7 +23,7 @@ export interface TaskListItemProps {
 
 export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: TaskListItemProps) {
   const children = useTasksByParent(sid(task));
-  const childrenCount = children.length || undefined;
+  const childrenCount = children.length;
 
   const isDebug = useDebug();
   const currentTime = useNow();
@@ -57,7 +57,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
         </span>}
       </UnstyledButton>
       <Link href={`/app/plan/` + sid(task)}>
-        {`(${childrenCount || 'no'} children)`}
+        {`(${childrenCount})`}
       </Link>
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗

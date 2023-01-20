@@ -48,10 +48,15 @@ export function useSoundEffect(
   }, [getAudio, loop]);
 
   return useCallback(() => {
-    const audio = getAudio();
-    const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
-    console.log('starting to loop', loopMax > 1);
-    audio.loop = loopMax > 1;
-    audio.play();
+    try {
+      const audio = getAudio();
+      const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
+      console.log('starting to loop', loopMax > 1);
+      audio.loop = loopMax > 1;
+      audio.play();
+    } catch (err) {
+      // e.g. if user hasn't interacted with page yet, play() will throw
+      console.warn('Failed to play sound', err);
+    }
   }, [getAudio])
 }

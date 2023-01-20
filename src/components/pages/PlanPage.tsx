@@ -53,7 +53,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         <h2>
           This activity:
         </h2>
-        <TaskText>{parentTask.text}</TaskText>
+        <TaskListItem task={parentTask} />
       </>}
       <h2>
         My plan:

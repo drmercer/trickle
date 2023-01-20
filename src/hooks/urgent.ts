@@ -7,6 +7,7 @@ import { moveTasksToTop } from '../fn/task/plan';
 import { useSafeEffect } from './debug';
 import { useSoundEffect } from './sound';
 import { useTaskStore } from '../db/hooks/taskstore';
+import { stripLink } from '../fn/task/link';
 
 export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
   const { open: tasks, planned: plan } = useTaskStore();
@@ -54,7 +55,8 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
       !document.hasFocus() &&
       (await window.Notification?.requestPermission()) === 'granted'
     if (shouldNotify) {
-      const n = new Notification('Urgent task: ' + topTask.text, {
+      const text = stripLink(topTask.text);
+      const n = new Notification('Urgent task: ' + text, {
         body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),
         requireInteraction: true,
         timestamp: topTask.urgentAt || 0,

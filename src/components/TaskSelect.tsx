@@ -8,6 +8,7 @@ import {
 import "@reach/combobox/styles.css";
 import { useState } from "react";
 import { useTaskStore } from "../db/hooks/taskstore";
+import { stripLink } from "../fn/task/link";
 import { ancestry } from "../fn/task/parent";
 import { sid, Task, TaskId } from "../types/task";
 import s from './TaskSelect.module.css';
@@ -29,7 +30,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
 
   function taskDesc(t: Task): string {
     const childrenCount = byParent.get(sid(t))?.length ?? 0;
-    return `${t.text}${childrenCount ? ` (${childrenCount} sub-tasks)` : ''} (${sid(t).slice(-10)})`
+    return `${stripLink(t.text)}${childrenCount ? ` (${childrenCount} sub-tasks)` : ''} (${sid(t).slice(-10)})`
   }
   const noParent = 'My Plan';
 
@@ -64,7 +65,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
           className={s.TaskSelect}
           onClick={() => setOpen(true)}
         >
-          {selected ? `Parent: ${selected.text}` : noParent}
+          {selected ? `Parent: ${stripLink(selected.text)}` : noParent}
         </Button>
     </>}
 

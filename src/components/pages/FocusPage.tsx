@@ -1,6 +1,6 @@
 import { useHeadTaskAncestry } from "../../db/hooks/taskstore";
 import { last } from "../../fn/generic/array";
-import { taskLink } from "../../fn/task/link";
+import { stripLink, taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/view";
 import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
@@ -37,7 +37,7 @@ export function FocusPage() {
             </span>
             {ancestors.map((a, i) => <span key={sid(a)}>
               {` > `}
-              <Link href={`/app/plan/${sid(a)}`}>{a.text}</Link>
+              <Link href={`/app/plan/${sid(a)}`}>{stripLink(a.text)}</Link>
             </span>)}
           </header>
           <div className={s.focusTaskTitle} >

@@ -8,3 +8,7 @@ export function taskLink(taskText: string): [text: string, link: string | undefi
     .trim()
   return [text, link];
 }
+
+export function stripLink(taskText: string): string {
+  return taskLink(taskText)[0];
+}

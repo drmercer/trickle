@@ -3,6 +3,7 @@ import { CSS } from "@dnd-kit/utilities";
 import { sid } from "../types/task";
 import { TaskListItem, TaskListItemProps } from "./TaskListItem";
 import { UnstyledButton } from "./ui/UnstyledButton";
+import s from './SortableTaskListItem.module.css';
 
 export function SortableTaskListItem(props: Omit<TaskListItemProps, 'dragHandle'>) {
   const {
@@ -23,8 +24,7 @@ export function SortableTaskListItem(props: Omit<TaskListItemProps, 'dragHandle'
   // TODO move ref and style onto the TaskListItem itself?
   return <div ref={setNodeRef} style={style}>
     <TaskListItem {...props} dragHandle={<>
-      {/* TODO remove opacity, it lightens the focus outline too */}
-      <UnstyledButton {...attributes} {...listeners} style={{ opacity: .5, cursor: 'ns-resize' }}>
+      <UnstyledButton {...attributes} {...listeners} className={s.dragHandle}>
         #
       </UnstyledButton>
     </>} />

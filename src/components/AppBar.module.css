@@ -13,3 +13,7 @@
 .link {
   color: inherit;
 }
+
+.link + .link {
+  margin-left: 5px;
+}

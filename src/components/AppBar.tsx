@@ -11,6 +11,9 @@ export function AppBar({ }: AppBarProps) {
 
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>
-    <Link className={s.link} href='/app/user'>{user.email ?? 'unknown user'}</Link>
+    <span>
+      <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>
+      <Link className={s.link} href='/app/user'>{user.email ?? 'unknown user'}</Link>
+    </span>
   </header>
 }

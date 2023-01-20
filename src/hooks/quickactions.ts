@@ -57,7 +57,7 @@ export function useAvailableQuickActions(task: Task, plannedList: PlannedTask[])
     doNow: !isCurrent ? doNow : undefined,
     doNext: (!isCurrent && !isNext && plannedList.length) ? doNext : undefined,
     postpone: (isCurrent && plannedList.length > 1) ? doNext : undefined,
-    doLater: (!isLast && plannedList.length > 1) ? doLater : undefined,
+    doLater: !isPlanned ? doLater : undefined,
     prioritizeLater: (isPlanned) ? prioritizeLater : undefined,
   }
 }

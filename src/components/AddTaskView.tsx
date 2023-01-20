@@ -10,6 +10,7 @@ import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import ButtonStyles from './ui/Button.module.css';
+import { stripLink } from "../fn/task/link";
 
 export interface AddTaskProps {
   defaultText?: string
@@ -52,7 +53,7 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
         // Important to check hideParent here because parentId persists across page transitions
         parentId: (hideParent ? defaultParent : parentId) ?? null,
       });
-      showAlert("Added task!", 'success')
+      showAlert(`Added task ${parentTask ? `to "${stripLink(parentTask.text)}"` : ''}`, 'success')
     } catch (e) {
       console.error(e);
       showAlert(`Failed to add task. (${(e as any)?.message})`, 'error')

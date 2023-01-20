@@ -46,9 +46,14 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
 
   useBumpUrgentTasks(async (topTask) => {
     playSoundEffect();
-    // Fire notification, if possible (Notification ctor is not allowed on mobile)
-    const permission = !navigator.userAgent.toLowerCase().includes('mobile') && await window.Notification?.requestPermission();
-    if (permission === 'granted') {
+    // Fire notification, if possible and desired
+    // - Notification ctor is not allowed on mobile)
+    // - Don't notify if user is currently using Trickle
+    const shouldNotify =
+      !navigator.userAgent.toLowerCase().includes('mobile') &&
+      !document.hasFocus() &&
+      (await window.Notification?.requestPermission()) === 'granted'
+    if (shouldNotify) {
       const n = new Notification('Urgent task: ' + topTask.text, {
         body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),
         requireInteraction: true,

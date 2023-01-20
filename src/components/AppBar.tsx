@@ -7,13 +7,14 @@ export interface AppBarProps {
 }
 
 export function AppBar({ }: AppBarProps) {
-  const { user } = useAuthedUser();
+  const { user, isDeveloper } = useAuthedUser();
+  const email = user.email ?? 'unknown user';
 
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>
     <span>
-      <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>
-      <Link className={s.link} href='/app/user'>{user.email ?? 'unknown user'}</Link>
+      {isDeveloper && <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>}
+      <Link className={s.link} href='/app/user'>{email}</Link>
     </span>
   </header>
 }

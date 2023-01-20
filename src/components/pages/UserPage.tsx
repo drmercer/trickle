@@ -5,13 +5,13 @@ import { StandardLayout } from "../layouts/StandardLayout";
 import { Button } from "../ui/Button";
 
 export function UserPage() {
-  const { user } = useAuthedUser();
+  const { user, isDeveloper } = useAuthedUser();
 
   return <StandardLayout header={<AppBar />}>
     <div>You are logged in as <strong>{user.email || 'unknown'}</strong></div>
     <Button>Log out</Button>
-    <div>
+    {isDeveloper && <div>
       <DebugLinks />
-    </div>
+    </div>}
   </StandardLayout>
 }

@@ -39,5 +39,6 @@ export function useAuthedUser() {
       ...convexUser,
     },
     logOut,
+    isDeveloper: auth0User.email?.endsWith('@danmercer.net') ?? false,
   };
 }

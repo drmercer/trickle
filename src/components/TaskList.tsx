@@ -17,6 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { moveTaskToIdx } from "../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 
 export interface TaskListProps {
@@ -29,6 +30,8 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
   const updateTasks = useTaskUpdates();
 
   const taskIds = tasks.map(sid);
+
+  const [unscheduledUnplannedRef] = useAutoAnimate();
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -67,7 +70,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
         items={taskIds}
         strategy={verticalListSortingStrategy}
       >
-        <ol style={{ listStyle: 'none', padding: 0 }}>
+        <ol ref={unscheduledUnplannedRef as any} style={{ listStyle: 'none', padding: 0 }}>
           {tasks.map((t) =>
             <li key={sid(t)}>
               <SortableTaskListItem

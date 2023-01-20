@@ -10,6 +10,7 @@ import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
 import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
+import { useAutoAnimate } from '@formkit/auto-animate/react'
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -23,6 +24,9 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   const planned = tasks.filter(isPlanned);
   const scheduledUnplanned: UrgentTask[] = tasks.filter<Task>(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
+
+  const [scheduledUnplannedRef] = useAutoAnimate();
+  const [unscheduledUnplannedRef] = useAutoAnimate();
 
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
 
@@ -66,7 +70,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         <h2>
           Scheduled tasks:
         </h2>
-        <ul className={s.unsortedTasks}>
+        <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
           {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
             <li key={sid(t)}>
               <TaskListItem
@@ -81,7 +85,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       <h2>
         Unprioritized tasks:
       </h2>
-      <ul className={s.unsortedTasks}>
+      <ul ref={unscheduledUnplannedRef as any} className={s.unsortedTasks}>
         {unscheduledUnplanned.map(t => (
           <li key={sid(t)}>
             <TaskListItem

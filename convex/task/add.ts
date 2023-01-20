@@ -7,7 +7,7 @@ export default mutation(withAuth(async ({ db, user, grant }, params: NewTask) =>
   if (!ownerId) {
     throw new Error('Not authenticated');
   }
-  const message: Omit<Task, '_id'> = {
+  const message: Omit<Task, '_id' | '_creationTime'> = {
     ownerId,
     // TODO set parentId based on grant, if applicable
     ...newTask(params),

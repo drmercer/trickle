@@ -10,6 +10,10 @@ export function randomTaskId(): TaskId {
 
 export interface Task {
   readonly _id: TaskId
+  /**
+   * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
+   */
+  readonly _creationTime: number;
   readonly text: string
   readonly ownerId: UserId;
   readonly parentId: TaskId | null;
@@ -55,7 +59,7 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id' | 'ownerId'> & Pick<Task, 'text'>;
 
-export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id'> {
+export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id' | '_creationTime'> {
   return {
     ...params,
     urgentAt: params.urgentAt ?? null,
@@ -73,7 +77,8 @@ export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (b.displayOrder === null) {
     if (a.displayOrder === null) {
-      return 0;
+      // sort by creation time
+      return a._creationTime - b._creationTime;
     } else {
       return -1;
     }

@@ -13,6 +13,7 @@ export function fakeTaskUtils() {
     const num = counter++;
     const defaults: Task = {
       _id: randomTaskId(),
+      _creationTime: Date.now(),
       ownerId: TestUserId,
       displayOrder: num,
       urgentAt: null,

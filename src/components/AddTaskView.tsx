@@ -49,7 +49,8 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
         text,
         displayOrder,
         urgentAt: urgentAt?.getTime() ?? null,
-        parentId,
+        // Important to check hideParent here because parentId persists across page transitions
+        parentId: (hideParent ? defaultParent : parentId) ?? null,
       });
       showAlert("Added task!", 'success')
     } catch (e) {

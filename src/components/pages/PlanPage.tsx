@@ -9,6 +9,7 @@ import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
+import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -50,6 +51,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         <h2>
           This activity:
         </h2>
+        <TaskAncestryBreadcrumbs task={parentTask._id} />
         <TaskListItem task={parentTask} />
       </>}
       <h2>

@@ -22,10 +22,12 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
       timestamp,
       message,
     }]));
-    // Remove the alert after {AlertLifespan} millis
-    setTimeout(() => {
-      setAlerts(as => as.filter(a => a.timestamp !== timestamp));
-    }, AlertLifespan)
+    // Remove the alert after {AlertLifespan} millis, but not for error alerts
+    if (kind !== 'error') {
+      setTimeout(() => {
+        setAlerts(as => as.filter(a => a.timestamp !== timestamp));
+      }, AlertLifespan)
+    }
   }, [setAlerts]);
 
   // TODO move to a child provider?

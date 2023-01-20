@@ -42,7 +42,7 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
    * https://opengameart.org/content/warning-noise
    * https://opengameart.org/content/alarm-1
   */
-  const playSoundEffect = useSoundEffect('/alarm.ogg');
+  const playSoundEffect = useSoundEffect('/alarm2.mp3', 2);
 
   useBumpUrgentTasks(async (topTask) => {
     playSoundEffect();

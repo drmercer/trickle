@@ -2,13 +2,36 @@ import { useCallback, useEffect, useRef } from "react";
 
 export function useSoundEffect(
   url: string,
-  loop: boolean = false,
+  loop: number = 1,
 ): () => void {
   const audioRef = useRef<HTMLAudioElement>();
 
   const getAudio = useCallback((): HTMLAudioElement => {
     if (!audioRef.current) {
-      audioRef.current = new Audio();
+      const audio = new Audio();
+      audioRef.current = audio;
+      audio.ontimeupdate = () => {
+
+        const currentTime = audio.currentTime;
+        const previousTime = Number(audio.dataset.tricklePreviousTime) || 0;
+        audio.dataset.tricklePreviousTime = String(currentTime);
+        console.log('time', { currentTime, previousTime });
+
+        if (currentTime < previousTime) {
+          const loopCount = 1 + (Number(audio.dataset.trickleLoopCount) || 1);
+          audio.dataset.trickleLoopCount = String(loopCount);
+          console.log('looped!', { loopCount });
+
+          const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
+          if (loopCount >= loopMax) {
+            audio.loop = false;
+            audio.dataset.trickleLoopCount = String(1);
+          }
+        }
+      };
+      audio.onended = () => {
+        audio.dataset.tricklePreviousTime = String(0);
+      }
     }
     return audioRef.current;
   }, [])
@@ -21,11 +44,14 @@ export function useSoundEffect(
 
   useEffect(() => {
     const audio = getAudio();
-    audio.loop = loop;
+    audio.dataset.trickleLoopMax = String(loop);
   }, [getAudio, loop]);
 
-  return () => {
+  return useCallback(() => {
     const audio = getAudio();
+    const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
+    console.log('starting to loop', loopMax > 1);
+    audio.loop = loopMax > 1;
     audio.play();
-  }
+  }, [getAudio])
 }

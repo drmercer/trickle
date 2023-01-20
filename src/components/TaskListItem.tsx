@@ -56,12 +56,14 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
           {` (Urgent at ${urgentTimeStr})`}
         </span>}
       </UnstyledButton>
-      <Link href={`/app/plan/` + sid(task)}>
-        {`(${childrenCount})`}
-      </Link>
+
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗
       </a>}
+
+      <Link href={`/app/plan/` + sid(task)}>
+        {`(${childrenCount})`}
+      </Link>
 
       {dragHandle}
     </div>

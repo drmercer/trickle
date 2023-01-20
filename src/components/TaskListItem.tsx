@@ -12,6 +12,7 @@ import { UnstyledButton } from "./ui/UnstyledButton";
 import { Card } from "./ui/Card";
 import { ReactNode } from "react";
 import { useAvailableQuickActions } from "../hooks/quickactions";
+import { Button } from "./ui/Button";
 
 export interface TaskListItemProps {
   task: Task
@@ -37,11 +38,9 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
 
   return <Card data-task={JSON.stringify(task)}>
     <div className={s.taskHeader}>
-      {dragHandle}
-
       {/* TODO make these buttons accessible and more explanatory */}
-      {!isPlanned(task) && <UnstyledButton onClick={addToPlan}>+&nbsp;</UnstyledButton>}
-      {isPlanned(task) && <UnstyledButton onClick={removeFromPlan}>&times;&nbsp;</UnstyledButton>}
+      {!isPlanned(task) && <Button className={s.addOrRemove} onClick={addToPlan}>+</Button>}
+      {isPlanned(task) && <Button className={s.addOrRemove} onClick={removeFromPlan}>-</Button>}
 
       <UnstyledButton className={s.title} onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}>
         <TaskText
@@ -63,6 +62,8 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
       {link && <a href={link} target='_blank' rel='noreferrer'>
         🔗
       </a>}
+
+      {dragHandle}
     </div>
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}

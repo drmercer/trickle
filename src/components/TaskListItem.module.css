@@ -2,6 +2,17 @@
   display: flex;
 }
 
+.taskHeader > * + * {
+  margin-left: 5px;
+}
+
+.addOrRemove {
+  margin: 0;
+  padding: 0;
+  width: 1.2em;
+  height: 1.2em;
+}
+
 .title {
   flex-grow: 1;
 }

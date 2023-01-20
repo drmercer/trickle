@@ -25,7 +25,7 @@ export function SortableTaskListItem(props: Omit<TaskListItemProps, 'dragHandle'
     <TaskListItem {...props} dragHandle={<>
       {/* TODO remove opacity, it lightens the focus outline too */}
       <UnstyledButton {...attributes} {...listeners} style={{ opacity: .5, cursor: 'ns-resize' }}>
-        #&nbsp;
+        #
       </UnstyledButton>
     </>} />
   </div>

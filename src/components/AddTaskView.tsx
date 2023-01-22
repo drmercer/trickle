@@ -71,6 +71,9 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
       <Input
         className={s.input}
         type="text"
+        // These two are intended to disable Brave for Android's password autofill bar
+        name="activityname"
+        autoComplete="off"
         enterKeyHint="done"
         value={newTaskText}
         onInput={e => setNewTaskText(e.currentTarget.value)}

@@ -18,6 +18,7 @@ import {
 import { moveTaskToIdx } from "../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { usePauseAnimationsWhenNewTasks } from "../hooks/animate";
 
 
 export interface TaskListProps {
@@ -32,6 +33,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
   const taskIds = tasks.map(sid);
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
+  usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
 
   const sensors = useSensors(
     useSensor(MouseSensor),

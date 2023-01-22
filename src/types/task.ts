@@ -5,7 +5,11 @@ import { Id } from "../../convex/_generated/dataModel"
 export type TaskId = GenericId<'tasks'>;
 
 export function randomTaskId(): TaskId {
-  return new Id('tasks', Math.random().toString(36));
+  return new Id('tasks', Math.random().toString(36) + '_temp');
+}
+
+export function isTempId(id: TaskId | string) {
+  return String(id).endsWith('_temp');
 }
 
 export interface Task {

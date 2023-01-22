@@ -11,6 +11,8 @@ import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
 import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
+import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
+import { useLogCalls } from '../../hooks/debug';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -25,8 +27,10 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   const scheduledUnplanned: UrgentTask[] = tasks.filter<Task>(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
 
-  const [scheduledUnplannedRef] = useAutoAnimate();
-  const [unscheduledUnplannedRef] = useAutoAnimate();
+  const [scheduledUnplannedRef, enable1] = useAutoAnimate();
+  const [unscheduledUnplannedRef, enable2] = useAutoAnimate();
+  const enableAnimations = useLogCalls('enableAnimations', useCombinedEnableFns(enable1, enable2));
+  usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
 
   const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
 

@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { useRouter } from "next/router";
 
 export function useDebug(): boolean {
@@ -33,3 +33,16 @@ const _useSafeEffect: typeof useEffect = function (effect, deps) {
 }
 
 export const useSafeEffect: typeof useEffect = process.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
+
+export function useLogChanges(tag: string, x: unknown): void {
+  useEffect(() => {
+    console.log(`${tag} value changed`, x);
+  }, [tag, x]);
+}
+
+export function useLogCalls<F extends Function>(tag: string, f: F): F {
+  return useCallback((...args: any[]): any => {
+    console.log(`${tag} called with`, args);
+    return f(...args);
+  }, [f, tag]) as any;
+}

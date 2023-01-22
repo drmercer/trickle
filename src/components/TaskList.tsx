@@ -31,7 +31,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
 
   const taskIds = tasks.map(sid);
 
-  const [unscheduledUnplannedRef] = useAutoAnimate();
+  const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -41,7 +41,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
     })
   );
 
-  function handleDragEnd(event: DragEndEvent) {
+  async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
@@ -56,7 +56,9 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
       if (!activeTask) {
         throw new Error('Wat - no active task');
       }
-      updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex));
+      enableAnimations(false);
+      await updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex))
+      enableAnimations(true);
     }
   }
 

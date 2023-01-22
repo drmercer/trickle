@@ -20,7 +20,7 @@ export default function AddTaskPage() {
   async function submit() {
     const text = newTaskText.trim();
     if (!text.trim()) {
-      showAlert('Task text cannot be empty', 'error');
+      showAlert('Activity text cannot be empty', 'error');
       return;
     }
     const urgentAt = parseUserDate(newTaskUrgentAt || '')?.getTime() || null;
@@ -39,11 +39,11 @@ export default function AddTaskPage() {
         },
         { grantKey },
       );
-      showAlert('Task added!', 'success');
+      showAlert('Activity added!', 'success');
     } catch (err) {
       setNewTaskText(text);
-      console.error('Failed to add task', err);
-      showAlert('Failed to add task :(', 'error');
+      console.error('Failed to add activity', err);
+      showAlert('Failed to add activity :(', 'error');
     } finally {
       setSaving(false);
     }

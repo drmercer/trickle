@@ -46,7 +46,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <h1>
-        My tasks list
+        My plan:
       </h1>
       <Link href='/app'>
         Back to focusing
@@ -63,7 +63,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         <TaskListItem task={parentTask} />
       </>}
       <h2>
-        My plan:
+        Planned activities:
       </h2>
       <TaskList
         tasks={planned}
@@ -72,7 +72,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       />
       {!!scheduledUnplanned.length && <>
         <h2>
-          Scheduled tasks:
+          Scheduled activities:
         </h2>
         <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
           {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
@@ -87,7 +87,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
         </ul>
       </>}
       <h2>
-        Unprioritized tasks:
+        Unprioritized activities:
       </h2>
       <ul ref={unscheduledUnplannedRef as any} className={s.unsortedTasks}>
         {unscheduledUnplanned.map(t => (

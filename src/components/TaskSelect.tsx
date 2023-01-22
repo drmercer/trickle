@@ -30,7 +30,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
 
   function taskDesc(t: Task): string {
     const childrenCount = byParent.get(sid(t))?.length ?? 0;
-    return `${stripLink(t.text)}${childrenCount ? ` (${childrenCount} sub-tasks)` : ''} (${sid(t).slice(-10)})`
+    return `${stripLink(t.text)}${childrenCount ? ` (${childrenCount} sub-activities)` : ''} (${sid(t).slice(-10)})`
   }
   const noParent = 'My Plan';
 

@@ -54,10 +54,10 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
         // Important to check hideParent here because parentId persists across page transitions
         parentId: (hideParent ? defaultParent : parentId) ?? null,
       });
-      showAlert(`Added task ${parentTask ? `to "${stripLink(parentTask.text)}"` : ''}`, 'success')
+      showAlert(`Added activity ${parentTask ? `to "${stripLink(parentTask.text)}"` : ''}`, 'success')
     } catch (e) {
       console.error(e);
-      showAlert(`Failed to add task. (${(e as any)?.message})`, 'error')
+      showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error')
       setNewTaskText(text);
     }
   }
@@ -67,7 +67,7 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
     submit();
   }}>
     <label>
-      Add a task:
+      Add an activity:
       <Input
         className={s.input}
         type="text"

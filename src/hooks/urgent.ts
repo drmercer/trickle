@@ -30,7 +30,7 @@ export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
         callback?.(urgent[0]);
       }
     }
-  }, [updateTasks, urgent, plan])
+  }, [updateTasks, urgent, plan, callback])
 }
 
 export function useBumpUrgentTasksWithSoundAndNotification(): void {

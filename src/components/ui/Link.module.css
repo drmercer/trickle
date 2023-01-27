@@ -1,6 +1,10 @@
-.link {
+.link:not([aria-current]) {
   color: var(--color-accent);
   text-decoration: underline;
+  font-weight: bold;
+}
+
+.link[aria-current] {
   font-weight: bold;
 }
 
@@ -11,6 +15,6 @@
 .link.disabled {
   text-decoration: none;
   font-weight: normal;
-  color: var(--color-text);
+  color: inherit;
   cursor: not-allowed;
 }

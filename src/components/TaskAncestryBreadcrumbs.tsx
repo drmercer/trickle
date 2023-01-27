@@ -5,12 +5,15 @@ import { sid, TaskId } from "../types/task";
 import { Link } from "./ui/Link";
 
 export interface TaskAncestryBreadcrumbsProps {
-  task: TaskId
+  task: TaskId | undefined
+  includeSelf?: boolean
 }
 
-export function TaskAncestryBreadcrumbs({ task }: TaskAncestryBreadcrumbsProps) {
+export function TaskAncestryBreadcrumbs({ task, includeSelf = false }: TaskAncestryBreadcrumbsProps) {
   const { byId } = useTaskStore();
-  const ancestors = [...ancestry(byId, task)].reverse().slice(0, -1);
+  const lineage = task ? [...ancestry(byId, task)].reverse() : [];
+  const ancestors = includeSelf ? lineage : lineage.slice(0, -1);
+
   return <div>
     <span>
       <Link href='/app/plan'>My plan</Link>

@@ -44,23 +44,19 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
+      <nav>
+        <Link href='/app'>
+          Back to focusing
+        </Link>
+        {' | '}
+        <Link href='/app/grants'>
+          Manage access grants
+        </Link>
+      </nav>
       <h1>
         My plan:
       </h1>
-      <Link href='/app'>
-        Back to focusing
-      </Link>
-      {' | '}
-      <Link href='/app/grants'>
-        Manage access grants
-      </Link>
-      {parentTask && <>
-        <h2>
-          This activity:
-        </h2>
-        <TaskAncestryBreadcrumbs task={parentTask._id} />
-        <TaskListItem task={parentTask} />
-      </>}
+      <TaskAncestryBreadcrumbs task={parentTask?._id} includeSelf />
       <h2>
         Planned activities:
       </h2>

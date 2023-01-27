@@ -69,3 +69,13 @@ export function toMap<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T> {
   }
   return grouped;
 }
+
+export function takeWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
+  const result: T[] = [];
+  let i = 0;
+  while (i < a.length && p(a[0])) {
+    result.push(a[0]);
+    i++;
+  }
+  return result;
+}

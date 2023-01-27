@@ -15,11 +15,14 @@ export function usePauseAnimationsWhenNewTasks(tasks: Task[], enableAutoAnimate:
   const hadTempId = useRef(false);
 
   useEffect(() => {
-    if (hadTempId && !hasTempId) {
+    if (hadTempId.current && !hasTempId) {
       pauseAnimationsWhile(() => Promise.resolve());
     }
     hadTempId.current = hasTempId;
   }, [hasTempId, pauseAnimationsWhile])
+
+  // in case it's useful for the caller, too
+  return pauseAnimationsWhile;
 }
 
 export function useCombinedEnableFns(...enableFns: ((enabled: boolean) => void)[]) {

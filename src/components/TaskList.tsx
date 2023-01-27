@@ -33,7 +33,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
   const taskIds = tasks.map(sid);
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
-  usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
+  const pauseAnimationsWhile = usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -58,9 +58,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
       if (!activeTask) {
         throw new Error('Wat - no active task');
       }
-      enableAnimations(false);
-      await updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex))
-      enableAnimations(true);
+      pauseAnimationsWhile(() => updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex)));
     }
   }
 

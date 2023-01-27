@@ -12,7 +12,6 @@ import { AppBar } from '../AppBar';
 import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
-import { useLogCalls } from '../../hooks/debug';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -29,7 +28,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
 
   const [scheduledUnplannedRef, enable1] = useAutoAnimate();
   const [unscheduledUnplannedRef, enable2] = useAutoAnimate();
-  const enableAnimations = useLogCalls('enableAnimations', useCombinedEnableFns(enable1, enable2));
+  const enableAnimations = useCombinedEnableFns(enable1, enable2);
   usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);

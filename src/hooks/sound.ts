@@ -45,12 +45,12 @@ export function useSoundEffect(
     audio.dataset.trickleLoopMax = String(loop);
   }, [getAudio, loop]);
 
-  return useCallback(() => {
+  return useCallback(async () => {
     try {
       const audio = getAudio();
       const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
       audio.loop = loopMax > 1;
-      audio.play();
+      await audio.play();
     } catch (err) {
       // e.g. if user hasn't interacted with page yet, play() will throw
       console.warn('Failed to play sound', err);

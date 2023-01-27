@@ -72,18 +72,11 @@ export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: n
 // TODO things like "Do next" repeatedly can make the display order get so small this stops working. Ideas:
 // * Normalize the display orders occasionally (e.g. when the list is loaded?)
 export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: number, fromIdx?: number): number | null {
-  console.log('getDisplayOrderForMovingToIdx', {
-    taskDOs: tasks.map(t => t.displayOrder),
-    destIdx,
-    fromIdx,
-  });
   const destTask: PlannedTask | undefined = tasks[destIdx];
   const endDisplayOrder = (tasks[tasks.length - 1]?.displayOrder ?? InitialDisplayOrder);
   if (fromIdx === destIdx) {
-    console.log('getDisplayOrderForMovingToIdx result: same index')
     return destTask.displayOrder;
   } else if (!destTask) {
-    console.log('getDisplayOrderForMovingToIdx result: move to end')
     // move to end
     return endDisplayOrder + InitialGap;
   } else if (fromIdx === undefined || fromIdx > destIdx) {
@@ -91,14 +84,12 @@ export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: num
     const afterDisplayOrder = destTask.displayOrder;
     const beforeDisplayOrder = tasks[destIdx - 1]?.displayOrder ?? afterDisplayOrder - (InitialGap * 2); // *2 to cancel out the /2
     const result = (beforeDisplayOrder + afterDisplayOrder) / 2;
-    console.log('getDisplayOrderForMovingToIdx result: move to spot before dest', result);
     return result;
   } else {
     // move target after dest
     const beforeDisplayOrder = destTask.displayOrder;
     const afterDisplayOrder = tasks[destIdx + 1]?.displayOrder ?? beforeDisplayOrder + (InitialGap * 2); // *2 to cancel out the /2
     const result = (beforeDisplayOrder + afterDisplayOrder) / 2;
-    console.log('getDisplayOrderForMovingToIdx result: move to spot after dest', result);
     return result;
   }
 }

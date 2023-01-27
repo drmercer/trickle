@@ -15,12 +15,10 @@ export function useSoundEffect(
         const currentTime = audio.currentTime;
         const previousTime = Number(audio.dataset.tricklePreviousTime) || 0;
         audio.dataset.tricklePreviousTime = String(currentTime);
-        console.log('time', { currentTime, previousTime });
 
         if (currentTime < previousTime) {
           const loopCount = 1 + (Number(audio.dataset.trickleLoopCount) || 1);
           audio.dataset.trickleLoopCount = String(loopCount);
-          console.log('looped!', { loopCount });
 
           const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
           if (loopCount >= loopMax) {
@@ -51,7 +49,6 @@ export function useSoundEffect(
     try {
       const audio = getAudio();
       const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
-      console.log('starting to loop', loopMax > 1);
       audio.loop = loopMax > 1;
       audio.play();
     } catch (err) {

@@ -32,14 +32,13 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
   const enableAnimations = useLogCalls('enableAnimations', useCombinedEnableFns(enable1, enable2));
   usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
 
-  const [selectedTask, setSelectedTask] = useState<Task | undefined>(undefined);
+  const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
 
   function setTaskIsSelected(t: Task, isSelected: boolean) {
-    console.log({ t, isSelected });
     if (isSelected) {
-      setSelectedTask(t);
-    } else if (selectedTask === t) {
-      setSelectedTask(undefined);
+      setSelectedTaskId(sid(t));
+    } else if (selectedTaskId === sid(t)) {
+      setSelectedTaskId(undefined);
     }
   }
 
@@ -67,7 +66,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       </h2>
       <TaskList
         tasks={planned}
-        selectedTask={selectedTask}
+        selectedTaskId={selectedTaskId}
         onSelectedChange={setTaskIsSelected}
       />
       {!!scheduledUnplanned.length && <>
@@ -79,7 +78,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
             <li key={sid(t)}>
               <TaskListItem
                 task={t}
-                selected={t === selectedTask}
+                selected={sid(t) === selectedTaskId}
                 onSelectedChange={setTaskIsSelected}
               />
             </li>
@@ -94,7 +93,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           <li key={sid(t)}>
             <TaskListItem
               task={t}
-              selected={t === selectedTask}
+              selected={sid(t) === selectedTaskId}
               onSelectedChange={setTaskIsSelected}
             />
           </li>

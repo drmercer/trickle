@@ -23,11 +23,11 @@ import { usePauseAnimationsWhenNewTasks } from "../hooks/animate";
 
 export interface TaskListProps {
   tasks: PlannedTask[]
-  selectedTask?: Task
+  selectedTaskId?: string
   onSelectedChange?: (t: Task, newSelected: boolean) => void
 }
 
-export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProps) {
+export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListProps) {
   const updateTasks = useTaskUpdates();
 
   const taskIds = tasks.map(sid);
@@ -79,7 +79,7 @@ export function TaskList({ tasks, selectedTask, onSelectedChange }: TaskListProp
             <li key={sid(t)}>
               <SortableTaskListItem
                 task={t}
-                selected={t === selectedTask}
+                selected={sid(t) === selectedTaskId}
                 onSelectedChange={onSelectedChange}
               />
             </li>

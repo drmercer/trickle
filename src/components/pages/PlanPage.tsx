@@ -53,10 +53,10 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           Manage access grants
         </Link>
       </nav>
+      <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} />
       <h1>
-        My plan:
+        {parentTask?.text ?? 'My plan'}
       </h1>
-      <TaskAncestryBreadcrumbs task={parentTask?._id} includeSelf />
       <h2>
         Planned activities:
       </h2>

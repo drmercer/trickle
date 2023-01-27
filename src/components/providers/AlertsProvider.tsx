@@ -34,13 +34,8 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
   useEffect(() => {
     const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
       const error: unknown = (e as any).error || (e as any).reason;
-      // Check for known-okay "errors" like from Convex
-      if (error instanceof Error && error.name === 'AbortError' && error.message === 'The user aborted a request.') {
-        console.warn(`Uncaught abort error - I think this happens when Convex runs too fast for its feet, or something`);
-      } else {
-        console.error('Uncaught error!', error);
-        showAlert('Oops, an error occurred: ' + error);
-      }
+      console.error('Uncaught error!', error);
+      showAlert('Oops, an error occurred: ' + error);
     };
     window.addEventListener('error', listener);
     window.addEventListener('unhandledrejection', listener);

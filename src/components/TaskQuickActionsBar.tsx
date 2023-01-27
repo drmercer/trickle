@@ -5,18 +5,26 @@ import { Button } from "./ui/Button";
 
 export interface TaskQuickActionsBarProps {
   t: Task,
+  allowReconsider?: boolean
 }
 
-export function TaskQuickActionsBar({ t }: TaskQuickActionsBarProps) {
+/**
+ * @deprecated Ideally, replace these actions with more intuitive UI
+ *
+ * Notes:
+ * - postpone and do later are not very useful in practice, so I've removed them for now
+ * - "done for now" is the same as "reconsider" aka "prioritize later"
+ */
+export function TaskQuickActionsBar({ t, allowReconsider = true }: TaskQuickActionsBarProps) {
   const completeTask = useCompleteTask(t);
   const siblings = useTasksByParent(t.parentId).filter(isPlanned);
-  const { doNow, doNext, postpone, doLater, prioritizeLater } = useAvailableQuickActions(t, siblings);
+  const { doNow, doNext, prioritizeLater } = useAvailableQuickActions(t, siblings);
   return <div>
-    {completeTask && <Button onClick={completeTask}> Complete</Button>}
-    {postpone && <Button onClick={postpone}>Postpone</Button>}
+    {completeTask && <Button onClick={completeTask}>Done</Button>}
+    {/* {postpone && <Button onClick={postpone}>Postpone</Button>} */}
     {doNow && <Button onClick={doNow}>Do now</Button>}
     {doNext && <Button onClick={doNext}>Do next</Button>}
-    {doLater && <Button onClick={doLater}>Do later</Button>}
-    {prioritizeLater && <Button onClick={prioritizeLater}>Reconsider</Button>}
+    {/* {doLater && <Button onClick={doLater}>Do later</Button>} */}
+    {prioritizeLater && allowReconsider && <Button onClick={prioritizeLater}>Done for now</Button>}
   </div>
 }

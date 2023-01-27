@@ -69,7 +69,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
     </div>
     {selected && <div>
       {task.urgentAt && `Urgent at ${urgentTimeStr}`}
-      <TaskQuickActionsBar t={task} />
+      <TaskQuickActionsBar t={task} allowReconsider={false} />
     </div>}
   </Card>
 }

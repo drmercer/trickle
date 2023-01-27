@@ -1,4 +1,4 @@
-import { useHeadTaskAncestry } from "../../db/hooks/taskstore";
+import { useHeadTaskAncestry, useTaskStore } from "../../db/hooks/taskstore";
 import { taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/view";
 import { useNow } from "../../hooks/datetime";
@@ -12,6 +12,7 @@ import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
 import { TaskAncestryBreadcrumbs } from "../TaskAncestryBreadcrumbs";
+import { sid } from "../../types/task";
 
 export function FocusPage() {
 
@@ -19,9 +20,11 @@ export function FocusPage() {
 
   const now = useNow();
 
+  const { byParent } = useTaskStore();
   const headTaskAncestry = useHeadTaskAncestry();
   const headTask = headTaskAncestry[headTaskAncestry.length - 1];
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
+  const childrenCount = (headTask && byParent.get(sid(headTask))?.length) ?? 0;
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
@@ -41,7 +44,10 @@ export function FocusPage() {
           {isUrgentNow(now)(headTask) && <p className={s.urgent}>
             Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
           </p>}
-          <TaskQuickActionsBar t={headTask} />
+          <div className={s.focusTaskFooter}>
+            <TaskQuickActionsBar t={headTask} />
+            {childrenCount !== undefined && <Link href={`/app/plan/${sid(headTask)}`}>({childrenCount})</Link>}
+          </div>
         </Card>}
       </main>
       <footer className={s.footer}>

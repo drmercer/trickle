@@ -11,7 +11,7 @@ import { useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
 import { takeWhile } from '../fn/generic/array';
 
-export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
+export function useBumpUrgentTasks(callback?: (topTask: Task, isLate: boolean) => void): void {
   const { open: tasks, planned: plan } = useTaskStore();
   const updateTasks = useTaskUpdates();
 
@@ -35,11 +35,12 @@ export function useBumpUrgentTasks(callback?: (topTask: Task) => void): void {
       console.log(`bump scheduled in ${((urgentAt - now) / 60 / 1000).toFixed(1)} minutes`);
       timeoutRef.current = setTimeout(() => {
         // move all the nextUrgentTasks to the top
-        // TODO don't do anything if it's too late
         const updates = moveTasksToTop(plan, nextUrgentTasks);
         if (updates.length) {
           updateTasks(updates);
-          callback?.(nextUrgentTasks[0]);
+          // don't notify if it's >10min after the task
+          const isLate = (now - urgentAt) > 10 * 60 * 1000;
+          callback?.(nextUrgentTasks[0], isLate);
         } else {
           // For example, if the urgent tasks are already at the top
           console.warn(`I thought I was supposed to bump some tasks right now, but there's nothing to do`);
@@ -69,8 +70,10 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
   */
   const playSoundEffect = useSoundEffect('/alarm2.mp3', 2);
 
-  useBumpUrgentTasks(async (topTask) => {
-    playSoundEffect();
+  useBumpUrgentTasks(async (topTask, isLate) => {
+    if (!isLate) {
+      playSoundEffect();
+    }
     // Fire notification, if possible and desired
     // - Notification ctor is not allowed on mobile)
     // - Don't notify if user is currently using Trickle

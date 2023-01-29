@@ -1,12 +1,10 @@
 import { UserId } from './user';
 import type { GenericId } from 'convex/values';
-import { Id } from "../../convex/_generated/dataModel"
+
+// NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
+// (Violating this might break the Bangle app.)
 
 export type TaskId = GenericId<'tasks'>;
-
-export function randomTaskId(): TaskId {
-  return new Id('tasks', Math.random().toString(36) + '_temp');
-}
 
 export function isTempId(id: TaskId | string) {
   return String(id).endsWith('_temp');

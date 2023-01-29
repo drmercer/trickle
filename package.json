@@ -4,6 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "convex dev & next dev",
+    "bangle:build": "esbuild src/bangle/tricklebangleapp.ts --bundle --outfile=bin/trickle.app.js --format=esm",
     "bangle:fetchtypes": "./src/bangle/types/fetchbangletypes.sh",
     "build": "next build",
     "start": "next start",
@@ -24,6 +25,7 @@
     "@reach/combobox": "^0.18.0",
     "chrono-node": "^2.4.2",
     "convex": "^0.5.0",
+    "esbuild": "^0.17.5",
     "next": "^13.0.4",
     "next-pwa": "^5.6.0",
     "react": "18.2.0",

@@ -1,10 +1,11 @@
 import { TrickleAuthParams } from './../../../convex/util/auth';
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
-import { applyUpdates, newTask, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, newTask, NewTask, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback } from 'react';
 import { transformQueryIfLoaded } from './utils';
+import { randomTaskId } from '../../fn/task/convex';
 
 export function useTaskList(): Task[] | undefined {
   return useQuery('task/list', null);

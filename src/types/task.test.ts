@@ -1,5 +1,6 @@
 import { Id } from "../../convex/_generated/dataModel";
-import { Task, randomTaskId, PlannedTask } from "./task";
+import { randomTaskId } from "../fn/task/convex";
+import { Task, PlannedTask } from "./task";
 import { UserId } from "./user";
 
 export const TestUserId: UserId = new Id('users', '1234567890');

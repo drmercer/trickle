@@ -1,6 +1,5 @@
 import { ConvexHttpClient } from 'convex/browser';
 import { API } from '../../../convex/_generated/api';
-import clientConfig from '../../../convex/_generated/clientConfig';
 import { apiHandler } from '../../../src/backend/apihandler';
 import { NewTask } from '../../../src/types/task';
 
@@ -19,7 +18,7 @@ interface AddTaskParams {
 }
 
 const handler = apiHandler<AddTaskParams>(async ({ body: params, grantKey }) => {
-  const convex = new ConvexHttpClient<API>(clientConfig);
+  const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
   await convex.mutation('task/add')(
     { grantKey },
     params.task,

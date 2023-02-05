@@ -1,6 +1,5 @@
-import { createContext, ReactNode, useEffect, useState } from "react";
+import { createContext, ReactNode, useCallback, useEffect, useState } from "react";
 import { ConvexProvider, ConvexReactClient } from 'convex/react'
-import clientConfig from "../../../convex/_generated/clientConfig";
 import convexConfig from "../../../convex.json";
 import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { API } from "../../../convex/_generated/api";
@@ -11,7 +10,7 @@ export interface AppProvidersProps {
   children: ReactNode
 }
 
-const convex = new ConvexReactClient<API>(clientConfig);
+const convex = new ConvexReactClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export function AppProviders({ children }: AppProvidersProps) {
   return <Auth0Provider
@@ -36,48 +35,24 @@ interface MaybeAuthedConvexProviderProps {
 }
 
 function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps) {
-  const { isAuthenticated, isLoading, getIdTokenClaims, getAccessTokenSilently } = useAuth0();
+  const { isAuthenticated, getIdTokenClaims, getAccessTokenSilently } = useAuth0();
 
-  // See node_modules/convex/dist/esm/react-auth0/ConvexProviderWithAuth0.js for how Convex does it
+  const getIdToken = useCallback(async () => {
+    console.log('Getting Convex token');
+    await getAccessTokenSilently(); // side effect: get new ID token
+    const idTokenClaims = await getIdTokenClaims()
+    return idTokenClaims?.__raw;
+  }, [getAccessTokenSilently, getIdTokenClaims]);
 
-  const [idToken, setIdToken] = useState<string | undefined>(undefined);
   const [convexUser, setConvexUser] = useState<User | undefined>(undefined);
 
-  // When Auth0 state changes, update ID token (also poll on regular interval)
+  // when auth0 state changes, tell Convex and create the user
   useEffect(() => {
-    async function updateAuthToken() {
-      try {
-        if (isAuthenticated) {
-          await getAccessTokenSilently(); // side effect: get new ID token
-          const idTokenClaims = await getIdTokenClaims()
-          const token = idTokenClaims?.__raw
-          if (!token) {
-            throw new Error('isAuthenticated is true, but no ID token found!');
-          }
-          setIdToken(token);
-        } else {
-          setIdToken(undefined);
-        }
-      } catch (err) {
-        throw new Error(`updateAuthToken failed! ${err}`, { cause: err });
-      }
-    }
-    updateAuthToken();
-    // check for new token every 25 minutes (a little less than a half hour - not sure when Auth0 actually refreshes the token)
-    const tokenWatcher = setTimeout(updateAuthToken, 25 * 60 * 1000);
-    return () => {
-      clearInterval(tokenWatcher);
-    };
-  }, [getAccessTokenSilently, getIdTokenClaims, isAuthenticated, isLoading]);
-
-
-  // When ID token changes, update convex auth
-  useEffect(() => {
-    if (idToken) {
-      convex.setAuth(idToken);
-      const createUser = convex.mutation('user/create');
-      createUser()
+    if (isAuthenticated) {
+      convex.setAuth(getIdToken)
+        .then(() => convex.mutation('user/create')())
         .then((convexUser) => {
+          console.log('Got Convex user');
           setConvexUser(convexUser);
         }, e => {
           throw new Error(`Failed to get/create convex user :( ${e}`, { cause: e });
@@ -90,7 +65,8 @@ function MaybeAuthedConvexProvider({ children }: MaybeAuthedConvexProviderProps)
       convex.clearAuth();
       setConvexUser(undefined);
     }
-  }, [idToken]);
+  }, [getIdToken, isAuthenticated]);
+
 
   return <ConvexProvider client={convex}>
     <ConvexUserContext.Provider value={convexUser}>

@@ -1,6 +1,5 @@
 import { ConvexHttpClient } from 'convex/browser';
 import { API } from '../../../convex/_generated/api';
-import clientConfig from '../../../convex/_generated/clientConfig';
 import { apiHandler } from '../../../src/backend/apihandler';
 import { last } from '../../../src/fn/generic/array';
 import { headTaskAncestry } from '../../../src/fn/task/parent';
@@ -20,7 +19,7 @@ interface TaskListApiResult {
 }
 
 const handler = apiHandler<{}, TaskListApiResult>(async ({ grantKey }) => {
-  const convex = new ConvexHttpClient<API>(clientConfig);
+  const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
   const tasks = await convex.query('task/list')(
     { grantKey },
   );

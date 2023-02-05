@@ -56,7 +56,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
       const activeTask = tasks.find(t => sid(t) === active.id);
       const overTaskIndex = tasks.findIndex(t => sid(t) === over.id);
       if (!activeTask) {
-        throw new Error('Wat - no active task');
+        throw new Error('Wat - no active task on drag end');
       }
       pauseAnimationsWhile(() => updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex)));
     }

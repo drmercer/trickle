@@ -12,7 +12,7 @@ export interface TaskStoreProviderProps {
 
 export function TaskStoreProvider({
   children,
-  fallback = <LoadingPage />,
+  fallback = <LoadingPage why='Loading activity store' />,
 }: TaskStoreProviderProps) {
   useAuthedUser(); // for better errors if I ever put a TaskStoreProvider in the wrong place
   const allTasks = useTaskList();

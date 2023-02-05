@@ -13,7 +13,7 @@ export function useAuthState() {
   }, [logout]);
   return {
     isAuthed: isAuthenticated && tokenIsSet,
-    isLoading: isLoading || (isAuthenticated && !tokenIsSet),
+    isLoading: isLoading ? 'Auth0 is loading' : (isAuthenticated && !tokenIsSet) ? 'Waiting for token' : false,
     logIn: loginWithRedirect,
     auth0User: user,
     convexUser,

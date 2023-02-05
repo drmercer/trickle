@@ -7,13 +7,13 @@ import { TaskStoreProvider } from "../../../src/components/providers/TaskStorePr
 export default function PlanRoot() {
   const parentIdParam = useRouter().query['tid'];
   if (!parentIdParam) {
-    return <LoadingPage />
+    return <LoadingPage why='Hydrating page - no activity ID yet' />
   }
   const parentId = String(parentIdParam);
 
   return (
     <LoggedInPage>
-      <TaskStoreProvider fallback={<LoadingPage />}>
+      <TaskStoreProvider fallback={<LoadingPage why='Loading activity store (non-root page)' />}>
         <PlanPage parentId={parentId} />
       </TaskStoreProvider>
     </LoggedInPage>

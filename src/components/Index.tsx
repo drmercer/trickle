@@ -9,5 +9,5 @@ export function Index() {
     router.replace('/app');
   }, [router])
 
-  return <LoadingPage />
+  return <LoadingPage why='Redirecting to /app' />
 }

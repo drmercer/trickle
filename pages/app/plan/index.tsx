@@ -6,7 +6,7 @@ import { TaskStoreProvider } from "../../../src/components/providers/TaskStorePr
 export default function PlanRoot() {
   return (
     <LoggedInPage>
-      <TaskStoreProvider fallback={<LoadingPage />}>
+      <TaskStoreProvider fallback={<LoadingPage why='Loading activity store (root page)' />}>
         <PlanPage />
       </TaskStoreProvider>
     </LoggedInPage>

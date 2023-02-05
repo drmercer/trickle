@@ -12,7 +12,7 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
   const { isAuthed, isLoading } = useAuthState();
 
   if (isLoading) {
-    return <LoadingPage />
+    return <LoadingPage why={`Waiting for auth: ${isLoading}`} />
   } else if (isAuthed) {
     return <>
       {children}

@@ -25,7 +25,7 @@ export function useTaskById(taskId: TaskId | string | null | undefined): Task | 
   }
   const task = byId.get(String(taskId));
   if (!task) {
-    throw new Error(`Task '{taskId}' not found!`)
+    throw new Error(`Task '${taskId}' not found!`)
   }
   return task;
 }

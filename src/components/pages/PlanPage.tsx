@@ -12,6 +12,7 @@ import { AppBar } from '../AppBar';
 import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
+import { stripLink } from '../../fn/task/link';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -54,7 +55,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
       </nav>
       <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} />
       <h1>
-        {parentTask?.text ?? 'My plan'}
+        {parentTask?.text ? stripLink(parentTask.text) : 'My plan'}
       </h1>
       <h2>
         Planned activities:

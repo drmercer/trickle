@@ -48,6 +48,17 @@ export class TrickleModel {
   }
 
   public start() {
+    // load cached data
+    try {
+      const cached = require('Storage').read("trickle.cache.json");
+      if (cached) {
+        this.data = JSON.parse(cached);
+        this.dispatch('update');
+      }
+    } catch (err) {
+      console.log('Warning: failed to load cached data', err);
+    }
+    // set up regular refresh
     const refresh = () => this.refresh();
     setInterval(refresh, 30000);
     NRF.on('connect', refresh); // Attempt to refresh when BT connects
@@ -82,7 +93,6 @@ export class TrickleModel {
    * Data comes from /api/task/list endpt
    */
   private update(data: TaskListApiResult) {
-    // TODO cache data
     const nextUrgent = data.scheduled && data.scheduled[0];
     const newData: ModelData = {
       currentTaskText: data.current?.text,
@@ -93,6 +103,11 @@ export class TrickleModel {
     };
     if (JSON.stringify(this.data) !== JSON.stringify(newData)) {
       this.data = newData;
+      try {
+        require('Storage').write("trickle.cache.json", newData);
+      } catch (err) {
+        console.log('Warning: failed to save data to cache', err);
+      }
       console.log('Trickle data updated');
       this.dispatch('update');
     } else {

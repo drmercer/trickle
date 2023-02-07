@@ -4,7 +4,7 @@
   "private": true,
   "scripts": {
     "dev": "convex dev & next dev",
-    "bangle:build": "esbuild src/bangle/tricklebangleapp.ts --bundle --outfile=bin/trickle.app.js --format=esm",
+    "bangle:build": "./scripts/banglebuild.sh",
     "bangle:fetchtypes": "./src/bangle/types/fetchbangletypes.sh",
     "build": "next build",
     "start": "next start",

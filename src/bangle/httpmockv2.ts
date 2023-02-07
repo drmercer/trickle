@@ -15,13 +15,15 @@ declare namespace Bangle {
   function http(url: string, opts?: HttpOpts): Promise<HttpResult>
 }
 
+// actual module code:
+
 let mock_addr: string | undefined = undefined;
 const mocks: Record<string, string> = Object.create(null);
 
 /**
  * A wrapper around Bangle.http() that supports mocking
  */
-export function http(url: string, opts: Bangle.HttpOpts = {}) {
+export function http(url: string, opts?: Bangle.HttpOpts) {
   if (!Bangle.http) {
     console.log("WARNING: android integration is not installed! Mocking all http requests.");
   }

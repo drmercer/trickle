@@ -12,7 +12,7 @@
     "test": "jest",
     "typecheck": "yarn convex codegen && yarn tsc --noEmit",
     "postinstall": "yarn bangle:fetchtypes",
-    "vercel:build": "yarn typecheck && yarn convex deploy && yarn build",
+    "vercel:build": "yarn convex codegen && yarn build && yarn convex deploy",
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:dev": "yarn webext:build --watch"
   },

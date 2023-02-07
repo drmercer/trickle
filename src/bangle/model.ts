@@ -84,12 +84,19 @@ export class TrickleModel {
   private update(data: TaskListApiResult) {
     // TODO cache data
     const nextUrgent = data.scheduled && data.scheduled[0];
-    this.data.currentTaskText = data.current?.text;
-    this.data.nextChange = {
-      at: nextUrgent.urgentAt,
-      text: nextUrgent.text,
+    const newData: ModelData = {
+      currentTaskText: data.current?.text,
+      nextChange: {
+        at: nextUrgent.urgentAt,
+        text: nextUrgent.text,
+      },
     };
-    console.log('Trickle data updated');
-    this.dispatch('update');
+    if (JSON.stringify(this.data) !== JSON.stringify(newData)) {
+      this.data = newData;
+      console.log('Trickle data updated');
+      this.dispatch('update');
+    } else {
+      console.log('Trickle data refreshed but no update');
+    }
   }
 }

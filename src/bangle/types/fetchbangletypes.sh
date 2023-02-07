@@ -7,7 +7,7 @@ commit=bddef2ef0f87a2e4e2e3a6da8f7fccd24969b50c
 fetch_file() {
   local file="$1"
   if ! [ -f "$file" ]; then
-    wget "https://raw.githubusercontent.com/espruino/BangleApps/$commit/typescript/types/$file" -O "$file"
+    curl "https://raw.githubusercontent.com/espruino/BangleApps/$commit/typescript/types/$file" > "$file"
   fi
 }
 

@@ -17,14 +17,16 @@ export interface AddTaskProps {
   defaultParent?: TaskId
   context?: TaskId
   hideParent?: boolean
+  // TODO pass in an index, and treat index=undefined as prioritizeLater=true
+  prioritizeLater?: boolean
 }
 
-export function AddTaskView({ defaultText, defaultParent, hideParent, context }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultParent, hideParent, context, prioritizeLater = false }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
   // MAX_SAFE_INTEGER is a hacky way to say "add it to the end of the queue"
-  const [newTaskIndex, setNewTaskIndex] = useState<number | undefined>(Number.MAX_SAFE_INTEGER);
+  const [newTaskIndex, setNewTaskIndex] = useState<number | undefined>(prioritizeLater ? undefined : Number.MAX_SAFE_INTEGER);
   const showAlert = useShowAlert();
 
   const parentTask = useTaskById(parentId);
@@ -99,7 +101,7 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context }:
     <div>
       <label>
         Priority:
-        <select className={ButtonStyles.Button} defaultValue="later" onChange={e => {
+        <select className={ButtonStyles.Button} defaultValue={prioritizeLater ? 'plater' : 'later'} onChange={e => {
           let index: number | undefined;
           switch (e.currentTarget.value) {
             case "plater":

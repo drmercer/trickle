@@ -1,10 +1,14 @@
+import { BrandedString } from '../utils/typeutils';
 import { UserId } from './user';
-import type { GenericId } from 'convex/values';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
 
-export type TaskId = GenericId<'tasks'>;
+export type TaskId = BrandedString<'tasks'>;
+
+export function randomTaskId(): TaskId {
+  return Math.random().toString(36) + '_temp';
+}
 
 export function isTempId(id: TaskId | string) {
   return String(id).endsWith('_temp');
@@ -70,8 +74,11 @@ export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id' | '_creat
   }
 }
 
-export function sid(t: Task): string {
-  return t._id.toString();
+/**
+ * @deprecated just use _id directly now that it's just a string :)
+ */
+export function sid(t: Task): TaskId {
+  return t._id;
 }
 
 export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;

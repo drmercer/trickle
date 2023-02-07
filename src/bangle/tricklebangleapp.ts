@@ -1,3 +1,4 @@
+import { TaskListApiResult } from "../../pages/api/task/list";
 import { http, setMock, setMockAddr } from "./httpmockv2";
 import { loadSettings } from "./settings";
 
@@ -101,17 +102,13 @@ const fakeUrgentAt = bootTime + 3 * 60000;
 setMock(URL, JSON.stringify({
   current: {
     text: "Fake Task " + new Date().getSeconds() + " " + URL,
-    _id: {
-      $id: "faketask|1234",
-    },
+    _id: "1234",
   },
   scheduled: [
     {
       text: "Fake Urgent Task",
       urgentAt: fakeUrgentAt,
-      _id: {
-        $id: "faketask|56789",
-      },
+      _id: "56789",
     }
   ],
 }));
@@ -138,21 +135,19 @@ let urgentData: { timeout: Timeout, tid: string, urgentAt: number } | undefined;
 
 /**
 * Data comes from /api/task/list endpt
-*
-* TODO use TaskListApiResult (have to replace TaskId with branded string first)
 */
-function update(data: any) {
+function update(data: TaskListApiResult) {
   // TODO cache data
   // hande urgent tasks
   const nextUrgent = data.scheduled && data.scheduled[0];
-  const nextUrgentId = nextUrgent && nextUrgent._id.$id;
+  const nextUrgentId = nextUrgent && nextUrgent._id;
   if (urgentData && urgentData.tid !== nextUrgentId) {
     // clean up old urgentData
     clearTimeout(urgentData.timeout);
     urgentData = undefined;
     log("Cleaned up old urgentData");
   }
-  if (nextUrgent && nextUrgent.urgentAt > Date.now() && nextUrgentId !== (urgentData && urgentData.tid)) {
+  if (nextUrgent?.urgentAt && nextUrgent.urgentAt > Date.now() && nextUrgentId !== (urgentData && urgentData.tid)) {
     // urgent task changed, schedule handler for urgent task
     const time = nextUrgent.urgentAt - Date.now();
     const text = stripLink(nextUrgent.text);
@@ -168,7 +163,7 @@ function update(data: any) {
   }
   drawTime(); // update countdown
   // handle current task (urgent if applicable)
-  const text = nextUrgent && nextUrgent.urgentAt < Date.now() ? nextUrgent.text
+  const text = nextUrgent?.urgentAt && nextUrgent.urgentAt < Date.now() ? nextUrgent.text
     : data.current ? data.current.text
       : 'No current task';
   drawTask(text);

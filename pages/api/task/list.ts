@@ -13,7 +13,7 @@ curl -i http://localhost:3000/api/task/list?grant=GRANT_KEY_HERE
 
 */
 
-interface TaskListApiResult {
+export interface TaskListApiResult {
   current?: Task
   scheduled: Task[]
 }

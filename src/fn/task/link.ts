@@ -9,6 +9,9 @@ export function taskLink(taskText: string): [text: string, link: string | undefi
   return [text, link];
 }
 
+/**
+ * NOTE: do not use in Bangle - use stripLink from bangle/fn/task instead
+ */
 export function stripLink(taskText: string): string {
   return taskLink(taskText)[0];
 }

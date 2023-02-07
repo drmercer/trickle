@@ -4,6 +4,7 @@ outfile=bin/trickle.app.js
 
 yarn esbuild src/bangle/tricklebangleapp.ts --bundle --target=es6 \
   --supported:default-argument=false --supported:array-spread=false --supported:rest-argument=false --supported:object-rest-spread=false \
+  --supported:destructuring=false \
   --external:Storage --external:Font* --external:locale --external:Layout \
   --outfile="$outfile" --format=esm
 

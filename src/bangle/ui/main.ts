@@ -7,7 +7,7 @@ require("Font8x12").add(Graphics);
 const Layout = require("Layout");
 
 export class MainUi extends BangleUi {
-  public urgentData: UrgentData | undefined;
+  public nextChangeAt: number | undefined;
   private drawTimeHandle?: ReturnType<typeof setTimeout>;
 
   private layout = new Layout({
@@ -86,14 +86,14 @@ export class MainUi extends BangleUi {
     }
   }
 
-  public setUrgentData(urgentData: UrgentData | undefined) {
-    this.urgentData = urgentData;
+  public setNextChangeAt(nextChangeAt: number | undefined) {
+    this.nextChangeAt = nextChangeAt;
     this.drawTime(); // update time
   }
 
   private drawTime() {
     var d = new Date();
-    const minutes = this.urgentData ? Math.ceil((this.urgentData.urgentAt - d.getTime()) / 60000) : 0;
+    const minutes = this.nextChangeAt ? Math.ceil((this.nextChangeAt - d.getTime()) / 60000) : 0;
     const countdown = (minutes && minutes <= 120) ? String(minutes) : "";
     this.layout.t_time.label = require("locale").time(d, 1);
     this.layout.t_cdown.label = countdown;

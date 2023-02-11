@@ -1,6 +1,6 @@
 import { useHeadTaskAncestry, useTaskStore } from "../../db/hooks/taskstore";
 import { taskLink } from "../../fn/task/link";
-import { isUrgentNow } from "../../fn/task/view";
+import { isUrgentNow } from "../../fn/task/urgent";
 import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
 import { AddTaskView } from "../AddTaskView";

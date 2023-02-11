@@ -1,11 +1,9 @@
 import { UrgentTask } from './../types/task';
-import { isUrgentNow } from './../fn/task/view';
+import { isUrgentNow } from '../fn/task/urgent';
 import { useTaskUpdates } from "../db/hooks/task";
-import { useNow } from "./datetime";
-import { useMemo, useEffect, useRef, useCallback } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import { isUrgent, Task } from '../types/task';
 import { moveTasksToTop } from '../fn/task/plan';
-import { useSafeEffect } from './debug';
 import { useSoundEffect } from './sound';
 import { useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';

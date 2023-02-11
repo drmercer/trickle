@@ -3,7 +3,7 @@ import { isPlanned, sid, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
-import { isUrgentNow } from "../fn/task/view";
+import { isUrgentNow } from "../fn/task/urgent";
 import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
 import { Link } from "./ui/Link";

@@ -1,4 +1,5 @@
 import { TaskListApiResult } from "../../pages/api/task/list";
+import { UrgentTask } from "../types/task";
 import { http, setMock } from "./httpmockv2";
 import { Logger } from "./log/logger";
 import { loadSettings } from "./settings";
@@ -99,10 +100,10 @@ export class TrickleModel {
    * Data comes from /api/task/list endpt
    */
   private update(data: TaskListApiResult) {
-    const nextUrgent = data.scheduled && data.scheduled[0];
+    const nextUrgent: UrgentTask | undefined = data.scheduled?.[0];
     const newData: ModelData = {
       currentTaskText: data.current?.text,
-      nextChange: {
+      nextChange: nextUrgent && {
         at: nextUrgent.urgentAt,
         text: nextUrgent.text,
       },

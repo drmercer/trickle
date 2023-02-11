@@ -1,5 +1,6 @@
 import { TaskListApiResult } from "../../pages/api/task/list";
 import { http, setMock } from "./httpmockv2";
+import { Logger } from "./log/logger";
 import { loadSettings } from "./settings";
 
 export interface ModelData {
@@ -18,7 +19,7 @@ export class TrickleModel {
     update?: () => void
   } = {};
 
-  constructor() {
+  constructor(private logger: Logger) {
     const grantKey = loadSettings().grantKey;
 
     if (!grantKey) {
@@ -57,6 +58,7 @@ export class TrickleModel {
       }
     } catch (err) {
       console.log('Warning: failed to load cached data', err);
+      this.logger.log('Warning: failed to load cached data');
     }
     // set up regular refresh
     const refresh = () => this.refresh();
@@ -78,15 +80,19 @@ export class TrickleModel {
   }
 
   private refresh() {
+    this.logger.log('Refreshing');
     http(this.url, { timeout: 10000 })
       .then(res => {
         return JSON.parse(res.resp);
       })
       .then((data) => {
         this.update(data);
-      }, (err) => {
-        console.log(err);
       })
+      .catch((err) => {
+        console.log('Refresh/update failed', err);
+        this.logger.log('Refresh/update failed: ' + err);
+      })
+
   }
 
   /**
@@ -107,11 +113,12 @@ export class TrickleModel {
         require('Storage').write("trickle.cache.json", newData);
       } catch (err) {
         console.log('Warning: failed to save data to cache', err);
+        this.logger.log('Warning: failed to save data to cache');
       }
-      console.log('Trickle data updated');
+      this.logger.log('Trickle data updated');
       this.dispatch('update');
     } else {
-      console.log('Trickle data refreshed but no update');
+      this.logger.log('Trickle data refreshed but no update');
     }
   }
 }

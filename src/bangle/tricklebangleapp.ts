@@ -1,5 +1,6 @@
 import { stripLink } from "./fn/task";
 import { setMockAddr } from "./httpmockv2";
+import { Logger } from "./log/logger";
 import { ModelData, TrickleModel } from "./model";
 import { UrgentData } from "./types/data";
 import { MainUi } from "./ui/main";
@@ -26,8 +27,9 @@ require("Storage").write("trickle.data.json", {
 setMockAddr("9c:30:5b:49:f2:82"); // Dan's desktop
 
 const ui = new MainUi();
+const logger: Logger = ui;
 
-const model = new TrickleModel();
+const model = new TrickleModel(logger);
 
 model.on('update', () => update(model.getData()));
 
@@ -41,13 +43,12 @@ function update(data: ModelData) {
     // clean up old urgentData
     clearTimeout(urgentData.timeout);
     urgentData = undefined;
-    ui.log("Cleaned up old urgentData");
+    logger.log("Cleaned up old urgentData");
   }
   if (key && nextChange.at > Date.now() && key !== urgentData?.key) {
     // urgent task changed, schedule handler for urgent task
     const time = nextChange.at - Date.now();
     const text = stripLink(nextChange.text);
-    ui.log('Scheduled urgent task in ' + Math.floor(time / 1000) + 'sec');
     urgentData = {
       key,
       urgentAt: nextChange.at,

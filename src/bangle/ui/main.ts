@@ -1,5 +1,4 @@
 import { stripLink } from "../fn/task";
-import { UrgentData } from "../types/data";
 import { BangleUi } from "./bangleui";
 
 require("Font7x11Numeric7Seg").add(Graphics);

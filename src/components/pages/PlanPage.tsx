@@ -13,6 +13,7 @@ import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
 import { stripLink } from '../../fn/task/link';
+import { sortByUrgentAt } from '../../fn/task/urgent';
 
 export interface PlanPageProps {
   parentId?: string | null
@@ -70,7 +71,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           Scheduled activities:
         </h2>
         <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
-          {scheduledUnplanned.sort((a, b) => a.urgentAt - b.urgentAt).map(t => (
+          {scheduledUnplanned.sort(sortByUrgentAt).map(t => (
             <li key={sid(t)}>
               <TaskListItem
                 task={t}

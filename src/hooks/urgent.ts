@@ -1,5 +1,5 @@
 import { UrgentTask } from './../types/task';
-import { isUrgentNow } from '../fn/task/urgent';
+import { isUrgentNow, sortByUrgentAt } from '../fn/task/urgent';
 import { useTaskUpdates } from "../db/hooks/task";
 import { useEffect, useRef, useCallback } from 'react';
 import { isUrgent, Task } from '../types/task';
@@ -22,7 +22,7 @@ export function useBumpUrgentTasks(callback?: (topTask: Task, isLate: boolean) =
     const upcoming = tasks?.filter(isUrgent)
       // Don't touch already-urgent tasks, we only want whatever's up next
       .filter(t => !isUrgentNow(now)(t))
-      .sort((a, b) => a.urgentAt - b.urgentAt)
+      .sort(sortByUrgentAt)
     const next = upcoming[0];
 
     clearTimeout(timeoutRef.current);

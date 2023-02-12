@@ -1,6 +1,6 @@
 import { applyUpdates, Task } from "../../types/task";
 import { fakeTaskUtils } from "../../types/task.test";
-import { range, rangeArr } from "../generic/array";
+import { rangeArr } from "../generic/array";
 import { getDisplayOrderForMovingToIdx, moveTaskToIdx } from "./plan";
 
 describe("getDisplayOrderForMovingToIdx", () => {

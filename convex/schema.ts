@@ -12,7 +12,7 @@ export default defineSchema({
     parentId: s.optional(s.union(s.id("tasks"), s.null())),
     text: s.string(),
     urgentAt: s.union(s.null(), s.number()),
-  }),
+  }).index('by_owner', ['ownerId', 'complete']),
   users: defineTable({
     tokenId: s.string(),
   }),

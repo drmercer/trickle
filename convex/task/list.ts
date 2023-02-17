@@ -8,8 +8,14 @@ export default query(withAuth(async ({ db, user, grant }): Promise<Task[]> => {
   if (!ownerId) {
     throw new Error('Not authenticated');
   }
-  const tasks: Task[] = (await db.query("tasks").collect()).map(inflateTask);
+  const documents = await db.query("tasks")
+    .withIndex('by_owner', q =>
+      // "complete" field is sorted like undefined, false, true
+      q.eq('ownerId', ownerId).lt("complete", true)
+    )
+    .collect();
+  const tasks: Task[] = documents.map(inflateTask);
   return tasks
     .filter(t => t.ownerId.equals(ownerId))
-    .sort(sortByDisplayOrder);
+    .sort(sortByDisplayOrder)
 }));

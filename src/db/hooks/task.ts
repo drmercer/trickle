@@ -5,6 +5,7 @@ import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { OptimisticLocalStore } from 'convex/browser';
 import { useCallback } from 'react';
 import { transformQueryIfLoaded } from './utils';
+import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 
 export function useTaskList(): Task[] | undefined {
   return useQuery('task/list', null);
@@ -27,13 +28,20 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
       ].sort(sortByDisplayOrder);
     })
   });
-  return useCallback((params: NewTask, authParams?: TrickleAuthParams) => f(authParams ?? null, params), [f]);
+  return useWithSavingState(
+    'task/add',
+    useCallback((params: NewTask, authParams?: TrickleAuthParams) => f(authParams ?? null, params), [f]),
+  );
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
-  return useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
+  const mutation = useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
     transformQueryIfLoaded(localStore, 'task/list', [null], currentList => applyUpdates(currentList, updates));
   });
+  return useWithSavingState(
+    'task/update',
+    mutation,
+  );
 }
 
 export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {

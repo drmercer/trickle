@@ -1,5 +1,6 @@
 import { useAuthedUser } from '../hooks/auth';
 import s from './AppBar.module.css';
+import { useSavingState } from './providers/SavingStateProvider';
 import { Link } from './ui/Link';
 
 export interface AppBarProps {
@@ -9,10 +10,12 @@ export interface AppBarProps {
 export function AppBar({ }: AppBarProps) {
   const { user, isDeveloper } = useAuthedUser();
   const email = user.email ?? 'unknown user';
+  const isSaving = useSavingState();
 
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>
     <span>
+      {isSaving && <span title='Saving...'>🤔</span>}
       {isDeveloper && <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>}
       <Link className={s.link} href='/app/user'>{email}</Link>
     </span>

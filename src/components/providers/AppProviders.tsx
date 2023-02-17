@@ -5,6 +5,7 @@ import { Auth0Provider, useAuth0 } from "@auth0/auth0-react";
 import { API } from "../../../convex/_generated/api";
 import { AlertsProvider } from "./AlertsProvider";
 import { User } from "../../types/user";
+import { SavingStateProvider } from "./SavingStateProvider";
 
 export interface AppProvidersProps {
   children: ReactNode
@@ -22,7 +23,9 @@ export function AppProviders({ children }: AppProvidersProps) {
   >
     <MaybeAuthedConvexProvider>
       <AlertsProvider>
-        {children}
+        <SavingStateProvider>
+          {children}
+        </SavingStateProvider>
       </AlertsProvider>
     </MaybeAuthedConvexProvider>
   </Auth0Provider>

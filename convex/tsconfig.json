@@ -10,7 +10,11 @@
 
     /* These compiler options are required by Convex */
     "target": "ESNext",
-    "lib": ["ES2021"],
+    "lib": [
+      "ES2021",
+      /* WebWorker added to support Request and Response types */
+      "WebWorker"
+    ],
     "forceConsistentCasingInFileNames": true,
     "allowSyntheticDefaultImports": true,
     "module": "ESNext",

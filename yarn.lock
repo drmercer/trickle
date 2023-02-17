@@ -2427,10 +2427,10 @@ convert-source-map@^2.0.0:
   resolved "https://registry.yarnpkg.com/convert-source-map/-/convert-source-map-2.0.0.tgz#4b560f649fc4e918dd0ab75cf4961e8bc882d82a"
   integrity sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==
 
-convex@^0.8.0:
-  version "0.8.0"
-  resolved "https://registry.yarnpkg.com/convex/-/convex-0.8.0.tgz#209a0595e01fbc355fa75d75346e948d85c0ddf3"
-  integrity sha512-uvSIt0wk426MpawCzyEQD/G8Ovj57fPxJR+2ROEWrI2DEq5n9B1L35+9rPbksbXa2TD+RFJDWINSlRAcaU5jew==
+convex@^0.9.1:
+  version "0.9.1"
+  resolved "https://registry.yarnpkg.com/convex/-/convex-0.9.1.tgz#74df5109f0a908a6f9aad4f72173de2ee24253a6"
+  integrity sha512-smz6JeXpZbkfkjq3xa7g73Z8YnGKDCNW44XYKPf434SqidHvtcb/JoJ2BbG5ArhTxnsOjkVZswztSOchQvLB4w==
   dependencies:
     base64-js "^1.5.1"
     encoding "^0.1.13"

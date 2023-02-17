@@ -9,8 +9,7 @@ export default defineSchema({
     complete: s.optional(s.boolean()),
     displayOrder: s.union(s.null(), s.number()),
     ownerId: s.id("users"),
-    // TODO clean this up!
-    parentId: s.optional(s.union(s.id("tasks"), s.null(), s.string())),
+    parentId: s.optional(s.union(s.id("tasks"), s.null())),
     text: s.string(),
     urgentAt: s.union(s.null(), s.number()),
   }),

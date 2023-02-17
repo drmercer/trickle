@@ -1,13 +1,13 @@
-import { BrandedString } from '../utils/typeutils';
+import { NiceId, randomNiceId } from '../utils/niceid';
 import { UserId } from './user';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
 
-export type TaskId = BrandedString<'tasks'>;
+export type TaskId = NiceId<'tasks'>;
 
 export function randomTaskId(): TaskId {
-  return Math.random().toString(36) + '_temp';
+  return randomNiceId<'tasks'>();
 }
 
 export function isTempId(id: TaskId | string) {
@@ -65,6 +65,7 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id' | 'ownerId'> & Pick<Task, 'text'>;
 
+// On the Convex side of things, use deflateNewTask() instead
 export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id' | '_creationTime'> {
   return {
     ...params,

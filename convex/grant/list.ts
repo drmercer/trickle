@@ -3,7 +3,7 @@ import { withAuthUser } from "../util/auth";
 import { query } from "../_generated/server";
 
 export default query(withAuthUser(async ({ db, user }): Promise<Grant[]> => {
-  const tasks = await db.query("grants").collect() as Grant[];
+  const tasks = await db.query("grants").collect();
   return tasks
     .filter(t => t.ownerId.equals(user._id))
 }));

@@ -22,11 +22,11 @@ export async function findUserForTokenId(db: DatabaseReader, tokenIdentifier: st
 
 export async function findGrantByGrantKey(db: DatabaseReader, grantKey: string): Promise<Grant | undefined> {
   try {
-    return await db.get(grantIdByKey(grantKey)) as Grant | undefined
+    return await db.get(grantIdByKey(grantKey)) ?? undefined;
   } catch (err) {
     if (String(err).includes('Unable to decode Id: grants|' + grantKey)) {
       // Invalid grant key
-      (globalThis as any).console.warn('Invalid grant key!')
+      console.warn('Invalid grant key!')
       return undefined;
     } else {
       throw err;

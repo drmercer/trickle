@@ -1,10 +1,17 @@
-import type { Id, TableNames } from "../../convex/_generated/dataModel";
+/**
+ * Eventually, this file should only be depended on by Convex code!
+ */
 
-export function withNiceId<K extends { _id: Id<TableNames> }>(
-  record: K,
-): Omit<K, '_id'> & { _id: string } {
-  return {
-    ...record,
-    _id: String(record._id),
-  };
+import { Id, TableNames } from "../../convex/_generated/dataModel";
+import { NiceId } from "./niceid";
+
+/**
+ * This accepts a string as well, because some of my IDs got written to the database as a string... :rip:
+ */
+export function niceIdFromConvexId<T extends TableNames>(id: Id<T> | string): NiceId<T> {
+  return String(id) as NiceId<T>;
+}
+
+export function niceIdToConvexId<T extends TableNames>(tableName: T, id: NiceId<T>): Id<T> {
+  return new Id<T>(tableName, id);
 }

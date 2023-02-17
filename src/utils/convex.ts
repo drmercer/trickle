@@ -1,6 +1,6 @@
-import type { Id } from "../../convex/_generated/dataModel";
+import type { Id, TableNames } from "../../convex/_generated/dataModel";
 
-export function withNiceId<K extends { _id: Id }>(
+export function withNiceId<K extends { _id: Id<TableNames> }>(
   record: K,
 ): Omit<K, '_id'> & { _id: string } {
   return {

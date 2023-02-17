@@ -7,7 +7,7 @@ export interface RevokeGrantParams {
 }
 
 export default mutation(withAuthUser(async ({ db, user }, { id }: RevokeGrantParams) => {
-  const g: Grant = await db.get(id);
+  const g: Grant | null = await db.get(id);
   if (!g || !g.ownerId.equals(user._id)) {
     return;
   } else {

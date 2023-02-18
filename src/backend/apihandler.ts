@@ -33,7 +33,9 @@ export function apiHandler<REQ, RES = unknown>(f: (params: ApiHandlerParams<REQ>
 
     const urlWithoutHost = req.url;
     const url = new URL(urlWithoutHost || '', process.env.NEXT_PUBLIC_ORIGIN);
-    const grantKey = req.headers.authorization?.match(/bearer grant (.*)/i)?.[1]?.trim() ?? url.searchParams.get('grant');
+    const grantKey = req.headers.authorization?.match(/bearer grant (.*)/i)?.[1]?.trim()
+      ?? url.searchParams.get('grant')
+      ?? url.searchParams.get('g') // so that Bangle can use more compact URLs
 
     try {
       if (urlWithoutHost === undefined) {

@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task, UrgentTask } from '../../types/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task, TaskId, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
@@ -16,7 +16,7 @@ import { stripLink } from '../../fn/task/link';
 import { sortByUrgentAt } from '../../fn/task/urgent';
 
 export interface PlanPageProps {
-  parentId?: string | null
+  parentId?: TaskId | null
 }
 
 export default function PlanPage({ parentId = null }: PlanPageProps) {

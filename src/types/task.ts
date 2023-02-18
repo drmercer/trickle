@@ -59,8 +59,8 @@ export interface TasksStore {
   scheduled: UrgentTask[]
   scheduledUnplanned: UrgentTask[]
   unscheduledUnplanned: Task[]
-  byId: ReadonlyMap<string, Task>;
-  byParent: ReadonlyMap<string | null, Task[]>;
+  byId: ReadonlyMap<TaskId, Task>;
+  byParent: ReadonlyMap<TaskId | null, Task[]>;
 }
 
 export type NewTask = Omit<Partial<Task>, '_id' | 'ownerId'> & Pick<Task, 'text'>;

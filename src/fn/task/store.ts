@@ -4,10 +4,10 @@ import { sortByUrgentAt } from "./urgent";
 
 export function tasksStore(allTasks: Task[]): TasksStore {
   const open = allTasks.filter(t => !t.complete);
-  const byId = toMap(open, sid);
+  const byId = toMap(open, t => t._id);
   const byParent = groupBy(
     open,
-    (t): string | null => t.parentId?.toString() ?? null,
+    (t) => t.parentId ?? null,
   );
   const planned = open.filter(isPlanned);
   const unplanned = open.filter(isUnplanned);

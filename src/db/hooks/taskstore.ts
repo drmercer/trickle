@@ -11,19 +11,19 @@ export function useTaskStore(): TasksStore {
   return store;
 }
 
-export function useTasksByParent(parentId: TaskId | string | null): Task[] {
+export function useTasksByParent(parentId: TaskId | null): Task[] {
   const { byParent } = useTaskStore();
-  return byParent.get(parentId ? String(parentId) : null) ?? [];
+  return byParent.get(parentId || null) ?? [];
 }
 
-export function useTaskById(taskId: TaskId | string): Task
-export function useTaskById(taskId: TaskId | string | null | undefined): Task | undefined
-export function useTaskById(taskId: TaskId | string | null | undefined): Task | undefined {
+export function useTaskById(taskId: TaskId): Task
+export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
+export function useTaskById(taskId: TaskId | null | undefined): Task | undefined {
   const { byId } = useTaskStore();
   if (!taskId) {
     return undefined;
   }
-  const task = byId.get(String(taskId));
+  const task = byId.get(taskId);
   if (!task) {
     throw new Error(`Task '${taskId}' not found!`)
   }

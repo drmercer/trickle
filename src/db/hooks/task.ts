@@ -36,7 +36,9 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   const mutation = useMutation('task/update').withOptimisticUpdate((localStore: OptimisticLocalStore<ConvexAPI>, updates: TaskUpdate[]) => {
-    transformQueryIfLoaded(localStore, 'task/list', [null], currentList => applyUpdates(currentList, updates));
+    if (updates.length) {
+      transformQueryIfLoaded(localStore, 'task/list', [null], currentList => applyUpdates(currentList, updates));
+    }
   });
   return useWithSavingState(
     'task/update',

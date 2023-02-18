@@ -1,59 +1,60 @@
-import { UrgentTask } from './../types/task';
-import { isUrgentNow, sortByUrgentAt } from '../fn/task/urgent';
+import { getDueAutomaticUpdates, getMostRecentInterruption, getNextAutomaticUpdateTime } from '../fn/task/urgent';
 import { useTaskUpdates } from "../db/hooks/task";
-import { useEffect, useRef, useCallback } from 'react';
-import { isUrgent, Task } from '../types/task';
-import { moveTasksToTop } from '../fn/task/plan';
+import { useEffect, useRef } from 'react';
+import { Task } from '../types/task';
 import { useSoundEffect } from './sound';
 import { useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
-import { takeWhile } from '../fn/generic/array';
 
-export function useBumpUrgentTasks(callback?: (topTask: Task, isLate: boolean) => void): void {
-  const { open: tasks, planned: plan } = useTaskStore();
+const NotifyBufferTime = 10 * 60 * 1000; // 10 minutes
+
+export function useBumpUrgentTasks(notifyUser?: (topTask: Task) => void): void {
+  const { open: tasks } = useTaskStore();
   const updateTasks = useTaskUpdates();
 
-  const timeoutRef = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
-
-  const scheduleBump = useCallback(function scheduleBump() {
-    console.log('scheduleBump called');
-    // Called to schedule the next bump
-    const now = Date.now();
-    const upcoming = tasks?.filter(isUrgent)
-      // Don't touch already-urgent tasks, we only want whatever's up next
-      .filter(t => !isUrgentNow(now)(t))
-      .sort(sortByUrgentAt)
-    const next = upcoming[0];
-
-    clearTimeout(timeoutRef.current);
-    if (next) {
-      const urgentAt = next.urgentAt;
-      const nextUrgentTasks: UrgentTask[] = takeWhile(upcoming, (t) => t.urgentAt === urgentAt);
-
-      console.log(`bump scheduled in ${((urgentAt - now) / 60 / 1000).toFixed(1)} minutes`);
-      timeoutRef.current = setTimeout(() => {
-        // move all the nextUrgentTasks to the top
-        const updates = moveTasksToTop(plan, nextUrgentTasks);
-        if (updates.length) {
-          updateTasks(updates);
-          // don't notify if it's >10min after the task
-          const isLate = (now - urgentAt) > 10 * 60 * 1000;
-          callback?.(nextUrgentTasks[0], isLate);
-        } else {
-          // For example, if the urgent tasks are already at the top
-          console.warn(`I thought I was supposed to bump some tasks right now, but there's nothing to do`);
-        }
-        // Schedule next bump
-        scheduleBump();
-      }, urgentAt - now);
-    }
-  }, [callback, plan, tasks, updateTasks]);
-
+  // Whenever the plan changes, apply any overdue updates, and schedule the same thing for whenever the next update is due
   useEffect(() => {
-    scheduleBump();
+    function applyOverdueUpdates() {
+      const currentTime = Date.now();
+      const updates = getDueAutomaticUpdates(tasks, currentTime);
+      if (updates.length) {
+        updateTasks(updates);
+      }
+      // return currentTime so that getDueAutomaticUpdates and getNextAutomaticUpdateTime are called with exactly the same currentTime
+      return currentTime;
+    }
+    // Apply any updates due on page load (or whenever the plan changes)
+    const currentTime = applyOverdueUpdates();
 
-    return () => clearTimeout(timeoutRef.current);
-  }, [scheduleBump]);
+    // Schedule a fn to apply whatever updates are due next
+    const nextUpdateTime = getNextAutomaticUpdateTime(tasks, currentTime);
+    if (nextUpdateTime) {
+      const millisUntilNextUpdate = nextUpdateTime - currentTime
+      const handle = setTimeout(applyOverdueUpdates, millisUntilNextUpdate);
+      console.log(`Next update scheduled at ${new Date(nextUpdateTime).toLocaleString()} (in ${Math.floor(millisUntilNextUpdate / 60_000)} mins)`)
+      return () => clearTimeout(handle);
+    } else {
+      console.debug(`No automatic updates upcoming. Nothing scheduled.`);
+    }
+  }, [tasks, updateTasks]);
+
+  // Notify user whenever the most recent interruption changes
+  const lastNotifyTimeRef = useRef(0);
+  useEffect(() => {
+    const currentTime = Date.now();
+    const mostRecentInterruption = getMostRecentInterruption(tasks, currentTime);
+    if (mostRecentInterruption) {
+      const cutoffTime = Math.max(currentTime - NotifyBufferTime, lastNotifyTimeRef.current);
+      const [when, task] = mostRecentInterruption;
+      if (when > cutoffTime) {
+        console.log(`Notifying user about '${task.text}'`)
+        notifyUser?.(task);
+        lastNotifyTimeRef.current = when;
+      } else {
+        console.debug(`Not notifying user, because the last interruption was at ${new Date(when).toLocaleTimeString()} but the cutoff time is ${new Date(cutoffTime).toLocaleTimeString()}`)
+      }
+    }
+  })
 }
 
 export function useBumpUrgentTasksWithSoundAndNotification(): void {
@@ -68,10 +69,8 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
   */
   const playSoundEffect = useSoundEffect('/alarm2.mp3', 2);
 
-  useBumpUrgentTasks(async (topTask, isLate) => {
-    if (!isLate) {
-      playSoundEffect();
-    }
+  useBumpUrgentTasks(async (topTask) => {
+    playSoundEffect();
     // Fire notification, if possible and desired
     // - Notification ctor is not allowed on mobile)
     // - Don't notify if user is currently using Trickle

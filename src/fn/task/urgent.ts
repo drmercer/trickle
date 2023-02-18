@@ -1,4 +1,4 @@
-import { isPlanned, isUrgent, Task, TasksStore, TaskUpdate, UrgentTask } from "../../types/task";
+import { applyUpdates, isPlanned, isUrgent, Task, TasksStore, TaskUpdate, UrgentTask } from "../../types/task";
 import { moveTasksToTop } from "./plan";
 
 const UrgentLookAhead = 10 * 60 * 1000; // 10 mins

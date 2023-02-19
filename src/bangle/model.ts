@@ -55,6 +55,7 @@ export class TrickleModel {
   private listeners: {
     update?: () => void
   } = {};
+  private refreshInterval: ReturnType<typeof setInterval> | undefined = undefined;
 
   constructor(private logger: Logger) {
     const grantKey = loadSettings().grantKey;
@@ -87,11 +88,21 @@ export class TrickleModel {
       console.log('Warning: failed to load cached data', err);
       this.logger.log('Warning: failed to load cached data');
     }
-    // set up regular refresh
-    const refresh = () => this.refresh();
-    setInterval(refresh, 30000);
-    NRF.on('connect', refresh); // Attempt to refresh when BT connects
-    this.refresh();
+    // monitor connection status
+    NRF.on('connect', () => this.onConnectionChanged());
+    this.onConnectionChanged();
+  }
+
+  private onConnectionChanged() {
+    if (NRF.getSecurityStatus()?.connected) {
+      // turn on regular refresh
+      const refresh = () => this.refresh();
+      this.refreshInterval = setInterval(refresh, 30000);
+      this.refresh();
+    } else {
+      clearInterval(this.refreshInterval);
+      this.logger.log('BT disconnected');
+    }
   }
 
   public getData(): ModelData {

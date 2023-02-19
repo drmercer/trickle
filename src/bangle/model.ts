@@ -141,7 +141,7 @@ export class TrickleModel {
       this.logger.log('Trickle data updated');
       this.dispatch('update');
     } else {
-      this.logger.log('Trickle data refreshed but no update');
+      this.logger.log(`(${tasks.length})`);
     }
   }
 }

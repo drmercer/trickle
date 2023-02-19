@@ -1,8 +1,8 @@
 import type { BangleData } from "../../pages/api/bangle";
-import { headTaskAncestryByList } from "../fn/task/parent";
+import { headTaskAncestry } from "../fn/task/parent";
 import { sortByUrgentAt } from "../fn/task/urgent";
 import { uncompactTasksByParent } from "../types/compacttask";
-import { isUrgent, Task, UrgentTask } from "../types/task";
+import { isUrgent, Task, TaskId, UrgentTask } from "../types/task";
 import { http, setMock } from "./httpmockv2";
 import { Logger } from "./log/logger";
 import { loadSettings } from "./settings";
@@ -121,7 +121,8 @@ export class TrickleModel {
 
   private update(data: BangleData) {
     const tasks = uncompactTasksByParent(data.p);
-    const current: Task | undefined = headTaskAncestryByList(tasks).pop();
+    const byParent = (parentId: TaskId | null) => tasks.filter(t => t.parentId === parentId);
+    const current: Task | undefined = headTaskAncestry(byParent).pop();
     const nextUrgent: UrgentTask | undefined = tasks.filter(isUrgent).sort(sortByUrgentAt)[0];
     const newData: ModelData = {
       currentTaskText: current?.text,

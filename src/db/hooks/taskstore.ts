@@ -32,5 +32,5 @@ export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
 
 export function useHeadTaskAncestry(): Task[] {
   const { byParent } = useTaskStore();
-  return headTaskAncestry(byParent);
+  return headTaskAncestry(p => byParent.get(p) ?? []);
 }

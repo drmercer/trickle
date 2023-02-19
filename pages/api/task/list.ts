@@ -24,7 +24,7 @@ const handler = apiHandler<{}, TaskListApiResult>(async ({ grantKey }) => {
     { grantKey },
   );
   const taskStore = tasksStore(tasks);
-  const headTasks = headTaskAncestry(taskStore.byParent);
+  const headTasks = headTaskAncestry(p => taskStore.byParent.get(p) ?? []);
   const data: TaskListApiResult = {
     current: last(headTasks)[1],
     scheduled: taskStore.scheduled,

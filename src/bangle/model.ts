@@ -110,8 +110,11 @@ export class TrickleModel {
     const byParent = (parentId: TaskId | null) => {
       return this.tasks.filter(t => t.parentId === parentId);
     };
-    const current: Task | undefined = headTaskAncestry(byParent).pop();
-    const nextUrgent: UrgentTask | undefined = this.tasks.filter(isUrgent).filter(t => t.urgentAt > now).sort(sortByUrgentAt)[0];
+    const urgentTasks = this.tasks.filter(isUrgent).sort(sortByUrgentAt);
+    // display overdue urgent task, or current task if there is none
+    const current: Task | undefined = urgentTasks.filter(t => t.urgentAt <= now).pop() ?? headTaskAncestry(byParent).pop();
+    // display countdown until the next urgent task
+    const nextUrgent: UrgentTask | undefined = urgentTasks.find(t => t.urgentAt > now);
     return {
       currentTaskText: current?.text,
       nextChange: nextUrgent && {

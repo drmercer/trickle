@@ -48,13 +48,12 @@ function update(data: ModelData) {
   if (key && nextChange.at > Date.now() && key !== urgentData?.key) {
     // urgent task changed, schedule handler for urgent task
     const time = nextChange.at - Date.now();
-    const text = stripLink(nextChange.text);
     urgentData = {
       key,
       urgentAt: nextChange.at,
       timeout: setTimeout(() => {
         urgentBuzz();
-        ui.setTask(text);
+        update(model.getData());
       }, time),
     };
   }

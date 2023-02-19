@@ -1,12 +1,13 @@
 import { getOrSetDefault } from "./map";
 
-export function* range(start: number, end: number, step = 1): Generator<number, void, unknown> {
+export function* range(start: number, end: number, step?: number): Generator<number, void, unknown> {
+  step = step ?? 1; // for Bangle support
   for (let i = start; i < end; i += step) {
     yield i;
   }
 }
 
-export function rangeArr(start: number, end: number, step = 1): number[] {
+export function rangeArr(start: number, end: number, step?: number): number[] {
   return Array.from(range(start, end, step));
 }
 

@@ -1,4 +1,4 @@
-import { isPlanned, sid, Task, TaskId } from "../../types/task";
+import { isPlanned, Task, TaskId } from "../../types/task";
 
 export function headTaskAncestry(byParent: ReadonlyMap<string | null, Task[]>): Task[] {
   function getFirstDescendants(parentId: string | null): Task[] {
@@ -6,7 +6,25 @@ export function headTaskAncestry(byParent: ReadonlyMap<string | null, Task[]>): 
     if (!firstDescendant) {
       return []
     } else {
-      return [firstDescendant, ...getFirstDescendants(sid(firstDescendant))];
+      const rest = getFirstDescendants(firstDescendant._id);
+      // practically equivalent to [firstDescendant, ...rest]
+      rest.unshift(firstDescendant);
+      return rest;
+    }
+  }
+  return getFirstDescendants(null);
+}
+
+export function headTaskAncestryByList(tasks: Task[]) {
+  function getFirstDescendants(parentId: TaskId | null): Task[] {
+    const firstDescendant = tasks.find(t => t.parentId === parentId && isPlanned(t));
+    if (!firstDescendant) {
+      return []
+    } else {
+      const rest = getFirstDescendants(firstDescendant._id);
+      // practically equivalent to [firstDescendant, ...rest]
+      rest.unshift(firstDescendant);
+      return rest;
     }
   }
   return getFirstDescendants(null);

@@ -1,4 +1,4 @@
-import { isPlanned, PlannedTask, Task, TaskId } from "./task";
+import type { Task, TaskId } from "./task";
 
 export type CompactTasksByParent = {
   /** Note: '' is used for the parentId of tasks with no parent */
@@ -48,11 +48,21 @@ export function compactSortedTasks(tasks: Task[]): CompactTask[] {
 
 export function compactTasksByParent(byParent: ReadonlyMap<TaskId | null, Task[]>): CompactTasksByParent {
   return Object.fromEntries<CompactTask[]>(
-    [...byParent].map(([parentId, tasks]) => {
+    Array.from(byParent).map((entry) => {
       return [
-        parentId || '', // use "" instead of "null" for compactness
-        compactSortedTasks(tasks),
+        entry[0] || '', // use "" instead of "null" for compactness
+        compactSortedTasks(entry[1]),
       ];
     }),
   );
+}
+
+export function uncompactTasksByParent(c: CompactTasksByParent): Task[] {
+  const entries: [TaskId, CompactTask[]][] = Object.entries(c);
+  const tasks: Task[] = []
+  for (const entry of entries) {
+    const uncompacted = entry[1].map(c => uncompactTask(c, entry[0]));
+    tasks.push.apply(tasks, uncompacted);
+  }
+  return tasks;
 }

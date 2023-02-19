@@ -1,5 +1,8 @@
-import { TaskListApiResult } from "../../pages/api/task/list";
-import { UrgentTask } from "../types/task";
+import type { BangleData } from "../../pages/api/bangle";
+import { headTaskAncestryByList } from "../fn/task/parent";
+import { sortByUrgentAt } from "../fn/task/urgent";
+import { uncompactTasksByParent } from "../types/compacttask";
+import { isUrgent, Task, UrgentTask } from "../types/task";
 import { http, setMock } from "./httpmockv2";
 import { Logger } from "./log/logger";
 import { loadSettings } from "./settings";
@@ -10,6 +13,39 @@ export interface ModelData {
     text: string
     at: number
   }
+}
+
+function fakeResponse(bootTime: number): BangleData {
+  return {
+    "p": {
+      "": [
+        [
+          "xOc-_GxJZbaQ28vbvHlLzw",
+          "First task",
+          1,
+          0,
+        ],
+        [
+          "ZEITcnKRyD-hBHJdc5VLzw",
+          "Second task",
+          2,
+          0,
+        ],
+        [
+          "pCQZ2VjrUGLP69FkpxVLzw",
+          "Urgent task",
+          0,
+          bootTime + 60000,
+        ],
+        [
+          "pCQZ2VjrUGLP69FkpxVLzw",
+          "Urgent task 2",
+          0,
+          bootTime + 60000 * 2,
+        ],
+      ]
+    }
+  } as BangleData;
 }
 
 export class TrickleModel {
@@ -27,22 +63,9 @@ export class TrickleModel {
       throw new Error("No grant key set!");
     }
 
-    this.url = "https://trickle.danmercer.net/api/task/list?grant=" + grantKey;
+    this.url = "https://trickle.danmercer.net/api/bangle?g=" + grantKey;
     const bootTime = Date.now();
-    const fakeUrgentAt = bootTime + 3 * 60000;
-    setMock(this.url, JSON.stringify({
-      current: {
-        text: "Fake Task " + new Date().getSeconds(),
-        _id: "1234",
-      },
-      scheduled: [
-        {
-          text: "Fake Urgent Task",
-          urgentAt: fakeUrgentAt,
-          _id: "56789",
-        }
-      ],
-    }));
+    setMock(this.url, JSON.stringify(fakeResponse(bootTime)));
   }
 
   public on(event: 'update', listener: () => void) {
@@ -86,7 +109,7 @@ export class TrickleModel {
       .then(res => {
         return JSON.parse(res.resp);
       })
-      .then((data) => {
+      .then((data: BangleData) => {
         this.update(data);
       })
       .catch((err) => {
@@ -96,13 +119,12 @@ export class TrickleModel {
 
   }
 
-  /**
-   * Data comes from /api/task/list endpt
-   */
-  private update(data: TaskListApiResult) {
-    const nextUrgent: UrgentTask | undefined = data.scheduled?.[0];
+  private update(data: BangleData) {
+    const tasks = uncompactTasksByParent(data.p);
+    const current: Task | undefined = headTaskAncestryByList(tasks).pop();
+    const nextUrgent: UrgentTask | undefined = tasks.filter(isUrgent).sort(sortByUrgentAt)[0];
     const newData: ModelData = {
-      currentTaskText: data.current?.text,
+      currentTaskText: current?.text,
       nextChange: nextUrgent && {
         at: nextUrgent.urgentAt,
         text: nextUrgent.text,

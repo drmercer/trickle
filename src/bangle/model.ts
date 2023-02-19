@@ -51,7 +51,7 @@ function fakeResponse(bootTime: number): BangleData {
 export class TrickleModel {
   private url: string;
 
-  private data: ModelData = {};
+  private tasks: Task[] = [];
   private listeners: {
     update?: () => void
   } = {};
@@ -77,8 +77,11 @@ export class TrickleModel {
     try {
       const cached = require('Storage').read("trickle.cache.json");
       if (cached) {
-        this.data = JSON.parse(cached);
-        this.dispatch('update');
+        const parsed = JSON.parse(cached);
+        if (Array.isArray(parsed)) {
+          this.tasks = parsed;
+          this.dispatch('update');
+        }
       }
     } catch (err) {
       console.log('Warning: failed to load cached data', err);
@@ -92,7 +95,19 @@ export class TrickleModel {
   }
 
   public getData(): ModelData {
-    return this.data;
+    const now = Date.now();
+    const byParent = (parentId: TaskId | null) => {
+      return this.tasks.filter(t => t.parentId === parentId);
+    };
+    const current: Task | undefined = headTaskAncestry(byParent).pop();
+    const nextUrgent: UrgentTask | undefined = this.tasks.filter(isUrgent).filter(t => t.urgentAt > now).sort(sortByUrgentAt)[0];
+    return {
+      currentTaskText: current?.text,
+      nextChange: nextUrgent && {
+        at: nextUrgent.urgentAt,
+        text: nextUrgent.text,
+      },
+    };
   }
 
   private dispatch(event: 'update'): void {
@@ -120,29 +135,20 @@ export class TrickleModel {
   }
 
   private update(data: BangleData) {
-    const tasks = uncompactTasksByParent(data.p);
-    const byParent = (parentId: TaskId | null) => tasks.filter(t => t.parentId === parentId);
-    const current: Task | undefined = headTaskAncestry(byParent).pop();
-    const nextUrgent: UrgentTask | undefined = tasks.filter(isUrgent).sort(sortByUrgentAt)[0];
-    const newData: ModelData = {
-      currentTaskText: current?.text,
-      nextChange: nextUrgent && {
-        at: nextUrgent.urgentAt,
-        text: nextUrgent.text,
-      },
-    };
-    if (JSON.stringify(this.data) !== JSON.stringify(newData)) {
-      this.data = newData;
+    const newTasks = uncompactTasksByParent(data.p);
+    const json = JSON.stringify(newTasks);
+    if (JSON.stringify(this.tasks) !== json) {
+      this.tasks = newTasks;
       try {
-        require('Storage').write("trickle.cache.json", newData);
+        require('Storage').write("trickle.cache.json", json);
       } catch (err) {
         console.log('Warning: failed to save data to cache', err);
         this.logger.log('Warning: failed to save data to cache');
       }
-      this.logger.log('Trickle data updated');
+      this.logger.log(`Trickle data updated (${newTasks.length})`);
       this.dispatch('update');
     } else {
-      this.logger.log(`(${tasks.length})`);
+      this.logger.log(`(${newTasks.length})`);
     }
   }
 }

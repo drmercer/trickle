@@ -1,5 +1,4 @@
 import { NiceId, randomNiceId } from '../utils/niceid';
-import { UserId } from './user';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
@@ -21,7 +20,6 @@ export interface Task {
    */
   readonly _creationTime: number;
   readonly text: string
-  readonly ownerId: UserId;
   readonly parentId: TaskId | null;
   readonly displayOrder: number | null
   readonly urgentAt: number | null
@@ -63,10 +61,10 @@ export interface TasksStore {
   byParent: ReadonlyMap<TaskId | null, Task[]>;
 }
 
-export type NewTask = Omit<Partial<Task>, '_id' | 'ownerId'> & Pick<Task, 'text'>;
+export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
 // On the Convex side of things, use deflateNewTask() instead
-export function newTask(params: NewTask): Omit<Task, 'ownerId' | '_id' | '_creationTime'> {
+export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   return {
     ...params,
     urgentAt: params.urgentAt ?? null,

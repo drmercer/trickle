@@ -15,7 +15,5 @@ export default query(withAuth(async ({ db, user, grant }): Promise<Task[]> => {
     )
     .collect();
   const tasks: Task[] = documents.map(inflateTask);
-  return tasks
-    .filter(t => t.ownerId.equals(ownerId))
-    .sort(sortByDisplayOrder)
+  return tasks.sort(sortByDisplayOrder)
 }));

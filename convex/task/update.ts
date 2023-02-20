@@ -8,7 +8,8 @@ export default mutation(withAuthUser(async ({ db, user }, updates: TaskUpdate[])
   for (const { _id, ...update } of updates) {
     const tid = niceIdToConvexId('tasks', _id);
     const t = await db.get(tid);
-    if (!t || !t.ownerId.equals(user._id)) {
+    const ownerId = user._id;
+    if (!t || !t.ownerId.equals(ownerId)) {
       throw new Error('Task not found ' + tid);
     }
     const orig: Task = inflateTask(t);
@@ -17,6 +18,6 @@ export default mutation(withAuthUser(async ({ db, user }, updates: TaskUpdate[])
       // TODO(someday) prevent arbitrary properties from being included here
       ...update,
     };
-    await db.replace(tid, deflateTask(updated));
+    await db.replace(tid, deflateTask(updated, ownerId));
   }
 }));

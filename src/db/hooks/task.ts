@@ -20,7 +20,6 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
         {
           _id: randomTaskId(),
           _creationTime: Date.now(),
-          ownerId: currentList[0]?.ownerId!, // TODO clean this up someday - maybe don't even send ownerId to client? Or something
           ...newTask(
             params,
           ),

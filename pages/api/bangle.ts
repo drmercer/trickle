@@ -1,8 +1,10 @@
 import { ConvexHttpClient } from 'convex/browser';
 import { API } from '../../convex/_generated/api';
 import { apiHandler } from '../../src/backend/apihandler';
+import { stripLink } from '../../src/fn/task/link';
 import { tasksStore } from '../../src/fn/task/store';
 import { compactTasksByParent, CompactTasksByParent } from '../../src/types/compacttask';
+import { isPlanned, isUrgent } from '../../src/types/task';
 
 /*
 Example:
@@ -20,7 +22,14 @@ export default apiHandler<{}, BangleData>(async ({ grantKey }) => {
   const tasks = await convex.query('task/list')(
     { grantKey },
   );
-  const taskStore = tasksStore(tasks);
+  const cleanTasks = tasks
+    .filter(t => isPlanned(t) || isUrgent(t))
+    .map(t => ({
+      ...t,
+      // strip links on server, for security and for smaller payload (since Bangle can't use them anyway)
+      text: stripLink(t.text),
+    }))
+  const taskStore = tasksStore(cleanTasks);
   const p: CompactTasksByParent = compactTasksByParent(taskStore.byParent);
   const data: BangleData = {
     p,

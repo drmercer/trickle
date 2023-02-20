@@ -23,6 +23,7 @@ export function uncompactTask(c: CompactTask, parentId?: TaskId): Task {
     urgentAt: c[3] || null,
     ownerId: null!, // TODO(someday) just remove ownerId from Task, we never need it outside the Convex functions
     parentId: parentId || null,
+    complete: undefined,
   }
 }
 

@@ -90,6 +90,7 @@ export class TrickleModel {
     }
     // monitor connection status
     NRF.on('connect', () => this.onConnectionChanged());
+    NRF.on('disconnect', () => this.onConnectionChanged());
     this.onConnectionChanged();
   }
 
@@ -97,6 +98,7 @@ export class TrickleModel {
     if (NRF.getSecurityStatus()?.connected) {
       // turn on regular refresh
       const refresh = () => this.refresh();
+      this.refreshInterval && clearInterval(this.refreshInterval);
       this.refreshInterval = setInterval(refresh, 30000);
       this.refresh();
     } else {

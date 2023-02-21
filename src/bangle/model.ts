@@ -3,6 +3,7 @@ import { headTaskAncestry } from "../fn/task/parent";
 import { sortByUrgentAt } from "../fn/task/urgent";
 import { uncompactTasksByParent } from "../types/compacttask";
 import { isUrgent, Task, TaskId, UrgentTask } from "../types/task";
+import { emitter } from "./event/emitter";
 import { http, setMock } from "./httpmockv2";
 import { Logger } from "./log/logger";
 import { loadSettings } from "./settings";
@@ -48,13 +49,18 @@ function fakeResponse(bootTime: number): BangleData {
   } as BangleData;
 }
 
+type TrickleModelEvents = {
+  update: () => void
+}
+
 export class TrickleModel {
+  private emitter = emitter<TrickleModelEvents>();
+  public on = this.emitter.on;
+  public off = this.emitter.off;
+
   private url: string;
 
   private tasks: Task[] = [];
-  private listeners: {
-    update?: () => void
-  } = {};
   private refreshInterval: ReturnType<typeof setInterval> | undefined = undefined;
 
   constructor(private logger: Logger) {
@@ -69,10 +75,6 @@ export class TrickleModel {
     setMock(this.url, JSON.stringify(fakeResponse(bootTime)));
   }
 
-  public on(event: 'update', listener: () => void) {
-    this.listeners[event] = listener;
-  }
-
   public start() {
     // load cached data
     try {
@@ -81,7 +83,7 @@ export class TrickleModel {
         const parsed = JSON.parse(cached);
         if (Array.isArray(parsed)) {
           this.tasks = parsed;
-          this.dispatch('update');
+          this.emitter.dispatch('update', []);
         }
       }
     } catch (err) {
@@ -126,13 +128,6 @@ export class TrickleModel {
     };
   }
 
-  private dispatch(event: 'update'): void {
-    try {
-      this.listeners.update?.();
-    } catch (err) {
-      console.log(`Caught error in '${event}' listener`, err);
-    }
-  }
 
   private refresh() {
     this.logger.log('Refreshing');
@@ -147,7 +142,6 @@ export class TrickleModel {
         console.log('Refresh/update failed', err);
         this.logger.log('Refresh/update failed: ' + err);
       })
-
   }
 
   private update(data: BangleData) {
@@ -162,7 +156,7 @@ export class TrickleModel {
         this.logger.log('Warning: failed to save data to cache');
       }
       this.logger.log(`Trickle data updated (${newTasks.length})`);
-      this.dispatch('update');
+      this.emitter.dispatch('update', []);
     } else {
       this.logger.log(`(${newTasks.length})`);
     }

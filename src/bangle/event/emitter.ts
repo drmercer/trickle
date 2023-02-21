@@ -17,6 +17,7 @@ export function emitter<Listeners extends Record<string, (...args: unknown[]) =>
 
 
   function dispatch<E extends keyof Listeners & string>(event: E, args: Parameters<Listeners[E]>) {
+    // Don't use for-const-of because Bangle makes the const a let (so it mutates each time the loop loops)
     listeners[event]?.forEach(l => {
       try {
         const result = l.apply(null, args);

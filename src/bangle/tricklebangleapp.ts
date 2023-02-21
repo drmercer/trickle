@@ -3,6 +3,7 @@ import { Logger } from "./log/logger";
 import { ModelData, TrickleModel } from "./model";
 import { UrgentData } from "./types/data";
 import { MainUi } from "./ui/main";
+import { MenuUi } from "./ui/menu";
 
 /*
 
@@ -25,10 +26,11 @@ require("Storage").write("trickle.data.json", {
 
 setMockAddr("9c:30:5b:49:f2:82"); // Dan's desktop
 
-const ui = new MainUi();
-const logger: Logger = ui;
+const mainUi = new MainUi();
+const logger: Logger = mainUi;
 
 const model = new TrickleModel(logger);
+const menuUi = new MenuUi(model);
 
 model.on('update', () => update(model.getData()));
 
@@ -56,10 +58,10 @@ function update(data: ModelData) {
       }, time),
     };
   }
-  ui.setNextChangeAt(urgentData?.urgentAt); // update countdown
+  mainUi.setNextChangeAt(urgentData?.urgentAt); // update countdown
 
   // handle current task
-  ui.setTask(data.currentTaskText ?? 'No current task');
+  mainUi.setTask(data.currentTaskText ?? 'No current task');
 }
 
 function delay(ms: number) {
@@ -77,6 +79,12 @@ function urgentBuzz() {
 }
 
 // === Init ===
-ui.start();
+mainUi.start();
 model.start();
-Bangle.setUI('clock');
+
+mainUi.on('openmenu', () => {
+  menuUi.start();
+})
+menuUi.on('closemenu', () => {
+  mainUi.start();
+})

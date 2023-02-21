@@ -5,4 +5,7 @@ export abstract class BangleUi implements Logger {
     // This is overridden in some subclasses
     console.log(msg);
   }
+
+  public abstract start(): void;
+  public abstract stop(): void;
 }

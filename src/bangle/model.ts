@@ -21,28 +21,36 @@ function fakeResponse(bootTime: number): BangleData {
     "p": {
       "": [
         [
-          "xOc-_GxJZbaQ28vbvHlLzw",
+          "task1",
           "First task",
           1,
           0,
         ],
         [
-          "ZEITcnKRyD-hBHJdc5VLzw",
+          "task2",
           "Second task",
           2,
           0,
         ],
         [
-          "pCQZ2VjrUGLP69FkpxVLzw",
+          "urgent1",
           "Urgent task",
           0,
           bootTime + 60000,
         ],
         [
-          "pCQZ2VjrUGLP69FkpxVLzw",
+          "urgent2",
           "Urgent task 2",
           0,
           bootTime + 60000 * 2,
+        ],
+      ],
+      "task1": [
+        [
+          "subtask1",
+          "First subtask",
+          1,
+          0,
         ],
       ]
     }
@@ -72,7 +80,10 @@ export class TrickleModel {
 
     this.url = "https://trickle.danmercer.net/api/bangle?g=" + grantKey;
     const bootTime = Date.now();
-    setMock(this.url, JSON.stringify(fakeResponse(bootTime)));
+    const fakeRes = JSON.stringify(fakeResponse(bootTime));
+    setMock(this.url, fakeRes);
+    setMock(this.url + '&c=d:task1', fakeRes);
+    setMock(this.url + '&c=d:subtask1', fakeRes);
   }
 
   public start() {
@@ -111,12 +122,9 @@ export class TrickleModel {
 
   public getData(): ModelData {
     const now = Date.now();
-    const byParent = (parentId: TaskId | null) => {
-      return this.tasks.filter(t => t.parentId === parentId);
-    };
     const urgentTasks = this.tasks.filter(isUrgent).sort(sortByUrgentAt);
     // display overdue urgent task, or current task if there is none
-    const current: Task | undefined = urgentTasks.filter(t => t.urgentAt <= now).pop() ?? headTaskAncestry(byParent).pop();
+    const current: Task | undefined = urgentTasks.filter(t => t.urgentAt <= now).pop() ?? this.getActiveTasks().pop();
     // display countdown until the next urgent task
     const nextUrgent: UrgentTask | undefined = urgentTasks.find(t => t.urgentAt > now);
     return {
@@ -128,14 +136,32 @@ export class TrickleModel {
     };
   }
 
+  public getActiveTasks(): Task[] {
+    const byParent = (parentId: TaskId | null) => {
+      return this.tasks.filter(t => t.parentId === parentId);
+    };
+    return headTaskAncestry(byParent);
+  }
 
-  private refresh() {
+  public beDoneWith(tid: TaskId): Promise<void> {
+    return this.refresh('d:' + tid);
+  }
+
+  private refresh(commands?: string): Promise<void> {
     this.logger.log('Refreshing');
-    http(this.url, { timeout: 10000 })
+    const commandsParam = (commands ? '&c=' + commands : '');
+    return http(this.url + commandsParam, { timeout: 10000 })
       .then(res => {
-        return JSON.parse(res.resp);
+        console.log('Got Trickle data (unparsed)');
+        try {
+          return JSON.parse(res.resp);
+        } catch (err) {
+          console.log('Error parsing JSON - maybe mocked?', err);
+          throw err;
+        }
       })
       .then((data: BangleData) => {
+        console.log('Got Trickle data (parsed)');
         this.update(data);
       })
       .catch((err) => {

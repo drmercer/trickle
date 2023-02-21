@@ -1,12 +1,22 @@
+import { emitter } from "../event/emitter";
 import { BangleUi } from "./bangleui";
 
 require("Font7x11Numeric7Seg").add(Graphics);
 require("Font8x12").add(Graphics);
 const Layout = require("Layout");
 
+type MainUiEvents = {
+  openmenu: () => void
+}
+
 export class MainUi extends BangleUi {
   public nextChangeAt: number | undefined;
   private drawTimeHandle?: ReturnType<typeof setTimeout>;
+  private started: boolean = false;
+
+  private emitter = emitter<MainUiEvents>();
+  public on = this.emitter.on;
+  public off = this.emitter.off;
 
   private layout = new Layout({
     type: "v",
@@ -73,13 +83,17 @@ export class MainUi extends BangleUi {
   public log(msg: string): void {
     console.log(msg);
     this.layout.t_log.label = msg;
-    this.layout.render();
+    if (this.started) {
+      this.layout.render();
+    }
   }
 
   public setTask(task: string) {
     if (this.layout.t_task.label !== task) {
       this.layout.t_task.label = task;
-      this.layout.render();
+      if (this.started) {
+        this.layout.render();
+      }
     }
   }
 
@@ -94,10 +108,13 @@ export class MainUi extends BangleUi {
     const countdown = (minutes && minutes <= 120) ? String(minutes) : "";
     this.layout.t_time.label = require("locale").time(d, 1);
     this.layout.t_cdown.label = countdown;
-    this.layout.render();
+    if (this.started) {
+      this.layout.render();
+    }
   }
 
   public start() {
+    this.started = true;
     g.clear();
     const drawTimeEachMinute = () => {
       // redraw at top of next minute (called first in case drawTime() throws for some reason)
@@ -106,5 +123,24 @@ export class MainUi extends BangleUi {
     };
     drawTimeEachMinute();
     // this.layout.render(); -- not needed, called by drawTimeEachMinute()
+
+    // interaction code
+    const showMenu = () => {
+      this.stop();
+      this.emitter.dispatch('openmenu', []);
+    };
+    Bangle.setUI({
+      mode: 'custom',
+      btn: showMenu,
+      // touch: showMenu,
+      // TODO(someday) back: dispatch 'exit' event and stop self
+    });
+  }
+
+  public stop() {
+    this.started = false;
+    this.drawTimeHandle && clearTimeout(this.drawTimeHandle);
+    this.layout.forgetLazyState();
+    g.clear();
   }
 }

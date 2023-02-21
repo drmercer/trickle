@@ -1,4 +1,3 @@
-import { stripLink } from "../fn/task";
 import { BangleUi } from "./bangleui";
 
 require("Font7x11Numeric7Seg").add(Graphics);
@@ -78,7 +77,6 @@ export class MainUi extends BangleUi {
   }
 
   public setTask(task: string) {
-    task = stripLink(task);
     if (this.layout.t_task.label !== task) {
       this.layout.t_task.label = task;
       this.layout.render();

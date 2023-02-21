@@ -1,4 +1,3 @@
-import { stripLink } from "./fn/task";
 import { setMockAddr } from "./httpmockv2";
 import { Logger } from "./log/logger";
 import { ModelData, TrickleModel } from "./model";

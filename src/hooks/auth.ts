@@ -1,20 +1,27 @@
 import { useAuth0 } from '@auth0/auth0-react';
+import { useConvexAuth } from 'convex/react';
 import { useCallback, useContext } from 'react';
 import { ConvexUserContext } from '../components/providers/AppProviders';
 
 export function useAuthState() {
-  const { isAuthenticated, isLoading, user, loginWithRedirect, logout, ...rest } = useAuth0();
+  const { user, isLoading: auth0IsLoading, loginWithRedirect, logout, ...rest } = useAuth0();
+  const { isAuthenticated, isLoading } = useConvexAuth();
   const convexUser = useContext(ConvexUserContext);
   const tokenIsSet = !!convexUser;
+  const logIn = useCallback(() => {
+    loginWithRedirect();
+  }, [loginWithRedirect]);
   const logOut = useCallback(() => {
     return logout({
-      returnTo: window.location.href,
+      logoutParams: {
+        returnTo: window.location.href,
+      },
     })
   }, [logout]);
   return {
     isAuthed: isAuthenticated && tokenIsSet,
-    isLoading: isLoading ? 'Auth0 is loading' : (isAuthenticated && !tokenIsSet) ? 'Waiting for token' : false,
-    logIn: loginWithRedirect,
+    isLoading: auth0IsLoading ? 'Auth0 is loading' : isLoading ? 'Convex auth is loading' : (isAuthenticated && !tokenIsSet) ? 'Waiting for token' : false,
+    logIn,
     auth0User: user,
     convexUser,
     logOut,

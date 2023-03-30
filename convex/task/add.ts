@@ -1,7 +1,7 @@
 import { NewTask } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { deflateNewTask } from '../util/convextask';
-import { Document } from '../_generated/dataModel';
+import { Doc } from '../_generated/dataModel';
 import { mutation } from "../_generated/server";
 
 export default mutation(withAuth(async ({ db, user, grant }, params: NewTask) => {
@@ -9,7 +9,7 @@ export default mutation(withAuth(async ({ db, user, grant }, params: NewTask) =>
   if (!ownerId) {
     throw new Error('Not authenticated');
   }
-  const message: Omit<Document<'tasks'>, '_id' | '_creationTime'> = {
+  const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
     ownerId,
     // TODO set parentId based on grant, if applicable
     ...deflateNewTask(params),

@@ -1,8 +1,7 @@
-import { createContext, ReactElement, ReactNode, useEffect, useState } from "react";
-import { ConvexReactClient } from 'convex/react'
+import { createContext, ReactNode, useEffect, useState } from "react";
+import { ConvexReactClient, useConvexAuth } from 'convex/react'
 import { ConvexProviderWithAuth0 } from 'convex/react-auth0';
-import convexConfig from "../../../convex.json";
-import { useAuth0 } from "@auth0/auth0-react";
+import { Auth0Provider } from "@auth0/auth0-react";
 import { API } from "../../../convex/_generated/api";
 import { AlertsProvider } from "./AlertsProvider";
 import { User } from "../../types/user";
@@ -15,31 +14,25 @@ export interface AppProvidersProps {
 const convex = new ConvexReactClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
 
 export function AppProviders({ children }: AppProvidersProps) {
-  return <ConvexProviderWithAuth0AndLoggedOutState
-    authInfo={convexConfig.authInfo[0]}
-    client={convex}
+  return <Auth0Provider
+    domain="trickle.us.auth0.com"
+    clientId={process.env.NEXT_PUBLIC_CLIENT_ID!}
+    authorizationParams={{
+      redirect_uri: process.env.NEXT_PUBLIC_ORIGIN,
+    }}
+    cacheLocation="localstorage"
+    useRefreshTokens={true}
   >
-    <ConvexUserProvider>
-      <AlertsProvider>
-        <SavingStateProvider>
-          {children}
-        </SavingStateProvider>
-      </AlertsProvider>
-    </ConvexUserProvider>
-  </ConvexProviderWithAuth0AndLoggedOutState>
-}
-
-interface ConvexProviderWithAuth0PropsAndLoggedOutState extends Omit<Parameters<typeof ConvexProviderWithAuth0>[0], 'loggedOut'> {
-  children: ReactElement
-}
-
-/**
- * https://docs.convex.dev/using/auth#app-with-a-logged-out-mode
- */
-function ConvexProviderWithAuth0AndLoggedOutState(props: ConvexProviderWithAuth0PropsAndLoggedOutState) {
-  return <ConvexProviderWithAuth0 {...props} loggedOut={props.children}>
-    {props.children}
-  </ConvexProviderWithAuth0>
+    <ConvexProviderWithAuth0 client={convex}>
+      <ConvexUserProvider>
+        <AlertsProvider>
+          <SavingStateProvider>
+            {children}
+          </SavingStateProvider>
+        </AlertsProvider>
+      </ConvexUserProvider>
+    </ConvexProviderWithAuth0>
+  </Auth0Provider>
 }
 
 export const ConvexUserContext = createContext<User | undefined>(undefined);
@@ -52,7 +45,7 @@ interface ConvexUserProviderProps {
  * https://docs.convex.dev/using/auth#storing-users-in-convex
  */
 function ConvexUserProvider({ children }: ConvexUserProviderProps) {
-  const { isAuthenticated } = useAuth0();
+  const { isAuthenticated } = useConvexAuth();
 
   const [convexUser, setConvexUser] = useState<User | undefined>(undefined);
 

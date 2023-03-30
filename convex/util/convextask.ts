@@ -1,9 +1,9 @@
 import { NewTask, Task } from "../../src/types/task";
 import { UserId } from "../../src/types/user";
 import { niceIdFromConvexId, niceIdToConvexId } from "../../src/utils/convex";
-import { Document } from "../_generated/dataModel";
+import { Doc } from "../_generated/dataModel";
 
-export function inflateTask(t: Document<'tasks'>): Task {
+export function inflateTask(t: Doc<'tasks'>): Task {
   // drop ownerId
   const { ownerId, ...task } = t;
   return {
@@ -13,7 +13,7 @@ export function inflateTask(t: Document<'tasks'>): Task {
   };
 }
 
-export function deflateTask(t: Task, ownerId: UserId): Document<'tasks'> {
+export function deflateTask(t: Task, ownerId: UserId): Doc<'tasks'> {
   return {
     ...t,
     _id: niceIdToConvexId('tasks', t._id),
@@ -22,7 +22,7 @@ export function deflateTask(t: Task, ownerId: UserId): Document<'tasks'> {
   };
 }
 
-export function deflateNewTask(t: NewTask): Omit<Document<'tasks'>, '_id' | '_creationTime' | 'ownerId'> {
+export function deflateNewTask(t: NewTask): Omit<Doc<'tasks'>, '_id' | '_creationTime' | 'ownerId'> {
   return {
     ...t,
     parentId: t.parentId ? niceIdToConvexId('tasks', t.parentId) : null,

@@ -31,10 +31,7 @@ export function useBumpUrgentTasks(notifyUser?: (topTask: Task) => void): void {
     if (nextUpdateTime) {
       const millisUntilNextUpdate = nextUpdateTime - currentTime
       const handle = setTimeout(applyOverdueUpdates, millisUntilNextUpdate);
-      console.log(`Next update scheduled at ${new Date(nextUpdateTime).toLocaleString()} (in ${Math.floor(millisUntilNextUpdate / 60_000)} mins)`)
       return () => clearTimeout(handle);
-    } else {
-      console.debug(`No automatic updates upcoming. Nothing scheduled.`);
     }
   }, [tasks, updateTasks]);
 
@@ -47,11 +44,8 @@ export function useBumpUrgentTasks(notifyUser?: (topTask: Task) => void): void {
       const cutoffTime = Math.max(currentTime - NotifyBufferTime, lastNotifyTimeRef.current);
       const [when, task] = mostRecentInterruption;
       if (when > cutoffTime) {
-        console.log(`Notifying user about '${task.text}'`)
         notifyUser?.(task);
         lastNotifyTimeRef.current = when;
-      } else {
-        console.debug(`Not notifying user, because the last interruption was at ${new Date(when).toLocaleTimeString()} but the cutoff time is ${new Date(cutoffTime).toLocaleTimeString()}`)
       }
     }
   })

@@ -11,7 +11,10 @@ export interface AppProvidersProps {
   children: ReactNode
 }
 
-const convex = new ConvexReactClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
+const convex = new ConvexReactClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!, {
+  // To help with debugging auth problems if they still happen
+  verbose: true,
+});
 
 export function AppProviders({ children }: AppProvidersProps) {
   return <Auth0Provider
@@ -54,7 +57,6 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
     if (isAuthenticated) {
       convex.mutation('user/create')()
         .then((convexUser) => {
-          console.log('Got Convex user');
           setConvexUser(convexUser);
         }, e => {
           console.warn(`Failed to get/create Convex user`, e);

@@ -48,7 +48,6 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context, p
       // setParentId(null); // Don't clear this because it's friggin annoying. TODO make a better TaskSelect
       const urgentAt = parseUserDate(text)
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
-      console.log('Adding task at index', position, { text, displayOrder, urgentAt })
       await addTask({
         text,
         displayOrder,

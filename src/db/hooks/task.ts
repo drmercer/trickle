@@ -28,7 +28,6 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
     })
   });
   return useWithSavingState(
-    'task/add',
     useCallback((params: NewTask, authParams?: TrickleAuthParams) => f(authParams ?? null, params), [f]),
   );
 }
@@ -40,7 +39,6 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
     }
   });
   return useWithSavingState(
-    'task/update',
     mutation,
   );
 }

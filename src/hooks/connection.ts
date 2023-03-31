@@ -6,6 +6,8 @@ import { useConvex } from "../../convex/_generated/react";
 import { useSavingState } from "../components/providers/SavingStateProvider";
 
 export interface ConnectionState {
+  failed: boolean,
+  stuckSaves: boolean,
   auth0: {
     isLoading: boolean
     isAuthenticated: boolean
@@ -14,26 +16,24 @@ export interface ConnectionState {
     isLoading: boolean
     isAuthenticated: boolean
   }
-  polled: PolledConnectionState | null
-}
-
-interface PolledConnectionState {
-  onLine: boolean
-  // from Convex's connectionState()
-  hasInflightRequests: boolean
-  isWebSocketConnected: boolean
+  polled: null | {
+    onLine: boolean
+    // from Convex's connectionState()
+    hasInflightRequests: boolean
+    isWebSocketConnected: boolean
+  }
 }
 
 function pollConnectionState(convex: ConvexReactClient<API>) {
-  const polled: PolledConnectionState = {
+  const polled: ConnectionState['polled'] = {
     ...convex.connectionState(),
-    onLine: navigator.onLine || !!navigator,
+    onLine: navigator.onLine,
   };
   return JSON.stringify(polled);
 }
 
-export function useConnectionState(): { failed: boolean, details: ConnectionState } {
-  const [failed, setFailed] = useState(false);
+export function useConnectionState(): ConnectionState {
+  const [stuckSaves, setStuckSaves] = useState(false);
   const auth0 = useAuth0();
   const convexAuth = useConvexAuth();
 
@@ -54,22 +54,21 @@ export function useConnectionState(): { failed: boolean, details: ConnectionStat
     if (pendingSaves) {
       const timeout = setTimeout(() => {
         setConnectionState(pollConnectionState(convex));
-        setFailed(true);
+        setStuckSaves(true);
       }, 5_000);
       return () => clearTimeout(timeout);
     } else {
-      setFailed(false);
+      setStuckSaves(false);
     }
   }, [pendingSaves, convex]);
 
-  const parsedConnectionState = JSON.parse(connectionState);
+  const polled = JSON.parse(connectionState);
 
   return {
-    failed,
-    details: {
-      auth0,
-      convex: convexAuth,
-      polled: parsedConnectionState,
-    },
+    failed: stuckSaves || (polled && (!polled.isWebSocketConnected || !polled.onLine)) || false,
+    stuckSaves,
+    auth0,
+    convex: convexAuth,
+    polled,
   }
 }

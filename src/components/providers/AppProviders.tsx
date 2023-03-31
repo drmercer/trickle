@@ -54,9 +54,11 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
 
   // when auth0 state changes, tell Convex and create the user
   useEffect(() => {
+    console.log('useConvexAuth().isAuthenticated is', isAuthenticated);
     if (isAuthenticated) {
       convex.mutation('user/create')()
         .then((convexUser) => {
+          console.log('Retrieved user record from Convex database');
           setConvexUser(convexUser);
         }, e => {
           console.warn(`Failed to get/create Convex user`, e);
@@ -66,6 +68,7 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
       setConvexUser(undefined);
     }
     return () => {
+      console.log('clearing Convex user');
       setConvexUser(undefined);
     }
   }, [isAuthenticated]);

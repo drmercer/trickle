@@ -48,14 +48,14 @@ interface ConvexUserProviderProps {
  * https://docs.convex.dev/using/auth#storing-users-in-convex
  */
 function ConvexUserProvider({ children }: ConvexUserProviderProps) {
-  const { isAuthenticated } = useConvexAuth();
+  const { isAuthenticated, isLoading } = useConvexAuth();
 
   const [convexUser, setConvexUser] = useState<User | undefined>(undefined);
 
   // when auth0 state changes, tell Convex and create the user
   useEffect(() => {
-    console.log('useConvexAuth().isAuthenticated is', isAuthenticated);
-    if (isAuthenticated) {
+    console.log('useConvexAuth() is', { isAuthenticated, isLoading });
+    if (isAuthenticated && !isLoading) {
       convex.mutation('user/create')()
         .then((convexUser) => {
           console.log('Retrieved user record from Convex database');
@@ -71,7 +71,7 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
       console.log('clearing Convex user');
       setConvexUser(undefined);
     }
-  }, [isAuthenticated]);
+  }, [isAuthenticated, isLoading]);
 
 
   return <ConvexUserContext.Provider value={convexUser}>

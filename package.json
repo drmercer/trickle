@@ -24,7 +24,7 @@
     "@reach/alert": "^0.18.0",
     "@reach/combobox": "^0.18.0",
     "chrono-node": "^2.4.2",
-    "convex": "^0.12.1",
+    "convex": "^0.12.2",
     "esbuild": "^0.17.5",
     "next": "^13.0.4",
     "next-pwa": "^5.6.0",

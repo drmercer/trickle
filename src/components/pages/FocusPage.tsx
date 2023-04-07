@@ -20,11 +20,11 @@ export function FocusPage() {
 
   const now = useNow();
 
-  const { byParent } = useTaskStore();
+  const { byProject } = useTaskStore();
   const headTaskAncestry = useHeadTaskAncestry();
   const headTask = headTaskAncestry[headTaskAncestry.length - 1];
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
-  const childrenCount = (headTask && byParent.get(sid(headTask))?.length) ?? 0;
+  const childrenCount = (headTask?.instanceOfProject && byProject.get(headTask.instanceOfProject)?.length) ?? undefined;
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>

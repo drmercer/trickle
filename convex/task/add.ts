@@ -11,7 +11,7 @@ export default mutation(withAuth(async ({ db, user, grant }, params: NewTask) =>
   }
   const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
     ownerId,
-    // TODO set parentId based on grant, if applicable
+    // TODO set projectId based on grant, if applicable
     ...deflateNewTask(params),
   };
   await db.insert("tasks", message);

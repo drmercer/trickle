@@ -1,7 +1,6 @@
 import { useTaskStore } from "../db/hooks/taskstore";
 import { stripLink } from "../fn/task/link";
-import { ancestry } from "../fn/task/parent";
-import { sid, TaskId } from "../types/task";
+import { sid, TaskId, Task } from "../types/task";
 import { Link } from "./ui/Link";
 
 export interface TaskAncestryBreadcrumbsProps {
@@ -10,9 +9,11 @@ export interface TaskAncestryBreadcrumbsProps {
   className?: string;
 }
 
+// TODO make TaskAncestryBreadcrumbs work with projects
 export function TaskAncestryBreadcrumbs({ task, includeSelf = false, className }: TaskAncestryBreadcrumbsProps) {
-  const { byId } = useTaskStore();
-  const lineage = task ? [...ancestry(byId, task)].reverse() : [];
+  // const { byId } = useTaskStore();
+  // const lineage = task ? [...ancestry(byId, task)].reverse() : [];
+  const lineage: Task[] = [];
   const ancestors = includeSelf ? lineage : lineage.slice(0, -1);
 
   return <div className={className}>

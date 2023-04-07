@@ -2,6 +2,7 @@ import { useContext } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
 import { headTaskAncestry } from "../../fn/task/parent";
 import { Task, TaskId, TasksStore } from "../../types/task";
+import { Project, ProjectId } from "../../types/project";
 
 export function useTaskStore(): TasksStore {
   const store = useContext(TaskStoreContext);
@@ -11,9 +12,12 @@ export function useTaskStore(): TasksStore {
   return store;
 }
 
-export function useTasksByParent(parentId: TaskId | null): Task[] {
-  const { byParent } = useTaskStore();
-  return byParent.get(parentId || null) ?? [];
+export function useTasksByProject(projectId: ProjectId | null, nullMeansRoot: boolean = true): Task[] {
+  const { byProject } = useTaskStore();
+  if (!projectId && !nullMeansRoot) {
+    return [];
+  }
+  return byProject.get(projectId || null) ?? [];
 }
 
 export function useTaskById(taskId: TaskId): Task
@@ -31,6 +35,23 @@ export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
 }
 
 export function useHeadTaskAncestry(): Task[] {
-  const { byParent } = useTaskStore();
-  return headTaskAncestry(p => byParent.get(p) ?? []);
+  const { byId, byProject } = useTaskStore();
+  return headTaskAncestry(
+    tid => byId.get(tid)!,
+    p => byProject.get(p) ?? [],
+  );
+}
+
+export function useProjectById(projectId: ProjectId): Project
+export function useProjectById(projectId: ProjectId | null | undefined): Project | undefined
+export function useProjectById(projectId: ProjectId | null | undefined): Project | undefined {
+  const { projects } = useTaskStore();
+  if (!projectId) {
+    return undefined;
+  }
+  const project = projects.find(p => p.id === projectId);
+  if (!project) {
+    throw new Error(`Project '${projectId}' not found!`);
+  }
+  return project;
 }

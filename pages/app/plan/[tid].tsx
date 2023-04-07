@@ -7,16 +7,16 @@ import { TaskStoreProvider } from "../../../src/components/providers/TaskStorePr
 import { niceIdFromConvexId } from "../../../src/utils/convex";
 
 export default function PlanRoot() {
-  const parentIdParam = useRouter().query['tid'];
+  const projectIdParam = useRouter().query['tid'];
   // TODO don't depend on Convex Id class here
-  const parentId = parentIdParam && niceIdFromConvexId(new Id('tasks', String(parentIdParam)));
+  const projectId = projectIdParam && niceIdFromConvexId(new Id('projects', String(projectIdParam)));
 
   return (
     <LoggedInPage>
       <TaskStoreProvider fallback={<LoadingPage why='Loading activity store (non-root page)' />}>
-        {!parentId
+        {!projectId
           ? <LoadingPage why='Hydrating page - no activity ID yet' />
-          : <PlanPage parentId={parentId} />}
+          : <PlanPage projectId={projectId} />}
       </TaskStoreProvider>
     </LoggedInPage>
   )

@@ -15,13 +15,14 @@ export function TaskStoreProvider({
   fallback = <LoadingPage why='Loading activity store' />,
 }: TaskStoreProviderProps) {
   useAuthedUser(); // for better errors if I ever put a TaskStoreProvider in the wrong place
-  const allTasks = useTaskList();
-  if (!allTasks) {
+  const taskList = useTaskList();
+  if (!taskList) {
     return <>
       {fallback}
     </>
   } else {
-    const store = tasksStore(allTasks);
+    const [tasks, projects] = taskList;
+    const store = tasksStore(tasks, projects);
     return <TaskStoreContext.Provider value={store}>
       {children}
     </TaskStoreContext.Provider>

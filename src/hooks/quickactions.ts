@@ -1,12 +1,11 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
-import { PlannedTask, sid, Task } from '../types/task';
+import { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
-import { useTaskStore } from '../db/hooks/taskstore';
 
 export function useCompleteTask(task: Task, newComplete?: boolean) {
   const updateTask = useTaskUpdateFor(task);
-  const { byParent } = useTaskStore();
-  const canComplete = task.complete || !byParent.get(sid(task))?.length
+  // TODO simplify this, since (I think) we no longer have a "can't complete" case now that we have projects
+  const canComplete = true;
   if (!canComplete) {
     return undefined;
   } else {

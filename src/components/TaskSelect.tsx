@@ -1,3 +1,6 @@
+export { };
+/* TODO rework to be ProjectSelect instead
+
 import {
   Combobox,
   ComboboxInput,
@@ -72,7 +75,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
     <ComboboxPopover>
       <ComboboxList persistSelection>
         <ComboboxOption value={noParent} />
-        {/* TODO sort children properly beneath their parents */}
+        {/* TODO sort children properly beneath their parents * /}
         {results
           .slice(0, 5)
           .map(t => {
@@ -86,3 +89,5 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
     </ComboboxPopover>
   </Combobox>
 }
+
+*/

@@ -5,25 +5,25 @@ import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
 import { isPlanned, isUnplanned, isUrgent, sid, Task, TaskId, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
-import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
+import { useProjectById, useTasksByProject } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
-import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
 import { stripLink } from '../../fn/task/link';
 import { sortByUrgentAt } from '../../fn/task/urgent';
+import { Project, ProjectId } from '../../types/project';
 
 export interface PlanPageProps {
-  parentId?: TaskId | null
+  projectId?: ProjectId | null
 }
 
-export default function PlanPage({ parentId = null }: PlanPageProps) {
+export default function PlanPage({ projectId = null }: PlanPageProps) {
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const tasks: Task[] = useTasksByParent(parentId);
-  const parentTask: Task | undefined = useTaskById(parentId);
+  const tasks: Task[] = useTasksByProject(projectId);
+  const project: Project | undefined = useProjectById(projectId);
   const planned = tasks.filter(isPlanned);
   const scheduledUnplanned: UrgentTask[] = tasks.filter<Task>(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
@@ -54,9 +54,10 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           Manage access grants
         </Link>
       </nav>
-      <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} />
+      {/* TODO make TaskAncestryBreadcrumbs work with projects */}
+      {/* <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} /> */}
       <h1>
-        {parentTask?.text ? stripLink(parentTask.text) : 'My plan'}
+        {project?.title ? stripLink(project.title) : 'My plan'}
       </h1>
       <h2>
         Planned activities:
@@ -96,7 +97,7 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           </li>
         ))}
       </ul>
-      <AddTaskView defaultParent={parentTask?._id} hideParent />
+      <AddTaskView defaultProject={project?.id} hideProject />
     </StandardLayout>
   )
 }

@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task, TaskId, UrgentTask } from '../../types/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useProjectById, useTasksByProject, useTaskStore } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
@@ -19,6 +19,7 @@ import { useAddProject } from '../../db/hooks/project';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { useTaskAdd } from '../../db/hooks/task';
+import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs';
 
 export interface PlanPageProps {
   projectId?: ProjectId | null
@@ -71,8 +72,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
           Manage access grants
         </Link>
       </nav>
-      {/* TODO make TaskAncestryBreadcrumbs work with projects */}
-      {/* <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} /> */}
+      <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />
       <h1>
         {project?.title ? stripLink(project.title) : 'My plan'}
       </h1>

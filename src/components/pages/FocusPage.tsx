@@ -11,7 +11,7 @@ import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
-import { TaskAncestryBreadcrumbs } from "../TaskAncestryBreadcrumbs";
+import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
 import { sid } from "../../types/task";
 
 export function FocusPage() {
@@ -34,7 +34,7 @@ export function FocusPage() {
         </div>}
         {headTask && <Card className={s.focusTask}>
           <header>
-            <TaskAncestryBreadcrumbs task={headTask._id} />
+            <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
           </header>
           <div className={s.focusTaskTitle} >
             <a href={link} target='_blank' rel='noreferrer'>

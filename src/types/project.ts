@@ -22,3 +22,5 @@ export interface Project {
   readonly title: string;
   readonly parentProjectId: ProjectId | null;
 }
+
+export type NewProject = Omit<Project, 'id' | '_creationTime'>;

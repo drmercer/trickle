@@ -14,6 +14,7 @@ export function ProjectBreadcrumbs({ project, includeSelf = false, className }: 
   const { projects } = useTaskStore();
   const lineage = project ? [...projectAncestry(projects, project)].reverse() : [];
   const breadcrumbs = includeSelf ? lineage : lineage.slice(0, -1);
+  console.log({ breadcrumbs, projects });
 
   return <div className={className}>
     {(project || includeSelf) && <span>

@@ -78,6 +78,7 @@ export type CompactProjectsByParent = {
   [parentProject: ProjectId]: CompactProject[]
 }
 
+/** Excludes the parent project ID because that's already contained in the key in CompactProjectsByParent */
 export type CompactProject = [
   id: ProjectId,
   title: string,
@@ -119,5 +120,6 @@ export function uncompactProject(p: CompactProject, parent: ProjectId | null): P
     _creationTime: 0, // total lie because we probably don't need it
     title: p[1],
     parentProjectId: parent,
+    archived: false, // assumption: don't need archived projects on bangle
   };
 }

@@ -22,7 +22,7 @@ export default query(withAuth(async ({ db, user, grant }): Promise<[Task[], Proj
 
   const projectDocs = await db.query('projects')
     .withIndex('by_owner', q =>
-      q.eq('ownerId', ownerId),
+      q.eq('ownerId', ownerId).eq("archived", false)
     )
     .collect();
   const projects: Project[] = projectDocs.map(inflateProject);

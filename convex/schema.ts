@@ -24,5 +24,6 @@ export default defineSchema({
     ownerId: s.id("users"),
     title: s.string(),
     parentProjectId: s.union(s.id('projects'), s.null()),
-  }).index('by_owner', ['ownerId']),
+    archived: s.boolean(),
+  }).index('by_owner', ['ownerId', 'archived']),
 });

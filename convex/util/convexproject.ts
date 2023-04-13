@@ -9,6 +9,7 @@ export function inflateProject(doc: Doc<'projects'>): Project {
     _creationTime: doc._creationTime,
     parentProjectId: doc.parentProjectId ? niceIdFromConvexId(doc.parentProjectId) : null,
     title: doc.title,
+    archived: doc.archived,
   };
 }
 
@@ -18,10 +19,11 @@ export function deflateProject(p: Project, ownerId: UserId): Doc<'projects'> {
     _creationTime: p._creationTime,
     ownerId,
     _id: niceIdToConvexId('projects', p.id),
+    archived: p.archived,
   };
 }
 
-export function deflateNewProject(p: NewProject): Omit<Doc<'projects'>, '_id' | '_creationTime' | 'ownerId'> {
+export function deflateNewProject(p: NewProject): Omit<Doc<'projects'>, '_id' | '_creationTime' | 'ownerId' | 'archived'> {
   return {
     title: p.title,
     parentProjectId: p.parentProjectId ? niceIdToConvexId<'projects'>('projects', p.parentProjectId) : null,

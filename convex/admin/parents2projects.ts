@@ -23,7 +23,7 @@ export default internalMutation(async ({ db }) => {
       ownerId: task.ownerId,
       title: task.text,
       parentProjectId,
-      // TODO mark projects as archived if task is completed
+      archived: !!task.complete,
     });
     migrated.set(String(taskId), newProjectId);
 

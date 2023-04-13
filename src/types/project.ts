@@ -21,6 +21,7 @@ export interface Project {
   readonly _creationTime: number;
   readonly title: string;
   readonly parentProjectId: ProjectId | null;
+  readonly archived: boolean;
 }
 
-export type NewProject = Omit<Project, 'id' | '_creationTime'>;
+export type NewProject = Omit<Project, 'id' | '_creationTime' | 'archived'>;

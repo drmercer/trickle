@@ -12,6 +12,7 @@ export default mutation(withAuth(async ({ db, user, grant }, params: NewProject)
   const message: Omit<Doc<'projects'>, '_id' | '_creationTime'> = {
     ownerId,
     ...deflateNewProject(params),
+    archived: false,
   };
   await db.insert("projects", message);
 }));

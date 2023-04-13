@@ -25,6 +25,9 @@ export default internalMutation(async ({ db }) => {
       parentProjectId,
       archived: !!task.complete,
     });
+    await db.patch(taskId, {
+      instanceOfProject: newProjectId,
+    })
     migrated.set(String(taskId), newProjectId);
 
     return newProjectId;

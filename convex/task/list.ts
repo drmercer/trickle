@@ -2,8 +2,10 @@ import { sortByDisplayOrder, Task } from "../../src/types/task";
 import { withAuth } from "../util/auth";
 import { inflateTask } from "../util/convextask";
 import { query } from "../_generated/server";
+import { Project } from "../../src/types/project";
+import { inflateProject } from "../util/convexproject";
 
-export default query(withAuth(async ({ db, user, grant }): Promise<Task[]> => {
+export default query(withAuth(async ({ db, user, grant }): Promise<[Task[], Project[]]> => {
   const ownerId = grant?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');
@@ -14,6 +16,16 @@ export default query(withAuth(async ({ db, user, grant }): Promise<Task[]> => {
       q.eq('ownerId', ownerId).lt("complete", true)
     )
     .collect();
-  const tasks: Task[] = documents.map(inflateTask);
-  return tasks.sort(sortByDisplayOrder)
+  const tasks: Task[] = documents
+    .map(inflateTask)
+    .sort(sortByDisplayOrder);
+
+  const projectDocs = await db.query('projects')
+    .withIndex('by_owner', q =>
+      q.eq('ownerId', ownerId).eq("archived", false)
+    )
+    .collect();
+  const projects: Project[] = projectDocs.map(inflateProject);
+
+  return [tasks, projects];
 }));

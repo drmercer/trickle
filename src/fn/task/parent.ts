@@ -1,8 +1,18 @@
-import { isPlanned, Task, TaskId } from "../../types/task";
+import { Project, ProjectId } from "../../types/project";
+import { isPlanned, PlannedTask, Task, TaskId } from "../../types/task";
 
-export function headTaskAncestry(byParent: (parent: TaskId | null) => Task[]): Task[] {
-  function getFirstDescendants(parentId: TaskId | null): Task[] {
-    const firstDescendant = byParent(parentId).find(isPlanned);
+export function headTaskAncestry(
+  byId: (tid: TaskId) => Task,
+  byProject: (project: ProjectId | null) => Task[],
+): Task[] {
+  function getFirstDescendants(tid: TaskId | null): Task[] {
+    const task = tid && byId(tid);
+    const project = task?.instanceOfProject;
+    if (task && !project) {
+      // if instanceOfProject is null, there are no kids
+      return [];
+    }
+    const firstDescendant = byProject(project || null).find(isPlanned);
     if (!firstDescendant) {
       return []
     } else {
@@ -18,11 +28,22 @@ export function headTaskAncestry(byParent: (parent: TaskId | null) => Task[]): T
 /**
  * Returns the given task followed by its parent, then grandparent, etc.
  */
-export function* ancestry(byId: ReadonlyMap<TaskId, Task>, taskId: TaskId): Generator<Task, undefined, void> {
-  let curr = byId.get(taskId) ?? null;
+export function* ancestry(allPlanned: PlannedTask[], taskId: TaskId): Generator<Task, undefined, void> {
+  let curr = allPlanned.find(t => t._id === taskId) ?? null;
   while (curr !== null) {
     yield curr;
-    curr = (curr.parentId && byId.get(curr.parentId)) ?? null;
+    const projectId = curr.projectId;
+    curr = (projectId && allPlanned.find(t => t.instanceOfProject == projectId)) ?? null;
+  }
+  return;
+}
+
+export function* projectAncestry(projects: Project[], projectId: ProjectId): Generator<Project, undefined, void> {
+  let curr = projects.find(p => p.id === projectId) ?? null;
+  while (curr !== null) {
+    yield curr;
+    const projectId = curr.parentProjectId;
+    curr = (projectId && projects.find(p => p.id == projectId)) ?? null;
   }
   return;
 }

@@ -1,4 +1,4 @@
-import { useTasksByParent } from "../db/hooks/taskstore";
+import { useTasksByProject } from "../db/hooks/taskstore";
 import { useAvailableQuickActions, useCompleteTask } from "../hooks/quickactions";
 import { isPlanned, Task } from "../types/task";
 import { Button } from "./ui/Button";
@@ -18,7 +18,7 @@ export interface TaskQuickActionsBarProps {
  */
 export function TaskQuickActionsBar({ t, allowReconsider = true }: TaskQuickActionsBarProps) {
   const completeTask = useCompleteTask(t);
-  const siblings = useTasksByParent(t.parentId).filter(isPlanned);
+  const siblings = useTasksByProject(t.projectId).filter(isPlanned);
   const { doNow, doNext, prioritizeLater } = useAvailableQuickActions(t, siblings);
   return <div>
     {completeTask && <Button onClick={completeTask}>Done</Button>}

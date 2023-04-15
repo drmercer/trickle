@@ -1,7 +1,8 @@
 import type { BangleData } from "../../pages/api/bangle";
 import { headTaskAncestry } from "../fn/task/parent";
 import { sortByUrgentAt } from "../fn/task/urgent";
-import { uncompactTasksByParent } from "../types/compacttask";
+import { uncompactTasksByProject } from "../types/compacttask";
+import { ProjectId } from "../types/project";
 import { isUrgent, Task, TaskId, UrgentTask } from "../types/task";
 import { emitter } from "./event/emitter";
 import { http, setMock } from "./httpmockv2";
@@ -18,7 +19,7 @@ export interface ModelData {
 
 function fakeResponse(bootTime: number): BangleData {
   return {
-    "p": {
+    "t": {
       "": [
         [
           "task1",
@@ -45,7 +46,7 @@ function fakeResponse(bootTime: number): BangleData {
           bootTime + 60000 * 2,
         ],
       ],
-      "task1": [
+      "project1": [
         [
           "subtask1",
           "First subtask",
@@ -53,7 +54,9 @@ function fakeResponse(bootTime: number): BangleData {
           0,
         ],
       ]
-    }
+    },
+    // TODO add fake projects
+    "p": {}
   } as BangleData;
 }
 
@@ -137,10 +140,16 @@ export class TrickleModel {
   }
 
   public getActiveTasks(): Task[] {
-    const byParent = (parentId: TaskId | null) => {
-      return this.tasks.filter(t => t.parentId === parentId);
+    const byId = (taskId: TaskId | null) => {
+      return this.tasks.find(t => t._id === taskId)!
+    }
+    const byProject = (projectId: ProjectId | null) => {
+      return this.tasks.filter(t => t.projectId === projectId);
     };
-    return headTaskAncestry(byParent);
+    return headTaskAncestry(
+      byId,
+      byProject,
+    );
   }
 
   public beDoneWith(tid: TaskId): Promise<void> {
@@ -171,7 +180,8 @@ export class TrickleModel {
   }
 
   private update(data: BangleData) {
-    const newTasks = uncompactTasksByParent(data.p);
+    // TODO parse projects
+    const newTasks = uncompactTasksByProject(data.t);
     const json = JSON.stringify(newTasks);
     if (JSON.stringify(this.tasks) !== json) {
       this.tasks = newTasks;

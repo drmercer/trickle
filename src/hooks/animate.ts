@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef } from "react";
-import { isTempId, Task } from "../types/task";
+import { isTempTaskId, Task } from "../types/task";
 
 export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) => void): (f: () => void) => void {
   return useCallback((f) => {
@@ -10,7 +10,7 @@ export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) =>
 
 export function usePauseAnimationsWhenNewTasks(tasks: Task[], enableAutoAnimate: (enabled: boolean) => void) {
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAutoAnimate);
-  const hasTempId = tasks.some(t => isTempId(t._id));
+  const hasTempId = tasks.some(t => isTempTaskId(t._id));
   // we use this ref to track when hasTempId changes from true to false
   const hadTempId = useRef(false);
 

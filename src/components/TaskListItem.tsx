@@ -1,5 +1,5 @@
 import { useDebug } from "../hooks/debug";
-import { isPlanned, sid, Task } from "../types/task";
+import { isPlanned, Task } from "../types/task";
 import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
 import { TaskText } from "./TaskText";
 import s from './TaskListItem.module.css';
@@ -7,7 +7,7 @@ import { isUrgentNow } from "../fn/task/urgent";
 import { useNow } from "../hooks/datetime";
 import { taskLink } from "../fn/task/link";
 import { Link } from "./ui/Link";
-import { useTasksByParent } from "../db/hooks/taskstore";
+import { useTasksByProject } from "../db/hooks/taskstore";
 import { UnstyledButton } from "./ui/UnstyledButton";
 import { Card } from "./ui/Card";
 import { ReactNode } from "react";
@@ -22,7 +22,7 @@ export interface TaskListItemProps {
 }
 
 export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: TaskListItemProps) {
-  const children = useTasksByParent(sid(task));
+  const children = useTasksByProject(task.instanceOfProject, false);
   const childrenCount = children.length;
 
   const isDebug = useDebug();
@@ -31,7 +31,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
   const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
   const [text, link] = taskLink(task.text);
 
-  const siblings = useTasksByParent(task.parentId).filter(isPlanned);
+  const siblings = useTasksByProject(task.projectId).filter(isPlanned);
   const { doLater, doNext, doNow, prioritizeLater: removeFromPlan } = useAvailableQuickActions(task, siblings);
   // TODO implement "add at cursor" feature
   const addToPlan = doLater || doNext || doNow;
@@ -61,9 +61,9 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
         🔗
       </a>}
 
-      <Link href={`/app/plan/` + sid(task)}>
+      {!!task.instanceOfProject && <Link href={`/app/plan/` + task.instanceOfProject}>
         {`(${childrenCount})`}
-      </Link>
+      </Link>}
 
       {dragHandle}
     </div>

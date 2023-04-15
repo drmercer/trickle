@@ -1,33 +1,51 @@
 import { Link } from '../ui/Link';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task, TaskId, UrgentTask } from '../../types/task';
+import { isPlanned, isUnplanned, isUrgent, sid, Task, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
-import { useTaskById, useTasksByParent } from '../../db/hooks/taskstore';
+import { useProjectById, useTasksByProject, useTaskStore } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
-import { TaskAncestryBreadcrumbs } from '../TaskAncestryBreadcrumbs';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
 import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
 import { stripLink } from '../../fn/task/link';
 import { sortByUrgentAt } from '../../fn/task/urgent';
+import { Project, ProjectId } from '../../types/project';
+import { Input } from '../ui/Input';
+import { useAddProject } from '../../db/hooks/project';
+import { Card } from '../ui/Card';
+import { Button } from '../ui/Button';
+import { useTaskAdd } from '../../db/hooks/task';
+import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs';
 
 export interface PlanPageProps {
-  parentId?: TaskId | null
+  projectId?: ProjectId | null
 }
 
-export default function PlanPage({ parentId = null }: PlanPageProps) {
+export default function PlanPage({ projectId = null }: PlanPageProps) {
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const tasks: Task[] = useTasksByParent(parentId);
-  const parentTask: Task | undefined = useTaskById(parentId);
+  const tasks: Task[] = useTasksByProject(projectId);
+  const project: Project | undefined = useProjectById(projectId);
   const planned = tasks.filter(isPlanned);
   const scheduledUnplanned: UrgentTask[] = tasks.filter<Task>(isUnplanned).filter(isUrgent);
   const unscheduledUnplanned = tasks.filter(isUnplanned).filter(t => !isUrgent(t));
 
+  const childProjects = useTaskStore().projects.filter(p => p.parentProjectId === projectId);
+  const addProject = useAddProject();
+  const addTask = useTaskAdd();
+  const addInstance = useCallback((p: Project) => {
+    return addTask({
+      projectId,
+      text: p.title,
+      instanceOfProject: p.id,
+    });
+  }, [addTask, projectId]);
+
+  const [projectsRef] = useAutoAnimate();
   const [scheduledUnplannedRef, enable1] = useAutoAnimate();
   const [unscheduledUnplannedRef, enable2] = useAutoAnimate();
   const enableAnimations = useCombinedEnableFns(enable1, enable2);
@@ -54,9 +72,9 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           Manage access grants
         </Link>
       </nav>
-      <TaskAncestryBreadcrumbs className={s.breadcrumbs} task={parentTask?._id} />
+      <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />
       <h1>
-        {parentTask?.text ? stripLink(parentTask.text) : 'My plan'}
+        {project?.title ? stripLink(project.title) : 'My plan'}
       </h1>
       <h2>
         Planned activities:
@@ -96,7 +114,38 @@ export default function PlanPage({ parentId = null }: PlanPageProps) {
           </li>
         ))}
       </ul>
-      <AddTaskView defaultParent={parentTask?._id} hideParent />
+      <AddTaskView defaultProject={project?.id} hideProject />
+      <h2>
+        Projects
+      </h2>
+      <div>
+        {!!childProjects.length ? <ul ref={projectsRef} className={s.unsortedTasks}>
+          {childProjects.map(p => (
+            <li key={p.id}>
+              <Card>
+                <Button onClick={() => addInstance(p)}>Add</Button>
+                <Link href={`/app/plan/` + p.id}>
+                  {p.title}
+                </Link>
+              </Card>
+            </li>
+          ))}
+        </ul> : <p>No projects yet</p>}
+        <label>
+          Add a project:
+          <Input onKeyDown={e => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              addProject(null, {
+                parentProjectId: projectId,
+                title: e.currentTarget.value,
+              });
+              e.currentTarget.value = '';
+              e.currentTarget.focus();
+            }
+          }} />
+        </label>
+      </div>
     </StandardLayout>
   )
 }

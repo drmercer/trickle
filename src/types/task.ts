@@ -1,4 +1,5 @@
-import { NiceId, randomNiceId } from '../utils/niceid';
+import { NiceId, isTempNiceId, tempNiceId } from '../utils/niceid';
+import { Project, ProjectId } from './project';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
@@ -6,11 +7,11 @@ import { NiceId, randomNiceId } from '../utils/niceid';
 export type TaskId = NiceId<'tasks'>;
 
 export function randomTaskId(): TaskId {
-  return randomNiceId<'tasks'>();
+  return tempNiceId<'tasks'>();
 }
 
-export function isTempId(id: TaskId | string) {
-  return String(id).endsWith('_temp');
+export function isTempTaskId(id: TaskId | string) {
+  return isTempNiceId(id);
 }
 
 export interface Task {
@@ -20,7 +21,8 @@ export interface Task {
    */
   readonly _creationTime: number;
   readonly text: string
-  readonly parentId: TaskId | null;
+  readonly projectId: ProjectId | null;
+  readonly instanceOfProject: ProjectId | null;
   readonly displayOrder: number | null
   readonly urgentAt: number | null
   readonly complete?: boolean
@@ -58,7 +60,9 @@ export interface TasksStore {
   scheduledUnplanned: UrgentTask[]
   unscheduledUnplanned: Task[]
   byId: ReadonlyMap<TaskId, Task>;
-  byParent: ReadonlyMap<TaskId | null, Task[]>;
+  byProject: ReadonlyMap<ProjectId | null, Task[]>;
+  // TODO replace with more efficient lookups
+  projects: Project[];
 }
 
 export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
@@ -68,7 +72,8 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   return {
     ...params,
     urgentAt: params.urgentAt ?? null,
-    parentId: params.parentId ?? null,
+    projectId: params.projectId ?? null,
+    instanceOfProject: params.instanceOfProject ?? null,
     displayOrder: params.displayOrder ?? null,
   }
 }

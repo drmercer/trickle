@@ -11,7 +11,7 @@ import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
-import { TaskAncestryBreadcrumbs } from "../TaskAncestryBreadcrumbs";
+import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
 import { sid } from "../../types/task";
 
 export function FocusPage() {
@@ -20,11 +20,11 @@ export function FocusPage() {
 
   const now = useNow();
 
-  const { byParent } = useTaskStore();
+  const { byProject } = useTaskStore();
   const headTaskAncestry = useHeadTaskAncestry();
   const headTask = headTaskAncestry[headTaskAncestry.length - 1];
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
-  const childrenCount = (headTask && byParent.get(sid(headTask))?.length) ?? 0;
+  const childrenCount = (headTask?.instanceOfProject && byProject.get(headTask.instanceOfProject)?.length) ?? undefined;
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
@@ -34,7 +34,7 @@ export function FocusPage() {
         </div>}
         {headTask && <Card className={s.focusTask}>
           <header>
-            <TaskAncestryBreadcrumbs task={headTask._id} />
+            <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
           </header>
           <div className={s.focusTaskTitle} >
             <a href={link} target='_blank' rel='noreferrer'>

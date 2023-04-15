@@ -1,27 +1,30 @@
+import { Project, ProjectId } from "./project";
 import type { Task, TaskId } from "./task";
 
-export type CompactTasksByParent = {
-  /** Note: '' is used for the parentId of tasks with no parent */
-  [parentId: TaskId]: CompactTask[]
+export type CompactTasksByProject = {
+  /** Note: '' is used for the projectId of tasks with no project */
+  [projectId: ProjectId]: CompactTask[]
 }
 
-/** Excludes the parent ID because that's already contained in the key in CompactTasksByParent */
+/** Excludes the project ID because that's already contained in the key in CompactTasksByProject */
 export type CompactTask = [
   _id: TaskId,
   text: string,
   // These use `0` instead of `null` for compactness
   displayOrder: number | 0,
   urgentAt: number | 0,
+  instanceOfProject: ProjectId | undefined,
 ];
 
-export function uncompactTask(c: CompactTask, parentId?: TaskId): Task {
+export function uncompactTask(c: CompactTask, projectId?: ProjectId): Task {
   return {
     _id: c[0],
     _creationTime: 0, // total lie because we only use _creationTime for sorting, currently
     text: c[1],
     displayOrder: c[2] || null,
     urgentAt: c[3] || null,
-    parentId: parentId || null,
+    instanceOfProject: c[4] || null,
+    projectId: projectId || null,
     complete: undefined,
   }
 }
@@ -36,6 +39,7 @@ export function compactTask(task: Task, displayOrderOverride?: number): CompactT
     task.text,
     safeDisplayOrder || 0,
     task.urgentAt || 0,
+    task.instanceOfProject || undefined,
   ]
 }
 
@@ -46,9 +50,11 @@ export function compactSortedTasks(tasks: Task[]): CompactTask[] {
   return tasks.map((t, i) => compactTask(t, i + 1));
 }
 
-export function compactTasksByParent(byParent: ReadonlyMap<TaskId | null, Task[]>): CompactTasksByParent {
+export function compactTasksByProject(
+  byProject: ReadonlyMap<ProjectId | null, Task[]>,
+): CompactTasksByProject {
   return Object.fromEntries<CompactTask[]>(
-    Array.from(byParent).map((entry) => {
+    Array.from(byProject).map((entry) => {
       return [
         entry[0] || '', // use "" instead of "null" for compactness
         compactSortedTasks(entry[1]),
@@ -57,12 +63,63 @@ export function compactTasksByParent(byParent: ReadonlyMap<TaskId | null, Task[]
   );
 }
 
-export function uncompactTasksByParent(c: CompactTasksByParent): Task[] {
-  const entries: [TaskId, CompactTask[]][] = Object.entries(c);
+export function uncompactTasksByProject(c: CompactTasksByProject): Task[] {
+  const entries: [ProjectId, CompactTask[]][] = Object.entries(c);
   const tasks: Task[] = []
   for (const entry of entries) {
     const uncompacted = entry[1].map(c => uncompactTask(c, entry[0]));
     tasks.push.apply(tasks, uncompacted);
   }
   return tasks;
+}
+
+export type CompactProjectsByParent = {
+  /** Note: '' is used for the parentProject of tasks with no project */
+  [parentProject: ProjectId]: CompactProject[]
+}
+
+/** Excludes the parent project ID because that's already contained in the key in CompactProjectsByParent */
+export type CompactProject = [
+  id: ProjectId,
+  title: string,
+]
+
+export function compactProjects(projects: Project[]): CompactProjectsByParent {
+  const result: CompactProjectsByParent = {};
+  for (const p of projects) {
+    const key = p.parentProjectId || ('' as ProjectId);
+    const deflated = compactProject(p);
+    if (!result[key]) {
+      result[key] = []
+    }
+    result[key].push(deflated);
+  }
+  return result;
+}
+
+export function compactProject(p: Project): CompactProject {
+  return [
+    p.id,
+    p.title,
+  ]
+}
+
+export function uncompactProjects(c: CompactProjectsByParent): Project[] {
+  const entries: [ProjectId, CompactProject[]][] = Object.entries(c);
+  const result: Project[] = [];
+  for (const entry of entries) {
+    const inflated = entry[1].map(p => uncompactProject(p, entry[0] || null));
+    result.push.apply(result, inflated);
+  }
+  return result;
+}
+
+export function uncompactProject(p: CompactProject, parent: ProjectId | null): Project {
+  return {
+    id: p[0],
+    _creationTime: 0, // total lie because we probably don't need it
+    title: p[1],
+    parentProjectId: parent,
+    archived: false, // assumption: don't need archived projects on bangle
+  };
 }

@@ -1,37 +1,38 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/hooks/task";
-import { isPlanned, Task, TaskId } from "../types/task";
+import { isPlanned, TaskId } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
-import { TaskSelect } from "./TaskSelect";
 import { useShowAlert } from "./providers/AlertsProvider";
-import { useTaskById, useTasksByParent } from "../db/hooks/taskstore";
+import { useProjectById, useTasksByProject } from "../db/hooks/taskstore";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import ButtonStyles from './ui/Button.module.css';
 import { stripLink } from "../fn/task/link";
+import { ProjectId } from "../types/project";
 
 export interface AddTaskProps {
   defaultText?: string
-  defaultParent?: TaskId
+  defaultProject?: ProjectId
   context?: TaskId
-  hideParent?: boolean
+  hideProject?: boolean
   // TODO pass in an index, and treat index=undefined as prioritizeLater=true
   prioritizeLater?: boolean
 }
 
-export function AddTaskView({ defaultText, defaultParent, hideParent, context, prioritizeLater = false }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultProject, hideProject, context, prioritizeLater = false }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
-  const [parentId, setParentId] = useState<TaskId | null>(defaultParent || null);
+  // TODO build TaskSelect but for Projects
+  const [projectId, _setProjectId] = useState<ProjectId | null>(defaultProject || null);
   // MAX_SAFE_INTEGER is a hacky way to say "add it to the end of the queue"
   const [newTaskIndex, setNewTaskIndex] = useState<number | undefined>(prioritizeLater ? undefined : Number.MAX_SAFE_INTEGER);
   const showAlert = useShowAlert();
 
-  const parentTask = useTaskById(parentId);
+  const project = useProjectById(projectId);
 
-  const currentPlan = useTasksByParent(parentId).filter(isPlanned);
+  const currentPlan = useTasksByProject(projectId).filter(isPlanned);
 
   const addTask = useTaskAdd();
   async function submit() {
@@ -45,17 +46,17 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context, p
         throw new Error('test failure because user said to');
       }
       setNewTaskText('');
-      // setParentId(null); // Don't clear this because it's friggin annoying. TODO make a better TaskSelect
+      // setProjectId(null); // Don't clear this because it's friggin annoying. TODO make a better TaskSelect
       const urgentAt = parseUserDate(text)
       const displayOrder = position !== undefined ? getDisplayOrderForMovingToIdx(currentPlan, position) : null;
       await addTask({
         text,
         displayOrder,
         urgentAt: urgentAt?.getTime() ?? null,
-        // Important to check hideParent here because parentId persists across page transitions
-        parentId: (hideParent ? defaultParent : parentId) ?? null,
+        // Important to check hideProject here because projectId persists across page transitions
+        projectId: (hideProject ? defaultProject : projectId) ?? null,
       });
-      showAlert(`Added activity ${parentTask ? `to "${stripLink(parentTask.text)}"` : ''}`, 'success')
+      showAlert(`Added activity ${project ? `to "${stripLink(project.title)}"` : ''}`, 'success')
     } catch (e) {
       console.error(e);
       showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error')
@@ -87,16 +88,17 @@ export function AddTaskView({ defaultText, defaultParent, hideParent, context, p
         }}
       />
     </label>
-    {!hideParent && <div>
+    {/* TODO make TaskSelect but for Projects */}
+    {/* {!hideProject && <div>
       <label>
         Parent:
         <TaskSelect
-          onSelect={t => setParentId(t?._id ?? null)}
+          onSelect={t => setProjectId(t?._id ?? null)}
           selected={parentTask}
           context={context}
         />
       </label>
-    </div>}
+    </div>} */}
     <div>
       <label>
         Priority:

@@ -1,0 +1,46 @@
+# Migrating parents to projects
+
+Output of `admin/parents2projects` mutation in **prod**.
+
+```js
+new Map([
+  ["-8icffhk2FJSAKaV3qFLrg", new Id("projects", "bMBN1w6TknNlBAMS5gtMBg")],
+  ["-ik2CyTOLOWeWzGk_VFLkw", new Id("projects", "D3IWwHoNaKlQxuMKvvNMBg")],
+  ["1uRxNgXUQ46LY6MqrkdLog", new Id("projects", "fIPj10URKiSsW179DehMBg")],
+  ["5tl1EFrTik7h0kQCUBRLow", new Id("projects", "xtoe_vT8ByVRgcJaWkVMBg")],
+  ["9zjvtog4-S-Vc7hws6lLlg", new Id("projects", "9dSEdtHZS-eXjBqDA1JMBg")],
+  ["BGx18pxjC0fBpBecuTVL2Q", new Id("projects", "iE5PUyNIMmC57DwOJhBMBg")],
+  ["D_iwzSArdM2LDWAchANLpw", new Id("projects", "obvXBqaXMXHJ1q1VOExMBg")],
+  ["DjcaPEMW8865vH_OeOBLmg", new Id("projects", "dha3gZU5G_txFPpQf5NMBg")],
+  ["Fj-qGc3ceEL7XVVwegBLrg", new Id("projects", "ENAK_fTR7VygTryz1OxMBg")],
+  ["GRthnSOL9awEeYapcZNLwg", new Id("projects", "0xZury5khpVL0IgaSoZMBg")],
+  ["LF2B7Vg5v_5ES8PDQSpLog", new Id("projects", "vUULo8cj95svXT4biZNMBg")],
+  ["N8-Gp75r_AmHq-PQLIZLxg", new Id("projects", "neR6Z3S71tTeUmplo5ZMBg")],
+  ["OtL2Rd_goaBjbt0VJddLnA", new Id("projects", "0ymS--o8vwJbU3bJcaRMBg")],
+  ["TKsBvKXWsaqlQQXyOpBL3g", new Id("projects", "y2Pr6vs8RyVqxzacqEhMBg")],
+  ["W4iEcQrUYrTwhvVaZqBLlQ", new Id("projects", "rq50BC0zjhtyNZoBS0hMBg")],
+  ["X86ijBP9Ky1h2conT65L6g", new Id("projects", "daDJYFUm-iVatTM-LdtMBg")],
+  ["ZxQyIEyFqsJW1N-FEbJL5g", new Id("projects", "U64bSTGsJewnM-imoKhMBg")],
+  ["a2QomrDjZgNNmOLvVsFLuw", new Id("projects", "wah2cISUvd9kpSDP-PdMBg")],
+  ["adsug3ThD8wsWAX4W3VLkw", new Id("projects", "8kTANtG5VOkeAd6e7GNMBg")],
+  ["aiCdCRqEb5OHU7wx7NRLsA", new Id("projects", "gTqedFXw47MRSQBySJNMBg")],
+  ["dhZHz6E6eB5xGdx0iwxLqQ", new Id("projects", "U6KFyi3mpMrA73HlWRdMBg")],
+  ["ejMHyGCbva7v7u220dNLwg", new Id("projects", "CWOiXIH6D0CnOQnR_B1MBg")],
+  ["h1ucbR8u1GFoCViD5CFLkw", new Id("projects", "PUlEHLIHxqVmcPIKgnpMBg")],
+  ["i3udWFqq-scVMgiqoAJLvA", new Id("projects", "Lk4I-SfLxQFNtLZGATRMBg")],
+  ["ip0JJhfpdH2lpKK4EcpL5Q", new Id("projects", "O5w85HLEth2X2zT-uHRMBg")],
+  ["kmruP_a3FjvfVqVEbHhLoA", new Id("projects", "w6BcxyGT9NoCdGTxw2JMBg")],
+  ["nkk5dFDKbswTJclMDeZL6g", new Id("projects", "1Y5yVAsZTQFKygBizupMBg")],
+  ["oTkeNkWRdCowVUkBL4ZLlg", new Id("projects", "f487Tqs-PUd8tlKRtStMBg")],
+  ["q_yj-V_sWu0o2kobhjtL1w", new Id("projects", "STeOfUU3eoyuiaSgvQRMBg")],
+  ["rkRiS2Agm3T4UPpFEqhLkw", new Id("projects", "ffBd7abUNBbfWecgXx5MBg")],
+  ["swmZnP7uKxAe98jQQ0BLzA", new Id("projects", "kh9R9dzBBxOUp-vDBrhMBg")],
+  ["uTXNKE_D1X_8mPt1T25Lsg", new Id("projects", "0DM6F_bUAGH2wLNslKxMBg")],
+  ["uWrwF3InDAu0Z9ecwvhLvg", new Id("projects", "f9c5CaLBFK782rMdwndMBg")],
+  ["usjoi5zwfuOcRXdrx1tLvA", new Id("projects", "7BNgEpq73yEhF0vzg4BMBg")],
+  ["vOdkNo2CTKstUjzYOVBLog", new Id("projects", "bvJBFy75QXY7RocFmFRMBg")],
+  ["vhs18RUb0ICrCdJvCW1Lnw", new Id("projects", "tt1Z-KBr1J-OEHnP0JhMBg")],
+  ["vo2XIJqViUFbo8atOfxLsg", new Id("projects", "hN7p4r6ErOMCW9d-J2hMBg")],
+  ["xSdPJZreTA7Uzs-mKEtLrg", new Id("projects", "hrdrfLLcqcktdbHV1c5MBg")],
+])
+```

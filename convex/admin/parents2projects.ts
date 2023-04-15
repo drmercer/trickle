@@ -14,7 +14,7 @@ export default internalMutation(async ({ db }) => {
       return cachedProjectId;
     }
 
-    console.log(`Converting task ${taskId} to project.`, task);
+    // console.log(`Converting task ${taskId} to project.`, task);
 
     // Get parent project both the new way (in case this task has already been processed) and the old way (by migrating the parent task)
     const parentProjectId: Id<'projects'> | null = task.projectId || (task.parentId ? await migrateToProject(
@@ -29,7 +29,7 @@ export default internalMutation(async ({ db }) => {
       archived: !!task.complete,
     };
     const newProjectId = await db.insert('projects', doc);
-    console.log(`Converted task ${taskId} to project ${newProjectId}`, doc);
+    // console.log(`Converted task ${taskId} to project ${newProjectId}`, doc);
     await db.patch(taskId, {
       instanceOfProject: newProjectId,
     })
@@ -40,9 +40,9 @@ export default internalMutation(async ({ db }) => {
 
   for await (const task of db.query('tasks')) {
     if (task.parentId) {
-      console.debug(`Processing task ${task._id}, which has parent ${task.parentId}`);
+      // console.debug(`Processing task ${task._id}, which has parent ${task.parentId}`);
       const projectId = await migrateToProject(task.parentId, String(task._id));
-      console.debug(`  replacing parent ${task.parentId} with project ${projectId}`);
+      // console.debug(`  replacing parent ${task.parentId} with project ${projectId}`);
       await db.patch(task._id, {
         parentId: null,
         projectId: projectId,
@@ -50,7 +50,7 @@ export default internalMutation(async ({ db }) => {
     }
   };
 
-  console.log('migrated projects:', migrated);
+  // console.log('migrated projects:', migrated);
 
-  return `Migrated ${[...migrated].length} tasks!`;
+  return migrated;
 })

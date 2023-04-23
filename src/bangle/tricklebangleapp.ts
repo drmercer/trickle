@@ -16,10 +16,10 @@ require("Storage").write("trickle.info",{
   "src":"trickle.app.js"
 });
 
-// Set grant key:
+// Set API key:
 
 require("Storage").write("trickle.data.json", {
-  grantKey: "YOUR_KEY_HERE",
+  apiKey: "API_KEY_HERE",
 });
 
 */

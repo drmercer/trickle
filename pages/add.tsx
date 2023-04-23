@@ -10,7 +10,7 @@ import { parseUserDate } from "../src/utils/userdate";
 export default function AddTaskPage() {
   const router = useRouter();
   const addTask = useTaskAdd();
-  const grantKey = String(router.query.grant || '');
+  const apiKey = String(router.query.key || '');
 
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskUrgentAt, setNewTaskUrgentAt] = useState('');
@@ -37,7 +37,7 @@ export default function AddTaskPage() {
           text,
           urgentAt,
         },
-        { grantKey },
+        { apiKey },
       );
       showAlert('Activity added!', 'success');
     } catch (err) {

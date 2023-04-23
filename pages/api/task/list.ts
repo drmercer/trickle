@@ -4,7 +4,7 @@ import { Task, UrgentTask } from '../../../src/types/task';
 /*
 Example:
 
-curl -i http://localhost:3000/api/task/list?grant=GRANT_KEY_HERE
+curl -i http://localhost:3000/api/task/list?api_key=API_KEY_HERE
 
 */
 
@@ -13,11 +13,11 @@ export interface TaskListApiResult {
   scheduled: UrgentTask[]
 }
 
-const handler = apiHandler<{}, TaskListApiResult>(async ({ grantKey }) => {
+const handler = apiHandler<{}, TaskListApiResult>(async ({ apiKey }) => {
   // const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
   // const tasks = await convex.query(
   //   'task/list',
-  //   { grantKey },
+  //   { apiKey },
   // );
   // const taskStore = tasksStore(tasks);
   // const headTasks = headTaskAncestry(p => taskStore.byParent.get(p) ?? []);

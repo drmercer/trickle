@@ -9,7 +9,7 @@ import { isPlanned, isUrgent } from '../../src/types/task';
 /*
 Example:
 
-curl -i http://localhost:3000/api/bangle?g=GRANT_KEY_HERE
+curl -i http://localhost:3000/api/bangle?ak=API_KEY_HERE
 
 */
 
@@ -18,11 +18,11 @@ export interface BangleData {
   p: CompactProjectsByParent
 }
 
-export default apiHandler<{}, BangleData>(async ({ grantKey }) => {
+export default apiHandler<{}, BangleData>(async ({ apiKey }) => {
   const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
   const [tasks, projects] = await convex.query(
     'task/list',
-    { grantKey },
+    { apiKey },
   );
   const cleanTasks = tasks
     .filter(t => isPlanned(t) || isUrgent(t))

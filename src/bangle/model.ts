@@ -75,13 +75,13 @@ export class TrickleModel {
   private refreshInterval: ReturnType<typeof setInterval> | undefined = undefined;
 
   constructor(private logger: Logger) {
-    const grantKey = loadSettings().grantKey;
+    const apiKey = loadSettings().apiKey;
 
-    if (!grantKey) {
-      throw new Error("No grant key set!");
+    if (!apiKey) {
+      throw new Error("No API key set!");
     }
 
-    this.url = "https://trickle.danmercer.net/api/bangle?g=" + grantKey;
+    this.url = "https://trickle.danmercer.net/api/bangle?ak=" + apiKey;
     const bootTime = Date.now();
     const fakeRes = JSON.stringify(fakeResponse(bootTime));
     setMock(this.url, fakeRes);

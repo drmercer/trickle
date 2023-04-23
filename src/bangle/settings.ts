@@ -1,7 +1,7 @@
 import { isMocking } from "./httpmockv2";
 
 export interface TrickleBangleAppSettings {
-  grantKey?: string
+  apiKey?: string
 }
 
 export function loadSettings(): TrickleBangleAppSettings {
@@ -10,7 +10,7 @@ export function loadSettings(): TrickleBangleAppSettings {
     return JSON.parse(data);
   } else {
     return {
-      grantKey: isMocking() ? "mock" : undefined,
+      apiKey: isMocking() ? "mock" : undefined,
     };
   }
 }

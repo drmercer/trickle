@@ -68,8 +68,8 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
           Back to focusing
         </Link>
         {' | '}
-        <Link href='/app/grants'>
-          Manage access grants
+        <Link href='/app/connections'>
+          Manage connections
         </Link>
       </nav>
       <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />

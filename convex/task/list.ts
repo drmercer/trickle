@@ -5,8 +5,8 @@ import { query } from "../_generated/server";
 import { Project } from "../../src/types/project";
 import { inflateProject } from "../util/convexproject";
 
-export default query(withAuth(async ({ db, user, grant }): Promise<[Task[], Project[]]> => {
-  const ownerId = grant?.ownerId ?? user?._id;
+export default query(withAuth(async ({ db, user, connection }): Promise<[Task[], Project[]]> => {
+  const ownerId = connection?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');
   }

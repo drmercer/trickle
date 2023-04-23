@@ -1,7 +1,7 @@
 import { FunctionArgs } from 'convex/server';
-import { Grant, grantIdByKey } from '../../src/types/grant';
 import { User } from '../../src/types/user';
 import { DatabaseReader, MutationCtx, QueryCtx, mutation } from './../_generated/server';
+import { Doc } from '../_generated/dataModel';
 
 export async function maybeGetAuthUser({ db, auth }: QueryCtx): Promise<User | undefined> {
   const identity = await auth.getUserIdentity();
@@ -21,48 +21,45 @@ export async function findUserForTokenId(db: DatabaseReader, tokenIdentifier: st
   return user;
 }
 
-export async function findGrantByGrantKey(db: DatabaseReader, grantKey: string): Promise<Grant | undefined> {
-  try {
-    return await db.get(grantIdByKey(grantKey)) ?? undefined;
-  } catch (err) {
-    if (String(err).includes('Unable to decode Id: grants|' + grantKey)) {
-      // Invalid grant key
-      console.warn('Invalid grant key!')
-      return undefined;
-    } else {
-      throw err;
-    }
-  }
+export async function findApiConnection(db: DatabaseReader, apiKey: string): Promise<Doc<'connections'> | undefined> {
+  const conn = await db.query('connections')
+    .withIndex('by_api_key', q => q.eq(
+      'typeDetails.apiKey',
+      apiKey as any,
+    ))
+    .unique();
+  return conn ?? undefined;
 }
 
 type Ctx = MutationCtx | QueryCtx;
 
 export interface TrickleAuth {
   user?: User;
-  grant?: Grant;
+  connection?: Doc<'connections'>;
 }
 
 export interface TrickleAuthParams {
-  grantKey?: string;
+  apiKey?: string;
 }
 
 export type MaybeAuthParams = Partial<TrickleAuthParams> | undefined;
 
 /**
- * Accepts grant or user auth
+ * Accepts connection or user auth
  */
 export function withAuth<T, C extends Ctx, P extends FunctionArgs>(
   f: (params: C & TrickleAuth, args: P) => Promise<T>,
 ): (ctx: C, args: P & MaybeAuthParams) => Promise<T> {
   return async (ctx: C, args: P & MaybeAuthParams) => {
-    const grant = args?.grantKey ? await findGrantByGrantKey(ctx.db, args?.grantKey) : undefined;
-    const user = args?.grantKey ? undefined : await maybeGetAuthUser(ctx);
-    return await f({ ...ctx, user, grant }, args);
+    const apiKey = args?.apiKey;
+    const connection = apiKey ? await findApiConnection(ctx.db, apiKey) : undefined;
+    const user = apiKey ? undefined : await maybeGetAuthUser(ctx);
+    return await f({ ...ctx, user, connection }, args);
   };
 }
 
 /**
- * Accepts only user auth (no grant auth allowed)
+ * Accepts only user auth (no connection auth allowed)
  */
 export function withAuthUser<T, C extends Ctx, P extends FunctionArgs = {}>(
   f: (params: C & TrickleAuth & { user: User }, args: P) => Promise<T>,

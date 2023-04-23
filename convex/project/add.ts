@@ -6,8 +6,8 @@ import { deflateNewProject } from "../util/convexproject";
 
 type P = { p: NewProject }
 
-export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, grant }, { p }) => {
-  const ownerId = grant?.ownerId ?? user?._id;
+export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, connection }, { p }) => {
+  const ownerId = connection?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');
   }

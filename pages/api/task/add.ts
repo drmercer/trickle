@@ -7,7 +7,7 @@ import { NewTask } from '../../../src/types/task';
 Example:
 
 curl -iX POST http://localhost:3000/api/task/add \
-  -H 'Authorization: Bearer grant GRANT_KEY_HERE' \
+  -H 'Authorization: Bearer API_KEY_HERE' \
   -H 'Content-Type: application/json' \
   --data-raw '{"task": {"text": "eat dinner"}}'
 
@@ -17,12 +17,12 @@ interface AddTaskParams {
   task: NewTask
 }
 
-const handler = apiHandler<AddTaskParams>(async ({ body: params, grantKey }) => {
+const handler = apiHandler<AddTaskParams>(async ({ body: params, apiKey }) => {
   const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
   await convex.mutation(
     'task/add',
     {
-      grantKey,
+      apiKey,
       t: params.task,
     },
   );

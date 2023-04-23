@@ -1,10 +1,11 @@
 import type { API as ConvexAPI } from '../../../convex/_generated/api';
-import { NamedQuery, OptimisticLocalStore, QueryNames } from 'convex/browser';
+import { ArgsObject, NamedQuery, OptimisticLocalStore, PublicQueryNames } from 'convex/browser';
 
-export function transformQueryIfLoaded<Name extends QueryNames<ConvexAPI>>(
+export function transformQueryIfLoaded<Name extends PublicQueryNames<ConvexAPI>>(
   store: OptimisticLocalStore<ConvexAPI>,
   name: Name,
-  args: Parameters<NamedQuery<ConvexAPI, Name>>,
+  // @ts-ignore // idk why this complains - it has the same type as setQuery's params
+  args: ArgsObject<NamedQuery<ConvexAPI, Name>>,
   f: (val: ReturnType<NamedQuery<ConvexAPI, Name>>) => ReturnType<NamedQuery<ConvexAPI, Name>>,
 ) {
   const value = store.getQuery(name, args);

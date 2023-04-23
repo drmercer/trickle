@@ -56,7 +56,7 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
   useEffect(() => {
     console.log('useConvexAuth() is', { isAuthenticated, isLoading });
     if (isAuthenticated && !isLoading) {
-      convex.mutation('user/create')()
+      convex.mutation('user/create')
         .then((convexUser) => {
           console.log('Retrieved user record from Convex database');
           setConvexUser(convexUser);

@@ -1,27 +1,28 @@
-import { defineSchema, defineTable, s } from "convex/schema";
+import { defineSchema, defineTable } from "convex/schema";
+import { v } from "convex/values";
 
 export default defineSchema({
   grants: defineTable({
-    name: s.string(),
-    ownerId: s.id("users"),
+    name: v.string(),
+    ownerId: v.id("users"),
   }),
   tasks: defineTable({
-    complete: s.optional(s.boolean()),
-    displayOrder: s.union(s.null(), s.number()),
-    ownerId: s.id("users"),
-    projectId: s.union(s.id("projects"), s.null()),
-    instanceOfProject: s.union(s.id("projects"), s.null()),
-    text: s.string(),
-    urgentAt: s.union(s.null(), s.number()),
+    complete: v.optional(v.boolean()),
+    displayOrder: v.union(v.null(), v.number()),
+    ownerId: v.id("users"),
+    projectId: v.union(v.id("projects"), v.null()),
+    instanceOfProject: v.union(v.id("projects"), v.null()),
+    text: v.string(),
+    urgentAt: v.union(v.null(), v.number()),
   }).index('by_owner', ['ownerId', 'complete']),
   users: defineTable({
-    tokenId: s.string(),
+    tokenId: v.string(),
   }),
   // Projects
   projects: defineTable({
-    ownerId: s.id("users"),
-    title: s.string(),
-    parentProjectId: s.union(s.id('projects'), s.null()),
-    archived: s.boolean(),
+    ownerId: v.id("users"),
+    title: v.string(),
+    parentProjectId: v.union(v.id('projects'), v.null()),
+    archived: v.boolean(),
   }).index('by_owner', ['ownerId', 'archived']),
 });

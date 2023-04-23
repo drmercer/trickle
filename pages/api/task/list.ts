@@ -15,7 +15,8 @@ export interface TaskListApiResult {
 
 const handler = apiHandler<{}, TaskListApiResult>(async ({ grantKey }) => {
   // const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
-  // const tasks = await convex.query('task/list')(
+  // const tasks = await convex.query(
+  //   'task/list',
   //   { grantKey },
   // );
   // const taskStore = tasksStore(tasks);

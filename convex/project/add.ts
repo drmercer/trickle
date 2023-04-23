@@ -1,17 +1,19 @@
 import { NewProject } from "../../src/types/project";
 import { Doc } from "../_generated/dataModel";
-import { mutation } from "../_generated/server";
+import { MutationCtx, mutation } from "../_generated/server";
 import { withAuth } from "../util/auth";
 import { deflateNewProject } from "../util/convexproject";
 
-export default mutation(withAuth(async ({ db, user, grant }, params: NewProject) => {
+type P = { p: NewProject }
+
+export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, grant }, { p }) => {
   const ownerId = grant?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');
   }
   const message: Omit<Doc<'projects'>, '_id' | '_creationTime'> = {
     ownerId,
-    ...deflateNewProject(params),
+    ...deflateNewProject(p),
     archived: false,
   };
   await db.insert("projects", message);

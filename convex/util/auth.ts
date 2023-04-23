@@ -1,6 +1,7 @@
+import { FunctionArgs } from 'convex/server';
 import { Grant, grantIdByKey } from '../../src/types/grant';
 import { User } from '../../src/types/user';
-import { DatabaseReader, MutationCtx, QueryCtx } from './../_generated/server';
+import { DatabaseReader, MutationCtx, QueryCtx, mutation } from './../_generated/server';
 
 export async function maybeGetAuthUser({ db, auth }: QueryCtx): Promise<User | undefined> {
   const identity = await auth.getUserIdentity();
@@ -45,25 +46,33 @@ export interface TrickleAuthParams {
   grantKey?: string;
 }
 
-export function withAuth<T, C extends Ctx, P extends unknown[]>(
-  f: (params: C & TrickleAuth, ...args: P) => Promise<T>,
-): (ctx: C, authParams: TrickleAuthParams | null, ...args: P) => Promise<T> {
-  return async (ctx: C, authParams, ...args) => {
-    const grant = authParams?.grantKey ? await findGrantByGrantKey(ctx.db, authParams?.grantKey) : undefined;
-    const user = authParams?.grantKey ? undefined : await maybeGetAuthUser(ctx);
-    return await f({ ...ctx, user, grant }, ...args);
+export type MaybeAuthParams = Partial<TrickleAuthParams> | undefined;
+
+/**
+ * Accepts grant or user auth
+ */
+export function withAuth<T, C extends Ctx, P extends FunctionArgs>(
+  f: (params: C & TrickleAuth, args: P) => Promise<T>,
+): (ctx: C, args: P & MaybeAuthParams) => Promise<T> {
+  return async (ctx: C, args: P & MaybeAuthParams) => {
+    const grant = args?.grantKey ? await findGrantByGrantKey(ctx.db, args?.grantKey) : undefined;
+    const user = args?.grantKey ? undefined : await maybeGetAuthUser(ctx);
+    return await f({ ...ctx, user, grant }, args);
   };
 }
 
-export function withAuthUser<T, C extends Ctx, P extends unknown[]>(
-  f: (params: C & TrickleAuth & { user: User }, ...args: P) => Promise<T>,
-): (ctx: C, ...args: P) => Promise<T> {
-  const fn = withAuth<T, C, P>(async (ctx, ...args) => {
+/**
+ * Accepts only user auth (no grant auth allowed)
+ */
+export function withAuthUser<T, C extends Ctx, P extends FunctionArgs = {}>(
+  f: (params: C & TrickleAuth & { user: User }, args: P) => Promise<T>,
+): (ctx: C, args: P) => Promise<T> {
+  const fn = withAuth<T, C, P>(async (ctx, args) => {
     const { user } = ctx;
     if (!user) {
       throw new Error('Not authenticated - user required');
     }
-    return await f({ ...ctx, user }, ...args);
+    return await f({ ...ctx, user }, args);
   });
-  return (ctx, ...args) => fn(ctx, {}, ...args);
+  return (ctx, args) => fn(ctx, args);
 }

@@ -136,7 +136,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
           <Input onKeyDown={e => {
             if (e.key === "Enter") {
               e.preventDefault();
-              addProject(null, {
+              addProject({
                 parentProjectId: projectId,
                 title: e.currentTarget.value,
               });

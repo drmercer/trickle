@@ -20,7 +20,8 @@ export interface BangleData {
 
 export default apiHandler<{}, BangleData>(async ({ grantKey }) => {
   const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
-  const [tasks, projects] = await convex.query('task/list')(
+  const [tasks, projects] = await convex.query(
+    'task/list',
     { grantKey },
   );
   const cleanTasks = tasks

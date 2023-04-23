@@ -2,9 +2,11 @@ import type { Task, TaskUpdate } from '../../src/types/task';
 import { niceIdToConvexId } from '../../src/utils/convex';
 import { withAuthUser } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
-import { mutation } from "../_generated/server";
+import { MutationCtx, mutation } from "../_generated/server";
 
-export default mutation(withAuthUser(async ({ db, user }, updates: TaskUpdate[]) => {
+type P = { updates: TaskUpdate[] };
+
+export default mutation(withAuthUser<void, MutationCtx, P>(async ({ db, user }, { updates }) => {
   for (const { _id, ...update } of updates) {
     const tid = niceIdToConvexId('tasks', _id);
     const t = await db.get(tid);

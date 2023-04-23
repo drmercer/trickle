@@ -23,16 +23,8 @@ export function ConnectionsPage() {
   const revokeConnection = useConnectionRevoke();
 
   const [newConnectionName, setNewConnectionName] = useState('');
+  const [icalUrl, setIcalUrl] = useState('');
   const showAlert = useShowAlert();
-
-  async function addApiConnection() {
-    await addNewConnection({
-      name: newConnectionName,
-      typeDetails: {
-        type: 'api',
-      }
-    });
-  }
 
   async function copyKey(c: ApiConnection) {
     const success = await copyToClipboard(c.typeDetails.apiKey);
@@ -52,8 +44,8 @@ export function ConnectionsPage() {
       {connections?.map((c) =>
         <li key={c.id}>
           <Button onClick={() => revokeConnection(c.id)}>Revoke</Button>
+          {` "${c.name}" `}
           {isApiConnection(c) ? <>
-            {` "${c.name}" `}
             <Button onClick={() => copyKey(c)}>Copy key</Button>
             {' '}
             <Link href={`/add?key=${c.typeDetails.apiKey}`}>{'"Add task" view'}</Link>
@@ -62,8 +54,25 @@ export function ConnectionsPage() {
       )}
     </ul>
     <p>
-      <label>API connection name: <Input defaultValue={newConnectionName} onChange={e => setNewConnectionName(e.currentTarget.value)} /></label>
-      <Button onClick={addApiConnection}>Add API key</Button>
+      <label>Connection name: <Input defaultValue={newConnectionName} onChange={e => setNewConnectionName(e.currentTarget.value)} /></label>
+    </p>
+    <p>
+      <Button onClick={() => addNewConnection({
+        name: newConnectionName,
+        typeDetails: {
+          type: 'api',
+        }
+      })}>Add API key</Button>
+    </p>
+    <p>
+      <label>iCal URL: <Input defaultValue={icalUrl} onChange={e => setIcalUrl(e.currentTarget.value)} /></label>
+      <Button onClick={() => addNewConnection({
+        name: newConnectionName,
+        typeDetails: {
+          type: 'ical',
+          url: icalUrl,
+        }
+      })}>Add iCal connection</Button>
     </p>
   </StandardLayout>
 }

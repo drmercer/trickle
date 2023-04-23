@@ -9,8 +9,6 @@ export default defineSchema({
     complete: s.optional(s.boolean()),
     displayOrder: s.union(s.null(), s.number()),
     ownerId: s.id("users"),
-    // deprecated - use projectId instead
-    parentId: s.optional(s.union(s.id("tasks"), s.null())),
     projectId: s.union(s.id("projects"), s.null()),
     instanceOfProject: s.union(s.id("projects"), s.null()),
     text: s.string(),

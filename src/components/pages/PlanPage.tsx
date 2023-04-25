@@ -19,6 +19,7 @@ import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
 import { useStableKeyGetter, useTaskAdd } from '../../db/hooks/task';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs';
+import { getDisplayOrderForMovingToIdx } from '../../fn/task/plan';
 
 export interface PlanPageProps {
   projectId?: ProjectId | null
@@ -41,8 +42,10 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
       projectId,
       text: p.title,
       instanceOfProject: p.id,
+      // add to end of plan
+      displayOrder: getDisplayOrderForMovingToIdx(planned, planned.length),
     });
-  }, [addTask, projectId]);
+  }, [addTask, planned, projectId]);
 
   const [projectsRef] = useAutoAnimate();
   const [scheduledUnplannedRef] = useAutoAnimate();

@@ -13,7 +13,7 @@ export function useTaskList(): [Task[], Project[]] | undefined {
 export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) => Promise<unknown> {
   const f = useMutation('task/add').withOptimisticUpdate((localStore, args) => {
     const { t } = args;
-    transformQueryIfLoaded(localStore, 'task/list', args, ([currentList, currentProjects]): [Task[], Project[]] => {
+    transformQueryIfLoaded(localStore, 'task/list', {}, ([currentList, currentProjects]): [Task[], Project[]] => {
       const tasks = [
         ...currentList,
         {
@@ -37,7 +37,7 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   const mutation = useMutation('task/update').withOptimisticUpdate((localStore, args) => {
     if (args.updates.length) {
-      transformQueryIfLoaded(localStore, 'task/list', args, ([currentList, currentProjects]) => [
+      transformQueryIfLoaded(localStore, 'task/list', {}, ([currentList, currentProjects]) => [
         applyUpdates(currentList, args.updates),
         currentProjects,
       ]);

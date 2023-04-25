@@ -1,23 +1,38 @@
-import { applyUpdates, newTask, NewTask, randomTaskId, sortByDisplayOrder, Task, TaskUpdate } from '../../types/task';
+import { applyUpdates, newTask, NewTask, newTempTaskId, sortByDisplayOrder, Task, TaskId, TaskUpdate } from '../../types/task';
 import { useMutation, useQuery } from '../../../convex/_generated/react';
-import { useCallback } from 'react';
+import { createContext, useCallback, useContext, useRef } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import { Project } from '../../types/project';
 import { TrickleAuthParams } from '../../../convex/util/auth';
 
+// Temporarily maps real task IDs to the temp IDs used when they were being created.
+// This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
+const TaskIdMapContext = createContext(new Map<TaskId, TaskId>());
+
 export function useTaskList(): [Task[], Project[]] | undefined {
   return useQuery('task/list', {});
 }
 
+export function useStableKeyGetter(): (tid: TaskId) => string {
+  const taskIdMap = useContext(TaskIdMapContext);
+  return useCallback((tid) => {
+    return `stablekey_${taskIdMap.get(tid) ?? tid}`
+  }, [taskIdMap]);
+}
+
 export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) => Promise<unknown> {
+  const taskIdMap = useContext(TaskIdMapContext);
+  const tempIds = useRef<TaskId[]>([]);
   const f = useMutation('task/add').withOptimisticUpdate((localStore, args) => {
+    const tempId = newTempTaskId();
+    tempIds.current.push(tempId);
     const { t } = args;
     transformQueryIfLoaded(localStore, 'task/list', {}, ([currentList, currentProjects]): [Task[], Project[]] => {
       const tasks = [
         ...currentList,
         {
-          _id: randomTaskId(),
+          _id: tempId,
           _creationTime: Date.now(),
           ...newTask(
             t,
@@ -28,9 +43,16 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
     })
   });
   return useWithSavingState(
-    useCallback((t: NewTask, authParams?: TrickleAuthParams) => {
-      return f({ t, ...authParams })
-    }, [f]),
+    useCallback(async (t: NewTask, authParams?: TrickleAuthParams) => {
+      const realId = await f({ t, ...authParams });
+      // track the
+      const tempId = tempIds.current.shift();
+      if (tempId && realId) {
+        taskIdMap.set(realId, tempId);
+      } else {
+        console.warn('An ID is missing after adding a task', { realId, tempId });
+      }
+    }, [f, taskIdMap]),
   );
 }
 

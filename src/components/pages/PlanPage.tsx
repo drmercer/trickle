@@ -10,7 +10,6 @@ import { StandardLayout } from '../layouts/StandardLayout';
 import s from './PlanPage.module.css';
 import { AppBar } from '../AppBar';
 import { useAutoAnimate } from '@formkit/auto-animate/react'
-import { useCombinedEnableFns, usePauseAnimationsWhenNewTasks } from '../../hooks/animate';
 import { stripLink } from '../../fn/task/link';
 import { sortByUrgentAt } from '../../fn/task/urgent';
 import { Project, ProjectId } from '../../types/project';
@@ -18,7 +17,7 @@ import { Input } from '../ui/Input';
 import { useAddProject } from '../../db/hooks/project';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { useTaskAdd } from '../../db/hooks/task';
+import { useStableKeyGetter, useTaskAdd } from '../../db/hooks/task';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs';
 
 export interface PlanPageProps {
@@ -46,10 +45,9 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
   }, [addTask, projectId]);
 
   const [projectsRef] = useAutoAnimate();
-  const [scheduledUnplannedRef, enable1] = useAutoAnimate();
-  const [unscheduledUnplannedRef, enable2] = useAutoAnimate();
-  const enableAnimations = useCombinedEnableFns(enable1, enable2);
-  usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
+  const [scheduledUnplannedRef] = useAutoAnimate();
+  const [unscheduledUnplannedRef] = useAutoAnimate();
+  const stableKey = useStableKeyGetter();
 
   const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(undefined);
 
@@ -90,7 +88,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
         </h2>
         <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
           {scheduledUnplanned.sort(sortByUrgentAt).map(t => (
-            <li key={t._id}>
+            <li key={stableKey(t._id)}>
               <TaskListItem
                 task={t}
                 selected={t._id === selectedTaskId}
@@ -105,7 +103,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
       </h2>
       <ul ref={unscheduledUnplannedRef as any} className={s.unsortedTasks}>
         {unscheduledUnplanned.map(t => (
-          <li key={t._id}>
+          <li key={stableKey(t._id)}>
             <TaskListItem
               task={t}
               selected={t._id === selectedTaskId}

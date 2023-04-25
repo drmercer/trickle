@@ -1,4 +1,4 @@
-import { useTaskUpdates } from "../db/hooks/task";
+import { useStableKeyGetter, useTaskUpdates } from "../db/hooks/task";
 import { PlannedTask, Task } from "../types/task";
 import {
   DndContext,
@@ -18,7 +18,7 @@ import {
 import { moveTaskToIdx } from "../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { usePauseAnimationsWhenNewTasks } from "../hooks/animate";
+import { usePauseAnimationsWhile } from "../hooks/animate";
 
 
 export interface TaskListProps {
@@ -33,7 +33,8 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
   const taskIds = tasks.map(t => t._id);
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
-  const pauseAnimationsWhile = usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
+  const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
+  const stableKey = useStableKeyGetter();
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -74,7 +75,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
       >
         <ol ref={unscheduledUnplannedRef as any} style={{ listStyle: 'none', padding: 0 }}>
           {tasks.map((t) =>
-            <li key={t._id}>
+            <li key={stableKey(t._id)}>
               <SortableTaskListItem
                 task={t}
                 selected={t._id === selectedTaskId}

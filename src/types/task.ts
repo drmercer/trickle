@@ -6,7 +6,7 @@ import { Project, ProjectId } from './project';
 
 export type TaskId = NiceId<'tasks'>;
 
-export function randomTaskId(): TaskId {
+export function newTempTaskId(): TaskId {
   return tempNiceId<'tasks'>();
 }
 

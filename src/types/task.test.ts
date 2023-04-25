@@ -1,4 +1,4 @@
-import { Task, PlannedTask, randomTaskId } from "./task";
+import { Task, PlannedTask, newTempTaskId } from "./task";
 
 export function fakeTaskUtils() {
   let counter = 0;
@@ -8,7 +8,7 @@ export function fakeTaskUtils() {
   function fakeTask<T extends Partial<Task>>(params?: T): Task & T {
     const num = counter++;
     const defaults: Task = {
-      _id: randomTaskId(),
+      _id: newTempTaskId(),
       _creationTime: Date.now(),
       displayOrder: num,
       urgentAt: null,

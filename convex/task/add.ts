@@ -1,12 +1,13 @@
-import { NewTask } from '../../src/types/task';
+import { NewTask, TaskId } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { deflateNewTask } from '../util/convextask';
-import { Doc } from '../_generated/dataModel';
+import { Doc, Id } from '../_generated/dataModel';
 import { MutationCtx, mutation } from "../_generated/server";
+import { niceIdFromConvexId } from '../../src/utils/convex';
 
 type P = { t: NewTask }
 
-export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, connection }, { t }) => {
+export default mutation(withAuth<TaskId, MutationCtx, P>(async ({ db, user, connection }, { t }) => {
   const ownerId = connection?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');
@@ -16,5 +17,6 @@ export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, connec
     // TODO set projectId based on connection, if applicable
     ...deflateNewTask(t),
   };
-  await db.insert("tasks", message);
+  const newId = await db.insert("tasks", message);
+  return niceIdFromConvexId(newId);
 }));

@@ -8,23 +8,6 @@ export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) =>
   }, [enableAutoAnimate])
 }
 
-export function usePauseAnimationsWhenNewTasks(tasks: Task[], enableAutoAnimate: (enabled: boolean) => void) {
-  const pauseAnimationsWhile = usePauseAnimationsWhile(enableAutoAnimate);
-  const hasTempId = tasks.some(t => isTempTaskId(t._id));
-  // we use this ref to track when hasTempId changes from true to false
-  const hadTempId = useRef(false);
-
-  useEffect(() => {
-    if (hadTempId.current && !hasTempId) {
-      pauseAnimationsWhile(() => Promise.resolve());
-    }
-    hadTempId.current = hasTempId;
-  }, [hasTempId, pauseAnimationsWhile])
-
-  // in case it's useful for the caller, too
-  return pauseAnimationsWhile;
-}
-
 export function useCombinedEnableFns(...enableFns: ((enabled: boolean) => void)[]) {
   return useCallback((enable: boolean) => {
     for (const enableFn of enableFns) {

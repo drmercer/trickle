@@ -78,13 +78,6 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   }
 }
 
-/**
- * @deprecated just use _id directly now that it's just a string :)
- */
-export function sid(t: Task): TaskId {
-  return t._id;
-}
-
 export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
 
 export function sortByDisplayOrder(a: Task, b: Task) {

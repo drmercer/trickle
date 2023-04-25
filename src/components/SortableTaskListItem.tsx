@@ -1,6 +1,5 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { sid } from "../types/task";
 import { TaskListItem, TaskListItemProps } from "./TaskListItem";
 import { UnstyledButton } from "./ui/UnstyledButton";
 import s from './SortableTaskListItem.module.css';
@@ -13,7 +12,7 @@ export function SortableTaskListItem(props: Omit<TaskListItemProps, 'dragHandle'
     transform,
     transition,
   } = useSortable({
-    id: sid(props.task),
+    id: props.task._id,
   });
 
   const style = {

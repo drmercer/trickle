@@ -1,5 +1,5 @@
 import { useTaskUpdates } from "../db/hooks/task";
-import { PlannedTask, sid, Task } from "../types/task";
+import { PlannedTask, Task } from "../types/task";
 import {
   DndContext,
   closestCenter,
@@ -30,7 +30,7 @@ export interface TaskListProps {
 export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListProps) {
   const updateTasks = useTaskUpdates();
 
-  const taskIds = tasks.map(sid);
+  const taskIds = tasks.map(t => t._id);
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhenNewTasks(tasks, enableAnimations);
@@ -53,8 +53,8 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
 
       //   return arrayMove(items, oldIndex, newIndex);
       // });
-      const activeTask = tasks.find(t => sid(t) === active.id);
-      const overTaskIndex = tasks.findIndex(t => sid(t) === over.id);
+      const activeTask = tasks.find(t => t._id === active.id);
+      const overTaskIndex = tasks.findIndex(t => t._id === over.id);
       if (!activeTask) {
         throw new Error('Wat - no active task on drag end');
       }
@@ -74,10 +74,10 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
       >
         <ol ref={unscheduledUnplannedRef as any} style={{ listStyle: 'none', padding: 0 }}>
           {tasks.map((t) =>
-            <li key={sid(t)}>
+            <li key={t._id}>
               <SortableTaskListItem
                 task={t}
-                selected={sid(t) === selectedTaskId}
+                selected={t._id === selectedTaskId}
                 onSelectedChange={onSelectedChange}
               />
             </li>

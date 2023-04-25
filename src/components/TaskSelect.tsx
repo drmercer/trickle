@@ -13,7 +13,7 @@ import { useState } from "react";
 import { useTaskStore } from "../db/hooks/taskstore";
 import { stripLink } from "../fn/task/link";
 import { ancestry } from "../fn/task/parent";
-import { sid, Task, TaskId } from "../types/task";
+import { Task, TaskId } from "../types/task";
 import s from './TaskSelect.module.css';
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
@@ -32,8 +32,8 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
   const [searchText, setSearchText] = useState('');
 
   function taskDesc(t: Task): string {
-    const childrenCount = byParent.get(sid(t))?.length ?? 0;
-    return `${stripLink(t.text)}${childrenCount ? ` (${childrenCount} sub-activities)` : ''} (${sid(t).slice(-10)})`
+    const childrenCount = byParent.get(t._id)?.length ?? 0;
+    return `${stripLink(t.text)}${childrenCount ? ` (${childrenCount} sub-activities)` : ''} (${t._id.slice(-10)})`
   }
   const noParent = 'My Plan';
 
@@ -81,7 +81,7 @@ export function TaskSelect({ onSelect, selected, context }: TaskSelectProps) {
           .map(t => {
             const text = taskDesc(t);
             return (
-              <ComboboxOption key={sid(t)} value={text} />
+              <ComboboxOption key={t._id} value={text} />
             )
           })
         }

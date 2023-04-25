@@ -12,7 +12,6 @@ import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
 import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
-import { sid } from "../../types/task";
 
 export function FocusPage() {
 
@@ -46,7 +45,7 @@ export function FocusPage() {
           </p>}
           <div className={s.focusTaskFooter}>
             <TaskQuickActionsBar t={headTask} />
-            {childrenCount !== undefined && <Link href={`/app/plan/${sid(headTask)}`}>({childrenCount})</Link>}
+            {childrenCount !== undefined && <Link href={`/app/plan/${headTask._id}`}>({childrenCount})</Link>}
           </div>
         </Card>}
       </main>

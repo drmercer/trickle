@@ -1,4 +1,4 @@
-import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, sid, Task, TaskUpdate } from "../../types/task";
+import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, Task, TaskUpdate } from "../../types/task";
 import { arrayEqual, isNotIn } from "../generic/array";
 
 const InitialDisplayOrder = 1024;
@@ -37,8 +37,8 @@ export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly
 
 function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
   const alreadyAtTop = arrayEqual(
-    moveToTop.map(sid),
-    plan.slice(0, moveToTop.length).map(sid),
+    moveToTop.map(t => t._id),
+    plan.slice(0, moveToTop.length).map(t => t._id),
   );
   if (alreadyAtTop) {
     // The tasks are already at the at top!
@@ -57,7 +57,7 @@ function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[
 }
 
 export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: number): TaskUpdate[] {
-  const targetIdxOrNegOne = tasks.findIndex(t => sid(t) === sid(targetTask));
+  const targetIdxOrNegOne = tasks.findIndex(t => t._id === targetTask._id);
   const targetIdx = targetIdxOrNegOne === -1 ? undefined : targetIdxOrNegOne;
   const newDisplayOrder = getDisplayOrderForMovingToIdx(tasks, destIdx, targetIdx);
 

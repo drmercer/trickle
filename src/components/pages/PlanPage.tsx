@@ -3,7 +3,7 @@ import { useCallback, useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
 import { TaskList } from '../TaskList';
 import { TaskListItem } from '../TaskListItem';
-import { isPlanned, isUnplanned, isUrgent, sid, Task, UrgentTask } from '../../types/task';
+import { isPlanned, isUnplanned, isUrgent, Task, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useProjectById, useTasksByProject, useTaskStore } from '../../db/hooks/taskstore';
 import { StandardLayout } from '../layouts/StandardLayout';
@@ -55,8 +55,8 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
 
   function setTaskIsSelected(t: Task, isSelected: boolean) {
     if (isSelected) {
-      setSelectedTaskId(sid(t));
-    } else if (selectedTaskId === sid(t)) {
+      setSelectedTaskId(t._id);
+    } else if (selectedTaskId === t._id) {
       setSelectedTaskId(undefined);
     }
   }
@@ -90,10 +90,10 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
         </h2>
         <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
           {scheduledUnplanned.sort(sortByUrgentAt).map(t => (
-            <li key={sid(t)}>
+            <li key={t._id}>
               <TaskListItem
                 task={t}
-                selected={sid(t) === selectedTaskId}
+                selected={t._id === selectedTaskId}
                 onSelectedChange={setTaskIsSelected}
               />
             </li>
@@ -105,10 +105,10 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
       </h2>
       <ul ref={unscheduledUnplannedRef as any} className={s.unsortedTasks}>
         {unscheduledUnplanned.map(t => (
-          <li key={sid(t)}>
+          <li key={t._id}>
             <TaskListItem
               task={t}
-              selected={sid(t) === selectedTaskId}
+              selected={t._id === selectedTaskId}
               onSelectedChange={setTaskIsSelected}
             />
           </li>

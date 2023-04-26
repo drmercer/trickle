@@ -17,6 +17,10 @@
   align-items: center;
 }
 
+.focusTask {
+  min-width: min(300px, 80vw);
+}
+
 .focusTaskTitle {
   text-align: center;
   font-size: 3em;

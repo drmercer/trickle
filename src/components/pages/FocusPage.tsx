@@ -12,6 +12,7 @@ import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
 import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
+import { useAutoAnimate } from "@formkit/auto-animate/react";
 
 export function FocusPage() {
 
@@ -24,14 +25,15 @@ export function FocusPage() {
   const headTask = headTaskAncestry[headTaskAncestry.length - 1];
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
   const childrenCount = (headTask?.instanceOfProject && byProject.get(headTask.instanceOfProject)?.length) ?? undefined;
+  const [headTaskCardWrapperRef] = useAutoAnimate();
 
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
-      <main className={s.main}>
+      <main className={s.main} ref={headTaskCardWrapperRef}>
         {!headTask && <div>
           Nothing left in your plan - <Link href='/app/plan'>Plan more activities</Link>.
         </div>}
-        {headTask && <Card className={s.focusTask}>
+        {headTask && <Card className={s.focusTask} key={headTask._id}>
           <header>
             <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
           </header>

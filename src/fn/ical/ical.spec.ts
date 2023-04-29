@@ -1,99 +1,79 @@
 import { getEvents } from "./ical";
-import { Test1 } from "./ical.test";
+import { Test1, Test2, Test3 } from "./ical.test";
 
 describe('getEvents', () => {
-  it('should work', () => {
-    const start = new Date('2023-04-23T00:00:00.000Z');
-    const end = new Date('2023-04-30T00:00:00.000Z');
+  it('should work for a non-recurring event', () => {
+    const start = new Date('2023-04-28T00:00:00.000-06:00'); // 4/28/2023, 12:00:00 AM MDT
+    const end = new Date('2023-05-05T00:00:00.000-06:00'); // 5/5/2023, 12:00:00 AM MDT
     const events = getEvents(Test1, start, end);
 
     expect(events).toEqual([
       {
-        summary: "Test event",
-        start: new Date('2023-04-23T05:30:00.000Z'),
-        end: new Date('2023-04-23T06:30:00.000Z')
-      },
-      {
-        summary: "Test non-recurring event",
-        start: new Date('2023-04-23T13:30:00.000Z'),
-        end: new Date('2023-04-23T14:30:00.000Z')
-      },
-      {
-        summary: "Test event",
-        start: new Date('2023-04-24T05:30:00.000Z'),
-        end: new Date('2023-04-24T06:30:00.000Z')
-      },
-      {
-        summary: "Test event beeg",
-        start: new Date('2023-04-25T05:00:00.000Z'),
-        end: new Date('2023-04-25T06:00:00.000Z')
-      },
-      { // TODO this one shouldn't be here, why is it here?
-        // TODO start with simpler calendars and work up
-        summary: "Test event",
-        start: new Date('2023-04-25T05:00:00.000Z'),
-        end: new Date('2023-04-25T06:00:00.000Z')
-      },
-      {
-        summary: "Test event",
-        start: new Date('2023-04-26T05:30:00.000Z'),
-        end: new Date('2023-04-26T06:30:00.000Z')
-      },
-      {
-        summary: "Non-recurring 2",
-        start: new Date('2023-04-26T22:00:00.000Z'),
-        end: new Date('2023-04-26T23:00:00.000Z')
-      },
-      {
-        summary: "Test event",
-        start: new Date('2023-04-28T05:30:00.000Z'),
-        end: new Date('2023-04-28T06:30:00.000Z')
-      },
-      {
-        summary: "Test event",
-        start: new Date('2023-04-29T05:00:00.000Z'),
-        end: new Date('2023-04-29T06:00:00.000Z')
-      },
-      {
-        summary: "Test event",
-        start: new Date('2023-04-29T05:30:00.000Z'),
-        end: new Date('2023-04-29T06:30:00.000Z')
-      },
+        summary: "Once at 2pm",
+        start: new Date('2023-04-29T14:00:00.000-06:00'),
+        end: new Date('2023-04-29T15:00:00.000-06:00'),
+      }
     ])
-  })
+  });
 
-  it('should work with events moved earlier into the range', () => {
-    const start = new Date('2023-04-23T00:00:00.000Z');
-    const end = new Date('2023-04-26T00:00:00.000Z');
-    const events = getEvents(Test1, start, end);
+  it('should work for a basic recurring event', () => {
+    const start = new Date('2023-04-28T00:00:00.000-06:00'); // 4/28/2023, 12:00:00 AM MDT
+    const end = new Date('2023-05-02T00:00:00.000-06:00'); // 5/1/2023, 12:00:00 AM MDT
+    const events = getEvents(Test2, start, end);
 
     expect(events).toEqual([
       {
-        summary: "Test event",
-        start: new Date('2023-04-23T05:30:00.000Z'),
-        end: new Date('2023-04-23T06:30:00.000Z')
+        summary: "Daily at 2pm",
+        start: new Date('2023-04-29T14:00:00.000-06:00'),
+        end: new Date('2023-04-29T15:00:00.000-06:00'),
       },
       {
-        summary: "Test non-recurring event",
-        start: new Date('2023-04-23T13:30:00.000Z'),
-        end: new Date('2023-04-23T14:30:00.000Z')
+        summary: "Daily at 2pm",
+        start: new Date('2023-04-30T14:00:00.000-06:00'),
+        end: new Date('2023-04-30T15:00:00.000-06:00'),
       },
       {
-        summary: "Test event",
-        start: new Date('2023-04-24T05:30:00.000Z'),
-        end: new Date('2023-04-24T06:30:00.000Z')
-      },
-      {
-        summary: "Test event beeg",
-        start: new Date('2023-04-25T05:00:00.000Z'),
-        end: new Date('2023-04-25T06:00:00.000Z')
-      },
-      { // TODO this one shouldn't be here, why is it here?
-        // TODO start with simpler calendars and work up
-        summary: "Test event",
-        start: new Date('2023-04-25T05:00:00.000Z'),
-        end: new Date('2023-04-25T06:00:00.000Z')
+        summary: "Daily at 2pm",
+        start: new Date('2023-05-01T14:00:00.000-06:00'),
+        end: new Date('2023-05-01T15:00:00.000-06:00'),
       },
     ])
-  })
+  });
+
+  it('should work with one ocurrence changed', () => {
+    const start = new Date('2023-04-28T00:00:00.000-06:00'); // 4/28/2023, 12:00:00 AM MDT
+    const end = new Date('2023-05-04T00:00:00.000-06:00'); // 5/1/2023, 12:00:00 AM MDT
+    const events = getEvents(Test3, start, end);
+
+    expect(events).toEqual([
+      {
+        summary: "Daily at 2pm",
+        start: new Date('2023-04-29T14:00:00.000-06:00'),
+        end: new Date('2023-04-29T15:00:00.000-06:00'),
+      },
+      {
+        summary: "Daily at 2pm",
+        start: new Date('2023-04-30T14:00:00.000-06:00'),
+        end: new Date('2023-04-30T15:00:00.000-06:00'),
+      },
+      {
+        // This one is changed
+        summary: "I'm different! Good job!",
+        start: new Date('2023-05-01T16:00:00.000-06:00'),
+        end: new Date('2023-05-01T17:00:00.000-06:00'),
+      },
+      {
+        summary: "Daily at 2pm",
+        start: new Date('2023-05-02T14:00:00.000-06:00'),
+        end: new Date('2023-05-02T15:00:00.000-06:00'),
+      },
+      {
+        summary: "Daily at 2pm",
+        start: new Date('2023-05-03T14:00:00.000-06:00'),
+        end: new Date('2023-05-03T15:00:00.000-06:00'),
+      },
+    ])
+  });
+
+  it.todo('should work with events moved earlier into the range')
 })

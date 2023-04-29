@@ -114,27 +114,31 @@ export class MainUi extends BangleUi {
   }
 
   public start() {
-    this.started = true;
-    g.clear();
-    const drawTimeEachMinute = () => {
-      // redraw at top of next minute (called first in case drawTime() throws for some reason)
-      this.drawTimeHandle = setTimeout(drawTimeEachMinute, 60000 - Date.now() % 60000);
-      this.drawTime();
-    };
-    drawTimeEachMinute();
-    // this.layout.render(); -- not needed, called by drawTimeEachMinute()
+    try {
+      this.started = true;
+      g.clear();
+      const drawTimeEachMinute = () => {
+        // redraw at top of next minute (called first in case drawTime() throws for some reason)
+        this.drawTimeHandle = setTimeout(drawTimeEachMinute, 60000 - Date.now() % 60000);
+        this.drawTime();
+      };
+      drawTimeEachMinute();
+      // this.layout.render(); -- not needed, called by drawTimeEachMinute()
 
-    // interaction code
-    const showMenu = () => {
-      this.stop();
-      this.emitter.dispatch('openmenu', []);
-    };
-    Bangle.setUI({
-      mode: 'custom',
-      btn: showMenu,
-      // touch: showMenu,
-      // TODO(someday) back: dispatch 'exit' event and stop self
-    });
+      // interaction code
+      const showMenu = () => {
+        this.stop();
+        this.emitter.dispatch('openmenu', []);
+      };
+      Bangle.setUI({
+        mode: 'custom',
+        btn: showMenu,
+        // touch: showMenu,
+        // TODO(someday) back: dispatch 'exit' event and stop self
+      });
+    } catch (err) {
+      this.log('Failed to start MainUi ' + err);
+    }
   }
 
   public stop() {

@@ -82,9 +82,13 @@ function urgentBuzz() {
 mainUi.start();
 model.start();
 
-mainUi.on('openmenu', () => {
-  menuUi.start();
-})
-menuUi.on('closemenu', () => {
-  mainUi.start();
-})
+try {
+  mainUi.on('openmenu', () => {
+    menuUi.start();
+  })
+  menuUi.on('closemenu', () => {
+    mainUi.start();
+  })
+} catch (err) {
+  logger.log('Failed to set event listeners ' + err);
+}

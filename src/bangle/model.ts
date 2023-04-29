@@ -77,11 +77,14 @@ export class TrickleModel {
   constructor(private logger: Logger) {
     const apiKey = loadSettings().apiKey;
 
+    this.url = "https://trickle.danmercer.net/api/bangle?ak=" + apiKey;
+
+    // this check comes after because we have to initialize the URL either way
     if (!apiKey) {
-      throw new Error("No API key set!");
+      this.logger.log("No API key set!");
+      return;
     }
 
-    this.url = "https://trickle.danmercer.net/api/bangle?ak=" + apiKey;
     const bootTime = Date.now();
     const fakeRes = JSON.stringify(fakeResponse(bootTime));
     setMock(this.url, fakeRes);
@@ -104,10 +107,15 @@ export class TrickleModel {
       console.log('Warning: failed to load cached data', err);
       this.logger.log('Warning: failed to load cached data');
     }
-    // monitor connection status
-    NRF.on('connect', () => this.onConnectionChanged());
-    NRF.on('disconnect', () => this.onConnectionChanged());
-    this.onConnectionChanged();
+    try {
+      // monitor connection status
+      NRF.on('connect', () => this.onConnectionChanged());
+      NRF.on('disconnect', () => this.onConnectionChanged());
+      this.onConnectionChanged();
+    } catch (err) {
+      console.log('Failed to watch conn status', err);
+      this.logger.log('Failed to watch conn status ' + err);
+    }
   }
 
   private onConnectionChanged() {
@@ -118,7 +126,7 @@ export class TrickleModel {
       this.refreshInterval = setInterval(refresh, 30000);
       this.refresh();
     } else {
-      clearInterval(this.refreshInterval);
+      this.refreshInterval && clearInterval(this.refreshInterval);
       this.logger.log('BT disconnected');
     }
   }

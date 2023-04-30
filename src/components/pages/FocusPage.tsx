@@ -51,9 +51,6 @@ export function FocusPage() {
           </div>
         </Card>}
       </main>
-      <footer className={s.footer}>
-        <AddTaskView prioritizeLater context={headTask?._id} />
-      </footer>
     </StandardLayout>
   )
 }

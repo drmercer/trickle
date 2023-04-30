@@ -39,8 +39,8 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
   return <Card data-task={JSON.stringify(task)}>
     <div className={s.taskHeader}>
       {/* TODO make these buttons accessible and more explanatory */}
-      {!isPlanned(task) && <Button className={s.addOrRemove} onClick={addToPlan}>+</Button>}
-      {isPlanned(task) && <Button className={s.addOrRemove} onClick={removeFromPlan}>-</Button>}
+      {!isPlanned(task) && <Button compact className={s.addOrRemove} onClick={addToPlan}>+</Button>}
+      {isPlanned(task) && <Button compact className={s.addOrRemove} onClick={removeFromPlan}>-</Button>}
 
       <UnstyledButton className={s.title} onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}>
         <TaskText

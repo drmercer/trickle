@@ -1,19 +1,24 @@
 import { ButtonHTMLAttributes } from "react";
 import s from './Button.module.css';
 import { forwardRef } from "react";
+import { classList } from "../../fn/classlist";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
-  // nothing here yet
+  compact?: boolean
 }
 
 export const Button = forwardRef<
   HTMLButtonElement,
   ButtonProps
->(function Button(props, ref) {
+  >(function Button({ compact, ...props }, ref) {
   return <button
     {...props}
     ref={ref}
-    className={`${s.Button} ${props.className}`}
+    className={classList(
+      s.Button,
+      props.className,
+      compact && s.compact,
+    )}
   >
     {props.children}
   </button>

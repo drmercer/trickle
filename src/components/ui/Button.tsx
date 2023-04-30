@@ -5,12 +5,13 @@ import { classList } from "../../fn/classlist";
 
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
   compact?: boolean
+  invert?: boolean
 }
 
 export const Button = forwardRef<
   HTMLButtonElement,
   ButtonProps
-  >(function Button({ compact, ...props }, ref) {
+  >(function Button({ compact = false, invert = false, ...props }, ref) {
   return <button
     {...props}
     ref={ref}
@@ -18,6 +19,7 @@ export const Button = forwardRef<
       s.Button,
       props.className,
       compact && s.compact,
+      invert && s.invert,
     )}
   >
     {props.children}

@@ -1,9 +1,12 @@
+import { useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
 import { useConnectionState } from '../hooks/connection';
 import s from './AppBar.module.css';
 import { useSavingState } from './providers/SavingStateProvider';
+import { Button } from './ui/Button';
 import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
+import { AddTaskView } from './AddTaskView';
 
 export interface AppBarProps {
   // nothing here yet
@@ -14,10 +17,13 @@ export function AppBar({ }: AppBarProps) {
   const email = user.email ?? 'unknown user';
   const isSaving = useSavingState();
   const conn = useConnectionState();
+  const [atmVisible, setAtmVisible] = useState(false);
 
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>
     <span>
+      <Button compact invert onClick={() => setAtmVisible(true)}>Add a task</Button>
+      &nbsp;
       {conn.failed && <span title='Connection problem'>❌</span>}
       {isSaving && <span title='Saving...'>🤔</span>}
       {isDeveloper && <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>}
@@ -33,6 +39,10 @@ export function AppBar({ }: AppBarProps) {
           {JSON.stringify(conn, null, 2)}
         </pre>
       </details>
+    </Modal>
+    {/* TODO add a way for user to cancel */}
+    <Modal open={atmVisible}>
+      <AddTaskView onTaskAdded={() => setAtmVisible(false)}></AddTaskView>
     </Modal>
   </header>
 }

@@ -19,9 +19,10 @@ export interface AddTaskProps {
   hideProject?: boolean
   // TODO pass in an index, and treat index=undefined as prioritizeLater=true
   prioritizeLater?: boolean
+  onTaskAdded?: (saved: Promise<boolean>) => void
 }
 
-export function AddTaskView({ defaultText, defaultProject, hideProject, context, prioritizeLater = false }: AddTaskProps) {
+export function AddTaskView({ defaultText, defaultProject, hideProject, context, onTaskAdded, prioritizeLater = false }: AddTaskProps) {
 
   const [newTaskText, setNewTaskText] = useState(defaultText ?? '');
   // TODO build TaskSelect but for Projects
@@ -35,7 +36,8 @@ export function AddTaskView({ defaultText, defaultProject, hideProject, context,
   const currentPlan = useTasksByProject(projectId).filter(isPlanned);
 
   const addTask = useTaskAdd();
-  async function submit() {
+
+  async function asyncSubmit(): Promise<boolean> {
     const position = newTaskIndex;
     const text = newTaskText;
     if (text === 'throw an error please') {
@@ -57,11 +59,18 @@ export function AddTaskView({ defaultText, defaultProject, hideProject, context,
         projectId: (hideProject ? defaultProject : projectId) ?? null,
       });
       showAlert(`Added activity ${project ? `to "${stripLink(project.title)}"` : ''}`, 'success')
+      return true;
     } catch (e) {
       console.error(e);
       showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error')
       setNewTaskText(text);
+      return false;
     }
+  }
+
+  function submit() {
+    const saved = asyncSubmit();
+    onTaskAdded?.(saved);
   }
 
   return <form onSubmit={(e) => {

@@ -1,0 +1,5 @@
+/* Element tag increases specificity enough to override .baremodal class */
+dialog.modal::backdrop {
+  background: hsla(192deg 70% 20% / 0.05);
+  backdrop-filter: blur(10px);
+}

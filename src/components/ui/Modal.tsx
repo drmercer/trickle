@@ -1,22 +1,15 @@
-import { ReactElement, useEffect, useRef } from "react";
+import { BareModal, BareModalProps } from "./BareModal";
+import { Card } from "./Card";
+import s from './Modal.module.css';
 
-export interface ModalProps {
-  open?: boolean
-  children?: ReactElement | ReactElement[]
+export interface ModalProps extends BareModalProps {
+
 }
 
-export function Modal({ open = true, children }: ModalProps) {
-  const ref = useRef<HTMLDialogElement | null>(null);
-
-  useEffect(() => {
-    const dialog = ref.current;
-    if (open) {
-      dialog?.showModal();
-    }
-    return () => dialog?.close();
-  }, [open])
-
-  return <dialog ref={ref}>
-    {children}
-  </ dialog>
+export function Modal({ children, ...rest }: ModalProps) {
+  return <BareModal {...rest} className={s.modal}>
+    <Card maxWidth={null}>
+      {children}
+    </Card>
+  </BareModal>
 }

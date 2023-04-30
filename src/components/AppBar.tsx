@@ -24,6 +24,7 @@ export function AppBar({ }: AppBarProps) {
       <Link className={s.link} href='/app/user'>{email}</Link>
     </span>
     <Modal open={conn.failed}>
+      <h1>Oops</h1>
       <p>A connection problem happened :(</p>
       <p>Please refresh the page</p>
       <details>

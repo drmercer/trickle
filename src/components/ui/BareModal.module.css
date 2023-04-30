@@ -1,0 +1,8 @@
+.baremodal {
+  background: none;
+  border: none;
+}
+
+.baremodal::backdrop {
+  background: none;
+}

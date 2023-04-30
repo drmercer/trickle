@@ -84,6 +84,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
         tasks={planned}
         selectedTaskId={selectedTaskId}
         onSelectedChange={setTaskIsSelected}
+        allowAddingTasks
       />
       {!!scheduledUnplanned.length && <>
         <h2>
@@ -115,6 +116,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
           </li>
         ))}
       </ul>
+      {/* TODO delete this after add-at-pointer works */}
       <AddTaskView defaultProject={project?.id} hideProject />
       <h2>
         Projects

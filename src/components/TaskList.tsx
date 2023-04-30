@@ -19,18 +19,23 @@ import { moveTaskToIdx } from "../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { usePauseAnimationsWhile } from "../hooks/animate";
+import { useState } from "react";
+import { SortableListItem } from "./SortableListItem";
+import { isString } from "../utils/guards";
+import { delay } from "../utils/async";
 
 
 export interface TaskListProps {
   tasks: PlannedTask[]
   selectedTaskId?: string
   onSelectedChange?: (t: Task, newSelected: boolean) => void
+  allowAddingTasks?: boolean
 }
 
-export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListProps) {
-  const updateTasks = useTaskUpdates();
+const NewTaskPlaceholder = 'NewTaskPlaceholder';
 
-  const taskIds = tasks.map(t => t._id);
+export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingTasks = false }: TaskListProps) {
+  const updateTasks = useTaskUpdates();
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
@@ -44,22 +49,46 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
     })
   );
 
+  const [newTaskLocation, setNewTaskLocation] = useState<number>(() => tasks.length);
+  const tasksWithPlaceholder: (Task | typeof NewTaskPlaceholder)[] = allowAddingTasks ? [
+    ...tasks.slice(0, newTaskLocation),
+    NewTaskPlaceholder,
+    ...tasks.slice(newTaskLocation),
+  ] : tasks;
+
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      // setItems((items) => {
-      //   const oldIndex = items.indexOf(active.id);
-      //   const newIndex = items.indexOf(over.id);
-
-      //   return arrayMove(items, oldIndex, newIndex);
-      // });
       const activeTask = tasks.find(t => t._id === active.id);
       const overTaskIndex = tasks.findIndex(t => t._id === over.id);
-      if (!activeTask) {
-        throw new Error('Wat - no active task on drag end');
-      }
-      pauseAnimationsWhile(() => updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex)));
+      pauseAnimationsWhile(async () => {
+        // TODO this logic is super complicated, find some way to factor it out
+        if (!activeTask) {
+          // moved placeholder
+          const loc = newTaskLocation > overTaskIndex ? overTaskIndex : overTaskIndex + 1;
+          setNewTaskLocation(loc);
+          await delay(0);
+        } else if (overTaskIndex === -1) {
+          // moved task to where placeholder is
+          if (tasks.indexOf(activeTask) < newTaskLocation) {
+            setNewTaskLocation(loc => loc - 1);
+          } else {
+            setNewTaskLocation(loc => loc + 1);
+          }
+          await updateTasks(moveTaskToIdx(tasks, activeTask, newTaskLocation))
+        } else {
+          // moved task to where task is
+          const fromIndex = tasks.indexOf(activeTask);
+          // (if moving task from one side of NTL to the other, move NTL)
+          if (overTaskIndex >= newTaskLocation && fromIndex < newTaskLocation) {
+            setNewTaskLocation(loc => loc - 1);
+          } else if (overTaskIndex < newTaskLocation && fromIndex >= newTaskLocation) {
+            setNewTaskLocation(loc => loc + 1);
+          }
+          await updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex))
+        }
+      });
     }
   }
 
@@ -70,17 +99,21 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange }: TaskListPr
       onDragEnd={handleDragEnd}
     >
       <SortableContext
-        items={taskIds}
+        items={tasksWithPlaceholder.map(i => isString(i) ? i : i._id)}
         strategy={verticalListSortingStrategy}
       >
         <ol ref={unscheduledUnplannedRef as any} style={{ listStyle: 'none', padding: 0 }}>
-          {tasks.map((t) =>
-            <li key={stableKey(t._id)}>
+          {tasksWithPlaceholder.map((t) =>
+            t !== NewTaskPlaceholder ? <li key={stableKey(t._id)}>
               <SortableTaskListItem
                 task={t}
                 selected={t._id === selectedTaskId}
                 onSelectedChange={onSelectedChange}
               />
+            </li> : <li key={NewTaskPlaceholder}>
+              <SortableListItem id={NewTaskPlaceholder}>
+                {dh => <div>(new tasks will be added here eventually){dh}</div>}
+              </SortableListItem>
             </li>
           )}
         </ol>

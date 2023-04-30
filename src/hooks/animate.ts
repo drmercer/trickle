@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from "react";
 import { isTempTaskId, Task } from "../types/task";
 
-export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) => void): (f: () => void) => void {
+export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) => void): (f: () => void | Promise<void>) => void {
   return useCallback((f) => {
     enableAutoAnimate(false);
     Promise.resolve(f()).then(() => enableAutoAnimate(true));

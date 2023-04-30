@@ -8,8 +8,6 @@
   margin: 5px;
   font-weight: bold;
   font-size: 1em;
-  /* TODO is this "correct" re accessibility/UX? */
-  cursor: pointer;
 }
 
 .Button + .Button {

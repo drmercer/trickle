@@ -5,7 +5,7 @@ import { API } from "../../convex/_generated/api";
 import { useConvex } from "../../convex/_generated/react";
 import { useSavingState } from "../components/providers/SavingStateProvider";
 
-export interface ConnectionState {
+export interface NetworkState {
   failed: boolean,
   stuckSaves: boolean,
   auth0: {
@@ -24,25 +24,25 @@ export interface ConnectionState {
   }
 }
 
-function pollConnectionState(convex: ConvexReactClient<API>) {
-  const polled: ConnectionState['polled'] = {
+function pollNetworkState(convex: ConvexReactClient<API>) {
+  const polled: NetworkState['polled'] = {
     ...convex.connectionState(),
     onLine: navigator.onLine,
   };
   return JSON.stringify(polled);
 }
 
-export function useConnectionState(): ConnectionState {
+export function useNetworkState(): NetworkState {
   const [stuckSaves, setStuckSaves] = useState(false);
   const auth0 = useAuth0();
   const convexAuth = useConvexAuth();
 
   const convex = useConvex();
-  const [connectionState, setConnectionState] = useState("null");
+  const [networkState, setNetworkState] = useState("null");
 
   useEffect(() => {
     function poll() {
-      setConnectionState(pollConnectionState(convex));
+      setNetworkState(pollNetworkState(convex));
     }
     const interval = setInterval(poll, 1000);
     return () => clearInterval(interval);
@@ -53,7 +53,7 @@ export function useConnectionState(): ConnectionState {
   useEffect(() => {
     if (pendingSaves) {
       const timeout = setTimeout(() => {
-        setConnectionState(pollConnectionState(convex));
+        setNetworkState(pollNetworkState(convex));
         setStuckSaves(true);
       }, 5_000);
       return () => clearTimeout(timeout);
@@ -62,7 +62,7 @@ export function useConnectionState(): ConnectionState {
     }
   }, [pendingSaves, convex]);
 
-  const polled = JSON.parse(connectionState);
+  const polled = JSON.parse(networkState);
 
   return {
     failed: stuckSaves || (polled && (!polled.isWebSocketConnected || !polled.onLine)) || false,

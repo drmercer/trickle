@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
-import { useConnectionState } from '../hooks/connection';
+import { useNetworkState } from '../hooks/network';
 import s from './AppBar.module.css';
 import { useSavingState } from './providers/SavingStateProvider';
 import { Button } from './ui/Button';
@@ -16,7 +16,7 @@ export function AppBar({ }: AppBarProps) {
   const { user, isDeveloper } = useAuthedUser();
   const email = user.email ?? 'unknown user';
   const isSaving = useSavingState();
-  const conn = useConnectionState();
+  const conn = useNetworkState();
   const [atmVisible, setAtmVisible] = useState(false);
 
   return <header className={s.AppBar}>

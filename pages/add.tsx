@@ -6,6 +6,7 @@ import { Button } from "../src/components/ui/Button";
 import { Input } from "../src/components/ui/Input";
 import { useTaskAdd } from "../src/db/hooks/task";
 import { parseUserDate } from "../src/utils/userdate";
+import s from './add.module.css';
 
 export default function AddTaskPage() {
   const router = useRouter();
@@ -59,6 +60,7 @@ export default function AddTaskPage() {
         {' '}
         <Input
           type="text"
+          className={s.input}
           value={newTaskText}
           onInput={e => setNewTaskText(e.currentTarget.value)}
           onKeyDown={(e) => {
@@ -76,6 +78,7 @@ export default function AddTaskPage() {
         {' '}
         <Input
           type="text"
+          className={s.input}
           value={newTaskUrgentAt}
           onInput={e => setNewTaskUrgentAt(e.currentTarget.value)}
           placeholder='Example: "1pm"'

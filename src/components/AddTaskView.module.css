@@ -1,5 +1,6 @@
 .input {
   min-width: min(300px, 60vw);
+  margin: 5px;
 }
 
 .submit {

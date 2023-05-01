@@ -4,7 +4,6 @@
   border: 2px solid var(--color-accent);
   border-radius: 5px;
   padding: 3px; /* + 2px border matches 5px padding for Button */
-  margin: 5px;
   font-weight: bold;
   font-size: 1em;
 }

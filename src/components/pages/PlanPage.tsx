@@ -136,17 +136,20 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
         </ul> : <p>No projects yet</p>}
         <label>
           Add a project:
-          <Input onKeyDown={e => {
-            if (e.key === "Enter") {
-              e.preventDefault();
-              addProject({
-                parentProjectId: projectId,
-                title: e.currentTarget.value,
-              });
-              e.currentTarget.value = '';
-              e.currentTarget.focus();
-            }
-          }} />
+          <Input
+            className={s.input}
+            onKeyDown={e => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                addProject({
+                  parentProjectId: projectId,
+                  title: e.currentTarget.value,
+                });
+                e.currentTarget.value = '';
+                e.currentTarget.focus();
+              }
+            }}
+          />
         </label>
       </div>
     </StandardLayout>

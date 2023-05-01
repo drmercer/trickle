@@ -12,6 +12,10 @@
   margin-top: 2em;
 }
 
+.input {
+  margin: 5px;
+}
+
 .unsortedTasks {
   padding: 0;
 }

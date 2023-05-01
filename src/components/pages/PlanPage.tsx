@@ -1,8 +1,8 @@
 import { Link } from '../ui/Link';
 import { useCallback, useState } from 'react';
 import { AddTaskView } from '../AddTaskView';
-import { TaskList } from '../TaskList';
-import { TaskListItem } from '../TaskListItem';
+import { TaskList } from '../tasklist/TaskList';
+import { TaskListItem } from '../tasklist/TaskListItem';
 import { isPlanned, isUnplanned, isUrgent, Task, UrgentTask } from '../../types/task';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { useProjectById, useTasksByProject, useTaskStore } from '../../db/hooks/taskstore';

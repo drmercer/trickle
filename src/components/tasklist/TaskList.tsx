@@ -1,5 +1,5 @@
-import { useStableKeyGetter, useTaskUpdates } from "../db/hooks/task";
-import { PlannedTask, Task } from "../types/task";
+import { useStableKeyGetter, useTaskUpdates } from "../../db/hooks/task";
+import { PlannedTask, Task } from "../../types/task";
 import {
   DndContext,
   closestCenter,
@@ -15,14 +15,14 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { moveTaskToIdx } from "../fn/task/plan";
+import { moveTaskToIdx } from "../../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { usePauseAnimationsWhile } from "../hooks/animate";
+import { usePauseAnimationsWhile } from "../../hooks/animate";
 import { useState } from "react";
 import { SortableListItem } from "./SortableListItem";
-import { isString } from "../utils/guards";
-import { delay } from "../utils/async";
+import { isString } from "../../utils/guards";
+import { delay } from "../../utils/async";
 
 
 export interface TaskListProps {

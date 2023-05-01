@@ -1,6 +1,6 @@
 import { useSortable } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
-import { UnstyledButton } from "./ui/UnstyledButton";
+import { UnstyledButton } from "../ui/UnstyledButton";
 import s from './SortableListItem.module.css';
 import { ReactNode } from "react";
 import { UniqueIdentifier } from "@dnd-kit/core";

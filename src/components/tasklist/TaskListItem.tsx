@@ -1,18 +1,18 @@
-import { useDebug } from "../hooks/debug";
-import { isPlanned, Task } from "../types/task";
-import { TaskQuickActionsBar } from "./TaskQuickActionsBar";
-import { TaskText } from "./TaskText";
+import { useDebug } from "../../hooks/debug";
+import { isPlanned, Task } from "../../types/task";
+import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
+import { TaskText } from "../TaskText";
 import s from './TaskListItem.module.css';
-import { isUrgentNow } from "../fn/task/urgent";
-import { useNow } from "../hooks/datetime";
-import { taskLink } from "../fn/task/link";
-import { Link } from "./ui/Link";
-import { useTasksByProject } from "../db/hooks/taskstore";
-import { UnstyledButton } from "./ui/UnstyledButton";
-import { Card } from "./ui/Card";
+import { isUrgentNow } from "../../fn/task/urgent";
+import { useNow } from "../../hooks/datetime";
+import { taskLink } from "../../fn/task/link";
+import { Link } from "../ui/Link";
+import { useTasksByProject } from "../../db/hooks/taskstore";
+import { UnstyledButton } from "../ui/UnstyledButton";
+import { Card } from "../ui/Card";
 import { ReactNode } from "react";
-import { useAvailableQuickActions } from "../hooks/quickactions";
-import { Button } from "./ui/Button";
+import { useAvailableQuickActions } from "../../hooks/quickactions";
+import { Button } from "../ui/Button";
 
 export interface TaskListItemProps {
   task: Task

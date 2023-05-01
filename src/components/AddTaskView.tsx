@@ -111,7 +111,7 @@ export function AddTaskView({ defaultText, defaultProject, hideProject, context,
     <div>
       <label>
         Priority:
-        <select className={ButtonStyles.Button} defaultValue={prioritizeLater ? 'plater' : 'later'} onChange={e => {
+        <select className={`${ButtonStyles.Button} ${s.select}`} defaultValue={prioritizeLater ? 'plater' : 'later'} onChange={e => {
           let index: number | undefined;
           switch (e.currentTarget.value) {
             case "plater":

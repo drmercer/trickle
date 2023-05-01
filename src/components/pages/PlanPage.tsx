@@ -127,6 +127,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
             <li key={p.id}>
               <Card>
                 <Button onClick={() => addInstance(p)}>Add</Button>
+                &nbsp;
                 <Link href={`/app/plan/` + p.id}>
                   {p.title}
                 </Link>

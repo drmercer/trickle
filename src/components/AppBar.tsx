@@ -40,8 +40,7 @@ export function AppBar({ }: AppBarProps) {
         </pre>
       </details>
     </Modal>
-    {/* TODO add a way for user to cancel */}
-    <Modal open={atmVisible}>
+    <Modal open={atmVisible} onEscape={() => setAtmVisible(false)}>
       <AddTaskView prioritizeLater onTaskAdded={() => setAtmVisible(false)}></AddTaskView>
     </Modal>
   </header>

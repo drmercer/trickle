@@ -65,7 +65,7 @@ export function useNetworkState(): NetworkState {
   const polled = JSON.parse(networkState);
 
   return {
-    failed: stuckSaves || (polled && (!polled.isWebSocketConnected || !polled.onLine)) || false,
+    failed: stuckSaves || (polled && !polled.onLine) || false,
     stuckSaves,
     auth0,
     convex: convexAuth,

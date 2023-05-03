@@ -1,7 +1,7 @@
 .baremodal {
   background: none;
   border: none;
-  color: inherit;
+  color: var(--color-text, inherit);
 }
 
 .baremodal::backdrop {

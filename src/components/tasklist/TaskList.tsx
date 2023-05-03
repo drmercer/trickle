@@ -1,5 +1,5 @@
 import { useStableKeyGetter, useTaskUpdates } from "../../db/hooks/task";
-import { PlannedTask, Task } from "../../types/task";
+import { PlannedTask, Task, TaskId } from "../../types/task";
 import {
   DndContext,
   closestCenter,
@@ -15,15 +15,15 @@ import {
   sortableKeyboardCoordinates,
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable';
-import { moveTaskToIdx } from "../../fn/task/plan";
+import { HasIdAndDisplayOrder, getDisplayOrderForMovingToIdx, moveTaskToIdx } from "../../fn/task/plan";
 import { SortableTaskListItem } from "./SortableTaskListItem";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { usePauseAnimationsWhile } from "../../hooks/animate";
 import { useState } from "react";
 import { SortableListItem } from "./SortableListItem";
 import { isString } from "../../utils/guards";
-import { delay } from "../../utils/async";
-
+import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlaceholder } from "../../fn/task/newtaskplaceholder";
+import { partition } from "../../fn/generic/array";
 
 export interface TaskListProps {
   tasks: PlannedTask[]
@@ -31,8 +31,6 @@ export interface TaskListProps {
   onSelectedChange?: (t: Task, newSelected: boolean) => void
   allowAddingTasks?: boolean
 }
-
-const NewTaskPlaceholder = 'NewTaskPlaceholder';
 
 export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingTasks = false }: TaskListProps) {
   const updateTasks = useTaskUpdates();
@@ -49,46 +47,33 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
     })
   );
 
-  const [newTaskLocation, setNewTaskLocation] = useState<number>(() => tasks.length);
-  const tasksWithPlaceholder: (Task | typeof NewTaskPlaceholder)[] = allowAddingTasks ? [
-    ...tasks.slice(0, newTaskLocation),
-    NewTaskPlaceholder,
-    ...tasks.slice(newTaskLocation),
-  ] : tasks;
+  function getDisplayOrderForIndex(i: number): number {
+    return getDisplayOrderForMovingToIdx(tasks, i) ?? Number.POSITIVE_INFINITY;
+  }
+
+  const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => getDisplayOrderForIndex(tasks.length));
+  const tasksWithPlaceholder = allowAddingTasks
+    ? insertPlaceholder(tasks, newTaskDisplayOrder)
+    : tasks;
+
+  async function updateTasksAndPlaceholder(updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]): Promise<unknown> {
+    const [placeholderUpdates, taskUpdates] = partition<NewTaskPlaceholder, HasIdAndDisplayOrder<TaskId>>(updates, isPlaceholder);
+    placeholderUpdates.forEach(update => {
+      setNewTaskDisplayOrder(update.displayOrder);
+    });
+    return updateTasks(taskUpdates);
+  }
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
     if (over && active.id !== over.id) {
-      const activeTask = tasks.find(t => t._id === active.id);
-      const overTaskIndex = tasks.findIndex(t => t._id === over.id);
-      pauseAnimationsWhile(async () => {
-        // TODO this logic is super complicated, find some way to factor it out
-        if (!activeTask) {
-          // moved placeholder
-          const loc = newTaskLocation > overTaskIndex ? overTaskIndex : overTaskIndex + 1;
-          setNewTaskLocation(loc);
-          await delay(0);
-        } else if (overTaskIndex === -1) {
-          // moved task to where placeholder is
-          if (tasks.indexOf(activeTask) < newTaskLocation) {
-            setNewTaskLocation(loc => loc - 1);
-          } else {
-            setNewTaskLocation(loc => loc + 1);
-          }
-          await updateTasks(moveTaskToIdx(tasks, activeTask, newTaskLocation))
-        } else {
-          // moved task to where task is
-          const fromIndex = tasks.indexOf(activeTask);
-          // (if moving task from one side of NTL to the other, move NTL)
-          if (overTaskIndex >= newTaskLocation && fromIndex < newTaskLocation) {
-            setNewTaskLocation(loc => loc - 1);
-          } else if (overTaskIndex < newTaskLocation && fromIndex >= newTaskLocation) {
-            setNewTaskLocation(loc => loc + 1);
-          }
-          await updateTasks(moveTaskToIdx(tasks, activeTask, overTaskIndex))
-        }
-      });
+      const activeTask = tasksWithPlaceholder.find(t => t._id === active.id);
+      const overTaskIndex = tasksWithPlaceholder.findIndex(t => t._id === over.id);
+      if (!activeTask) {
+        throw new Error(`Failed to find list item with ID '${active.id}'`);
+      }
+      pauseAnimationsWhile(() => updateTasksAndPlaceholder(moveTaskToIdx<TaskId | NewTaskPlaceholderId>(tasks, activeTask, overTaskIndex)));
     }
   }
 
@@ -104,14 +89,14 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
       >
         <ol ref={unscheduledUnplannedRef as any} style={{ listStyle: 'none', padding: 0 }}>
           {tasksWithPlaceholder.map((t) =>
-            t !== NewTaskPlaceholder ? <li key={stableKey(t._id)}>
+            !isPlaceholder(t) ? <li key={stableKey(t._id)}>
               <SortableTaskListItem
                 task={t}
                 selected={t._id === selectedTaskId}
                 onSelectedChange={onSelectedChange}
               />
-            </li> : <li key={NewTaskPlaceholder}>
-              <SortableListItem id={NewTaskPlaceholder}>
+            </li> : <li key={t._id}>
+              <SortableListItem id={t._id}>
                 {dh => <div>(new tasks will be added here eventually){dh}</div>}
               </SortableListItem>
             </li>

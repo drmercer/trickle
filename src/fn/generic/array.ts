@@ -38,7 +38,7 @@ export function last<T>(a: readonly T[]): [init: T[], last: T | undefined] {
   return [init, last];
 }
 
-export function partition<T, U extends T>(a: readonly T[], p: (t: T) => t is U): [trueEls: U[], falseEls: T[]]
+export function partition<T, U>(a: readonly (T | U)[], p: (e: T | U) => e is T): [trueEls: T[], falseEls: U[]]
 export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
   const tru: T[] = [];
   const fals: T[] = [];

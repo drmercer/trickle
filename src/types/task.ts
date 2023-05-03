@@ -1,3 +1,4 @@
+import { sortItemsByDisplayOrder } from '../fn/task/plan';
 import { NiceId, isTempNiceId, tempNiceId } from '../utils/niceid';
 import { Project, ProjectId } from './project';
 
@@ -81,17 +82,17 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
 export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
 
 export function sortByDisplayOrder(a: Task, b: Task) {
-  if (b.displayOrder === null) {
-    if (a.displayOrder === null) {
+  if (!isPlanned(b)) {
+    if (!isPlanned(a)) {
       // sort by creation time
       return a._creationTime - b._creationTime;
     } else {
       return -1;
     }
-  } else if (a.displayOrder === null) {
+  } else if (!isPlanned(a)) {
     return 1;
   } else {
-    return a.displayOrder - b.displayOrder;
+    return sortItemsByDisplayOrder(a, b);
   }
 }
 

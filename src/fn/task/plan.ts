@@ -1,9 +1,6 @@
 import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, Task, TaskUpdate } from "../../types/task";
 import { arrayEqual, isNotIn } from "../generic/array";
 
-const InitialDisplayOrder = 1024;
-const InitialGap = 1024;
-
 /**
  * Moves the given tasks to the top of the given plan, but only if they're not already there
  */
@@ -56,7 +53,20 @@ function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[
     }), []);
 }
 
-export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: number): TaskUpdate[] {
+const InitialDisplayOrder = 1024;
+const InitialGap = 1024;
+
+export type HasDisplayOrder = {
+  displayOrder: number
+}
+
+export type HasId<ID extends string> = {
+  _id: ID
+}
+
+export type HasIdAndDisplayOrder<ID extends string> = HasId<ID> & HasDisplayOrder;
+
+export function moveTaskToIdx<ID extends string>(tasks: HasIdAndDisplayOrder<ID>[], targetTask: HasId<ID>, destIdx: number): HasIdAndDisplayOrder<ID>[] {
   const targetIdxOrNegOne = tasks.findIndex(t => t._id === targetTask._id);
   const targetIdx = targetIdxOrNegOne === -1 ? undefined : targetIdxOrNegOne;
   const newDisplayOrder = getDisplayOrderForMovingToIdx(tasks, destIdx, targetIdx);
@@ -71,8 +81,9 @@ export function moveTaskToIdx(tasks: PlannedTask[], targetTask: Task, destIdx: n
 
 // TODO things like "Do next" repeatedly can make the display order get so small this stops working. Ideas:
 // * Normalize the display orders occasionally (e.g. when the list is loaded?)
-export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: number, fromIdx?: number): number | null {
-  const destTask: PlannedTask | undefined = tasks[destIdx];
+// * In `moveTaskToIdx`, if the smallest gap is too small, renormalize the whole list
+export function getDisplayOrderForMovingToIdx(tasks: HasDisplayOrder[], destIdx: number, fromIdx?: number): number {
+  const destTask: { displayOrder: number } | undefined = tasks[destIdx];
   const endDisplayOrder = (tasks[tasks.length - 1]?.displayOrder ?? InitialDisplayOrder);
   if (fromIdx === destIdx) {
     return destTask.displayOrder;
@@ -92,4 +103,8 @@ export function getDisplayOrderForMovingToIdx(tasks: PlannedTask[], destIdx: num
     const result = (beforeDisplayOrder + afterDisplayOrder) / 2;
     return result;
   }
+}
+
+export function sortItemsByDisplayOrder(a: HasDisplayOrder, b: HasDisplayOrder) {
+  return a.displayOrder - b.displayOrder;
 }

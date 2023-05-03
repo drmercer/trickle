@@ -1,10 +1,12 @@
-import { useCallback, useEffect, useRef } from "react";
-import { isTempTaskId, Task } from "../types/task";
+import { useCallback } from "react";
+import { delay } from "../utils/async";
 
-export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) => void): (f: () => void | Promise<void>) => void {
+export function usePauseAnimationsWhile(enableAutoAnimate: (enabled: boolean) => void): (f: () => void | Promise<unknown>) => void {
   return useCallback((f) => {
     enableAutoAnimate(false);
-    Promise.resolve(f()).then(() => enableAutoAnimate(true));
+    Promise.resolve(f())
+      .then(() => delay(0)) // give React time to update the DOM
+      .then(() => enableAutoAnimate(true));
   }, [enableAutoAnimate])
 }
 

@@ -81,6 +81,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
         Planned activities:
       </h2>
       <TaskList
+        projectId={projectId}
         tasks={planned}
         selectedTaskId={selectedTaskId}
         onSelectedChange={setTaskIsSelected}

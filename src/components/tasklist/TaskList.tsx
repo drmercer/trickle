@@ -1,5 +1,5 @@
-import { useStableKeyGetter, useTaskUpdates } from "../../db/hooks/task";
-import { PlannedTask, Task, TaskId } from "../../types/task";
+import { useStableKeyGetter, useTaskAdd, useTaskUpdates } from "../../db/hooks/task";
+import { NewTask, PlannedTask, Task, TaskId } from "../../types/task";
 import {
   DndContext,
   closestCenter,
@@ -22,18 +22,22 @@ import { usePauseAnimationsWhile } from "../../hooks/animate";
 import { useState } from "react";
 import { SortableListItem } from "./SortableListItem";
 import { isString } from "../../utils/guards";
-import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlaceholder } from "../../fn/task/newtaskplaceholder";
+import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlaceholder, nextPlaceholderDisplayOrder } from "../../fn/task/newtaskplaceholder";
+import { NewTaskPlaceholderItem } from "./NewTaskPlaceholderItem";
 import { partition } from "../../fn/generic/array";
+import { ProjectId } from "../../types/project";
 
 export interface TaskListProps {
+  projectId: ProjectId | null
   tasks: PlannedTask[]
   selectedTaskId?: string
   onSelectedChange?: (t: Task, newSelected: boolean) => void
   allowAddingTasks?: boolean
 }
 
-export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingTasks = false }: TaskListProps) {
+export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingTasks = false, projectId }: TaskListProps) {
   const updateTasks = useTaskUpdates();
+  const addTask = useTaskAdd();
 
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
@@ -62,6 +66,14 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
       setNewTaskDisplayOrder(update.displayOrder);
     });
     return updateTasks(taskUpdates);
+  }
+
+  async function addTaskAtPlaceholder(t: Omit<NewTask, 'displayOrder'>) {
+    setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
+    await addTask({
+      ...t,
+      displayOrder: newTaskDisplayOrder,
+    });
   }
 
   async function handleDragEnd(event: DragEndEvent) {
@@ -97,7 +109,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
               />
             </li> : <li key={t._id}>
               <SortableListItem id={t._id}>
-                {dh => <div>(new tasks will be added here eventually){dh}</div>}
+                  {dh => <NewTaskPlaceholderItem dragHandle={dh} projectId={projectId} addTask={addTaskAtPlaceholder} />}
               </SortableListItem>
             </li>
           )}

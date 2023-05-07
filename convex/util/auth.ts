@@ -1,6 +1,6 @@
 import { FunctionArgs } from 'convex/server';
 import { User } from '../../src/types/user';
-import { DatabaseReader, MutationCtx, QueryCtx, mutation } from './../_generated/server';
+import { DatabaseReader, MutationCtx, QueryCtx } from './../_generated/server';
 import { Doc } from '../_generated/dataModel';
 
 export async function maybeGetAuthUser({ db, auth }: QueryCtx): Promise<User | undefined> {

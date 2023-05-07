@@ -1,4 +1,3 @@
-import { sortItemsByDisplayOrder } from '../fn/task/plan';
 import { NiceId, isTempNiceId, tempNiceId } from '../utils/niceid';
 import { Project, ProjectId } from './project';
 
@@ -92,7 +91,8 @@ export function sortByDisplayOrder(a: Task, b: Task) {
   } else if (!isPlanned(a)) {
     return 1;
   } else {
-    return sortItemsByDisplayOrder(a, b);
+    // TODO(someday) use sortItemsByDisplayOrder for this
+    return a.displayOrder - b.displayOrder;
   }
 }
 

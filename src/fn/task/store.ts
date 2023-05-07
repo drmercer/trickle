@@ -14,7 +14,7 @@ export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
   const unplanned = open.filter(isUnplanned);
   const scheduled = open.filter(isUrgent).sort(sortByUrgentAt);
 
-  const [scheduledUnplannedUnsorted, unscheduledUnplanned] = partition<Task, UrgentTask>(unplanned, isUrgent);
+  const [scheduledUnplannedUnsorted, unscheduledUnplanned] = partition<UrgentTask, Task>(unplanned, isUrgent);
   const scheduledUnplanned = scheduledUnplannedUnsorted.sort(sortByUrgentAt);
 
   return {

@@ -85,7 +85,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
       if (!activeTask) {
         throw new Error(`Failed to find list item with ID '${active.id}'`);
       }
-      pauseAnimationsWhile(() => updateTasksAndPlaceholder(moveTaskToIdx<TaskId | NewTaskPlaceholderId>(tasks, activeTask, overTaskIndex)));
+      pauseAnimationsWhile(() => updateTasksAndPlaceholder(moveTaskToIdx<TaskId | NewTaskPlaceholderId>(tasksWithPlaceholder, activeTask, overTaskIndex)));
     }
   }
 

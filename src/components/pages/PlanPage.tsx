@@ -1,6 +1,5 @@
 import { Link } from '../ui/Link';
-import { useCallback, useState } from 'react';
-import { AddTaskView } from '../AddTaskView';
+import { useState } from 'react';
 import { TaskList } from '../tasklist/TaskList';
 import { TaskListItem } from '../tasklist/TaskListItem';
 import { isPlanned, isUnplanned, isUrgent, Task, UrgentTask } from '../../types/task';
@@ -17,9 +16,9 @@ import { Input } from '../ui/Input';
 import { useAddProject } from '../../db/hooks/project';
 import { Card } from '../ui/Card';
 import { Button } from '../ui/Button';
-import { useStableKeyGetter, useTaskAdd } from '../../db/hooks/task';
+import { useStableKeyGetter, useTaskAdd, useTaskUpdates } from '../../db/hooks/task';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs';
-import { getDisplayOrderForMovingToIdx } from '../../fn/task/plan';
+import { useNewTaskPlaceholder } from '../../hooks/placeholder';
 
 export interface PlanPageProps {
   projectId?: ProjectId | null
@@ -37,15 +36,23 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
   const childProjects = useTaskStore().projects.filter(p => p.parentProjectId === projectId);
   const addProject = useAddProject();
   const addTask = useTaskAdd();
-  const addInstance = useCallback((p: Project) => {
-    return addTask({
+  const updateTasks = useTaskUpdates();
+
+  const newTaskPlaceholderData = useNewTaskPlaceholder({
+    showPlaceholder: true,
+    tasks: planned,
+    addTask,
+    updateTasks,
+  })
+  const { addTaskAtPlaceholder } = newTaskPlaceholderData;
+
+  function addProjectInstance(p: Project) {
+    return addTaskAtPlaceholder({
       projectId,
       text: p.title,
       instanceOfProject: p.id,
-      // add to end of plan
-      displayOrder: getDisplayOrderForMovingToIdx(planned, planned.length),
     });
-  }, [addTask, planned, projectId]);
+  }
 
   const [projectsRef] = useAutoAnimate();
   const [scheduledUnplannedRef] = useAutoAnimate();
@@ -82,10 +89,9 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
       </h2>
       <TaskList
         projectId={projectId}
-        tasks={planned}
+        newTaskPlaceholderData={newTaskPlaceholderData}
         selectedTaskId={selectedTaskId}
         onSelectedChange={setTaskIsSelected}
-        allowAddingTasks
       />
       {!!scheduledUnplanned.length && <>
         <h2>
@@ -125,7 +131,7 @@ export default function PlanPage({ projectId = null }: PlanPageProps) {
           {childProjects.map(p => (
             <li key={p.id}>
               <Card>
-                <Button onClick={() => addInstance(p)}>Add</Button>
+                <Button onClick={() => addProjectInstance(p)}>Add</Button>
                 &nbsp;
                 <Link href={`/app/plan/` + p.id}>
                   {p.title}

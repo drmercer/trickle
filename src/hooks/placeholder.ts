@@ -13,7 +13,6 @@ export interface UseNewTaskPlaceholderParams {
 
 export interface NewTaskPlaceholderData {
   tasksAndPlaceholder: (PlannedTask | NewTaskPlaceholder)[]
-  placeholderDisplayOrder: number
   updateTasksAndPlaceholder: (updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]) => Promise<unknown>
   addTaskAtPlaceholder: (t: Omit<NewTask, 'displayOrder'>) => Promise<unknown>
 }
@@ -43,7 +42,6 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
 
   return {
     tasksAndPlaceholder: tasksWithPlaceholder,
-    placeholderDisplayOrder: newTaskDisplayOrder,
     updateTasksAndPlaceholder,
     addTaskAtPlaceholder,
   }

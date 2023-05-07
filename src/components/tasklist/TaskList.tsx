@@ -1,5 +1,5 @@
-import { useStableKeyGetter, useTaskAdd, useTaskUpdates } from "../../db/hooks/task";
-import { PlannedTask, Task, TaskId } from "../../types/task";
+import { useStableKeyGetter } from "../../db/hooks/task";
+import { Task, TaskId } from "../../types/task";
 import {
   DndContext,
   closestCenter,
@@ -23,20 +23,16 @@ import { SortableListItem } from "./SortableListItem";
 import { NewTaskPlaceholderId, isPlaceholder } from "../../fn/task/newtaskplaceholder";
 import { NewTaskPlaceholderItem } from "./NewTaskPlaceholderItem";
 import { ProjectId } from "../../types/project";
-import { useNewTaskPlaceholder } from "../../hooks/placeholder";
+import { NewTaskPlaceholderData } from "../../hooks/placeholder";
 
 export interface TaskListProps {
   projectId: ProjectId | null
-  tasks: PlannedTask[]
+  newTaskPlaceholderData: NewTaskPlaceholderData
   selectedTaskId?: string
   onSelectedChange?: (t: Task, newSelected: boolean) => void
-  allowAddingTasks?: boolean
 }
 
-export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingTasks = false, projectId }: TaskListProps) {
-  const updateTasks = useTaskUpdates();
-  const addTask = useTaskAdd();
-
+export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderData, projectId }: TaskListProps) {
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
   const stableKey = useStableKeyGetter();
@@ -53,12 +49,7 @@ export function TaskList({ tasks, selectedTaskId, onSelectedChange, allowAddingT
     tasksAndPlaceholder,
     updateTasksAndPlaceholder,
     addTaskAtPlaceholder,
-  } = useNewTaskPlaceholder({
-    showPlaceholder: allowAddingTasks,
-    tasks,
-    updateTasks,
-    addTask,
-  });
+  } = newTaskPlaceholderData;
 
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;

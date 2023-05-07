@@ -1,6 +1,7 @@
 import * as ICAL from 'ical.js';
 
 interface IcalEvent {
+  uid: string
   summary: string
   start: Date
   end: Date
@@ -15,10 +16,15 @@ export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[]
     return eStart >= start && eStart <= end;
   }
 
+  /**
+   *
+   * @param icalEvent ICal.Event (https://kewisch.github.io/ical.js/api/ICAL.Event.html)
+   * @param overrides occurrenceDetails object (https://kewisch.github.io/ical.js/api/ICAL.Event.html#.occurrenceDetails)
+   * @returns IcalEvent
+   */
   function parseEvent(icalEvent: any, overrides?: any): IcalEvent {
-    // overrides is an occurrenceDetails object (https://kewisch.github.io/ical.js/api/ICAL.Event.html#.occurrenceDetails)
-    // icalEvent is an ICal.Event (https://kewisch.github.io/ical.js/api/ICAL.Event.html)
     return {
+      uid: `${encodeURIComponent(icalEvent.uid)}/${encodeURIComponent(overrides?.recurrenceId?.toUnixTime() ?? '')}`,
       summary: overrides?.item?.summary ?? overrides?.summary ?? icalEvent.summary,
       start: overrides?.startDate?.toJSDate() ?? icalEvent.startDate.toJSDate(),
       end: overrides?.endDate?.toJSDate() ?? icalEvent.endDate.toJSDate(),

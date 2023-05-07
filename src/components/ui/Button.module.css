@@ -31,3 +31,7 @@
   outline: 2px solid var(--color-button-bg);
   outline-offset: 1px;
 }
+
+.Button.invert:focus-visible {
+  outline-color: currentColor;
+}

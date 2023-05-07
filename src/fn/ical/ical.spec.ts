@@ -170,39 +170,46 @@ describe('getEvents', () => {
     ])
   });
 
-  it.skip('should work with events moved earlier into the range', () => {
+  it('should work with events moved earlier into the range', () => {
     const start = new Date('2023-04-28T00:00:00.000-06:00'); // 4/28/2023, 12:00:00 AM MDT
     const end = new Date('2023-05-03T00:00:00.000-06:00'); // 5/4/2023, 12:00:00 AM MDT
     const events = getEvents(Test6, start, end);
 
     expect(events).toEqual([
       {
+        uid: "6ep81fak4llpb06s1i16u55qq7%40google.com/1682776800",
         summary: "Daily at 2pm",
         start: new Date('2023-04-29T14:00:00.000-06:00'),
         end: new Date('2023-04-29T15:00:00.000-06:00'),
       },
       {
+        uid: "6ep81fak4llpb06s1i16u55qq7%40google.com/1682863200",
         summary: "Daily at 2pm",
         start: new Date('2023-04-30T14:00:00.000-06:00'),
         end: new Date('2023-04-30T15:00:00.000-06:00'),
       },
       // These are all squished onto the same day, 5/1/23
       {
+        uid: "6ep81fak4llpb06s1i16u55qq7_R20230501T200000%40google.com/1682949600",
         summary: "Squished",
         start: new Date('2023-05-01T14:00:00.000-06:00'),
         end: new Date('2023-05-01T15:00:00.000-06:00'),
       },
       {
+        uid: "6ep81fak4llpb06s1i16u55qq7_R20230501T200000%40google.com/1683036000",
         summary: "Squished",
         start: new Date('2023-05-01T15:00:00.000-06:00'),
         end: new Date('2023-05-01T16:00:00.000-06:00'),
       },
-      { // FIXME these don't show up (because the original times for these was outside the range)
+      {
+        // These correctly show up, even though their original recurrence times were outside the range
+        uid: "6ep81fak4llpb06s1i16u55qq7_R20230501T200000%40google.com/1683122400",
         summary: "Squished",
         start: new Date('2023-05-01T16:00:00.000-06:00'),
         end: new Date('2023-05-01T17:00:00.000-06:00'),
       },
       {
+        uid: "6ep81fak4llpb06s1i16u55qq7_R20230501T200000%40google.com/1683208800",
         summary: "Squished",
         start: new Date('2023-05-01T17:00:00.000-06:00'),
         end: new Date('2023-05-01T18:00:00.000-06:00'),

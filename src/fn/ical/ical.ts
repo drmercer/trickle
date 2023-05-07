@@ -7,6 +7,8 @@ interface IcalEvent {
   end: Date
 }
 
+const OneMonthInMillis = 30 * 24 * 60 * 60 * 1000;
+
 /**
  * Parses the given ical event data and returns the events that START in the given range
  */
@@ -43,8 +45,8 @@ export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[]
         const recur = event.iterator()
         let time;
         const recurrences: IcalEvent[] = [];
-        // TODO does this work if an event from after `end` is moved to be within the query range?
-        while ((time = recur.next()) && time.toJSDate() < end) {
+        const endPlusBuffer = new Date(end.getTime() + OneMonthInMillis);
+        while ((time = recur.next()) && time.toJSDate() < endPlusBuffer) {
           const recurrence = event.getOccurrenceDetails(time);
           if (recurrence && matchesQuery(recurrence)) {
             recurrences.push(parseEvent(event, recurrence));

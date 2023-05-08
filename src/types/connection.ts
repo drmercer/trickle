@@ -25,6 +25,12 @@ export function isApiConnection(c: Connection): c is ApiConnection {
   return c.typeDetails.type === 'api';
 }
 
+export type IcalConnection = TypedConnection<'ical'>;
+
+export function isIcalConnection(c: Connection): c is IcalConnection {
+  return c.typeDetails.type === 'ical';
+}
+
 export type NewConnection = {
   readonly name: string
   readonly typeDetails:

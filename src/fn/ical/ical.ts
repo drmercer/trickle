@@ -1,3 +1,4 @@
+/// <reference path="./icaljs.d.ts" />
 import * as ICAL from 'ical.js';
 
 interface IcalEvent {

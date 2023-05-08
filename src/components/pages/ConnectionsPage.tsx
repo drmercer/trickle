@@ -5,7 +5,8 @@ import { Link } from "../ui/Link";
 import { useShowAlert } from "../providers/AlertsProvider";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
-import { ApiConnection, isApiConnection } from "../../types/connection";
+import { ApiConnection, IcalConnection, isApiConnection, isIcalConnection } from "../../types/connection";
+import { useAction } from "../../../convex/_generated/react";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -21,6 +22,7 @@ export function ConnectionsPage() {
   const connections = useConnectionsList();
   const addNewConnection = useConnectionAdd();
   const revokeConnection = useConnectionRevoke();
+  const importIcal = useAction('connection/ical/import');
 
   const [newConnectionName, setNewConnectionName] = useState('');
   const [icalUrl, setIcalUrl] = useState('');
@@ -32,6 +34,11 @@ export function ConnectionsPage() {
       success ? `Copied API key '${c.name}' to clipboard` : 'Failed to copy to clipboard :(',
       success ? 'success' : 'error',
     )
+  }
+
+  async function importTasks(c: IcalConnection) {
+    const number = await importIcal({ connectionId: c.id });
+    showAlert(`Imported ${number} tasks`, 'success');
   }
 
   return <StandardLayout>
@@ -50,6 +57,9 @@ export function ConnectionsPage() {
             {' '}
             <Link href={`/add?key=${c.typeDetails.apiKey}`}>{'"Add task" view'}</Link>
           </> : null}
+          {isIcalConnection(c) && <>
+            <Button onClick={() => importTasks(c)}>Import next 24h</Button>
+          </>}
         </li>
       )}
     </ul>

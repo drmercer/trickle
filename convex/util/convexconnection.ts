@@ -14,20 +14,14 @@ export function inflateConnection(doc: Doc<'connections'>): Connection {
 }
 
 function newApiKey(): string {
-  // // generate 32-byte API key
-  // const bytes = Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
-  // // encode in URL-safe base64
-  // // (see https://en.wikipedia.org/wiki/Base64#Variants_summary_table)
-  // return btoa(String.fromCharCode.apply(null, bytes))
-  //   .replace(/\+/g, '-')
-  //   .replace(/\//g, '_')
-  //   .replace(/=/g, '')
-
-  // TODO use base64 instead of base36 (but the above doesn't work in Convex)
-  return Math.random().toString(36).slice(2) +
-    Math.random().toString(36).slice(2) +
-    Math.random().toString(36).slice(2) +
-    Math.random().toString(36).slice(2)
+  // generate 32-byte API key
+  const bytes: number[] = Array.from({ length: 32 }, () => Math.floor(Math.random() * 256));
+  // encode in URL-safe base64
+  // (see https://en.wikipedia.org/wiki/Base64#Variants_summary_table)
+  return btoa(String.fromCharCode.apply(null, bytes))
+    .replace(/\+/g, '-')
+    .replace(/\//g, '_')
+    .replace(/=/g, '')
 }
 
 export function deflateNewConnection(c: NewConnection, ownerId: UserId): WithoutSystemFields<Doc<'connections'>> {

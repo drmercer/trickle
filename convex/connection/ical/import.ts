@@ -1,3 +1,4 @@
+"use node";
 import { v } from "convex/values";
 import { isIcalConnection } from "../../../src/types/connection";
 import { action } from "../../_generated/server";

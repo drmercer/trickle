@@ -18,15 +18,16 @@ export interface NetworkState {
   }
   polled: null | {
     onLine: boolean
-    // from Convex's connectionState()
-    hasInflightRequests: boolean
-    isWebSocketConnected: boolean
+    connectionState: {
+      hasInflightRequests: boolean
+      isWebSocketConnected: boolean
+    }
   }
 }
 
 function pollNetworkState(convex: ConvexReactClient<API>) {
   const polled: NetworkState['polled'] = {
-    ...convex.connectionState(),
+    connectionState: convex.connectionState(),
     onLine: navigator.onLine,
   };
   return JSON.stringify(polled);
@@ -34,7 +35,7 @@ function pollNetworkState(convex: ConvexReactClient<API>) {
 
 export function useNetworkState(): NetworkState {
   const [stuckSaves, setStuckSaves] = useState(false);
-  const auth0 = useAuth0();
+  const { user, ...auth0 } = useAuth0(); // drop user for privacy
   const convexAuth = useConvexAuth();
 
   const convex = useConvex();
@@ -55,7 +56,7 @@ export function useNetworkState(): NetworkState {
       const timeout = setTimeout(() => {
         setNetworkState(pollNetworkState(convex));
         setStuckSaves(true);
-      }, 5_000);
+      }, 1_500);
       return () => clearTimeout(timeout);
     } else {
       setStuckSaves(false);

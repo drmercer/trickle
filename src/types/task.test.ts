@@ -16,6 +16,7 @@ export function fakeTaskUtils() {
       instanceOfProject: null,
       complete: false,
       text: `Fake Task ${num}`,
+      special: null,
       ...params,
     };
     return {

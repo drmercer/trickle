@@ -2,6 +2,7 @@ import { defineSchema, defineTable } from "convex/schema";
 import { v } from "convex/values";
 
 export default defineSchema({
+
   connections: defineTable({
     ownerId: v.id("users"),
     name: v.string(),
@@ -18,6 +19,7 @@ export default defineSchema({
   })
     .index('by_owner', ['ownerId'])
     .index('by_api_key', ['typeDetails.apiKey']),
+
   tasks: defineTable({
     complete: v.optional(v.boolean()),
     displayOrder: v.union(v.null(), v.number()),
@@ -26,12 +28,21 @@ export default defineSchema({
     instanceOfProject: v.union(v.id("projects"), v.null()),
     text: v.string(),
     urgentAt: v.union(v.null(), v.number()),
+    special: v.union(
+      v.null(),
+      v.object({
+        type: v.literal('planning'),
+        project: v.id('projects'),
+      }),
+      // TODO calendar, system message, from extension, from email, etc.
+    ),
   })
     .index('by_owner', ['ownerId', 'complete']),
+
   users: defineTable({
     tokenId: v.string(),
   }),
-  // Projects
+
   projects: defineTable({
     ownerId: v.id("users"),
     title: v.string(),

@@ -26,6 +26,7 @@ export function uncompactTask(c: CompactTask, projectId?: ProjectId): Task {
     instanceOfProject: c[4] || null,
     projectId: projectId || null,
     complete: undefined,
+    special: null, // also a lie because Bangle doesn't need this info currently
   }
 }
 

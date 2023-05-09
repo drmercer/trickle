@@ -19,13 +19,19 @@ export interface Task {
   /**
    * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
    */
-  readonly _creationTime: number;
+  readonly _creationTime: number
   readonly text: string
-  readonly projectId: ProjectId | null;
-  readonly instanceOfProject: ProjectId | null;
+  readonly projectId: ProjectId | null
+  readonly instanceOfProject: ProjectId | null
   readonly displayOrder: number | null
   readonly urgentAt: number | null
   readonly complete?: boolean
+  readonly special:
+  | null
+  | {
+    type: 'planning'
+    project: ProjectId
+  }
 }
 
 export interface PlannedTask extends Task {
@@ -67,6 +73,7 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
+// Used in optimistic updates and in tests
 // On the Convex side of things, use deflateNewTask() instead
 export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   return {
@@ -75,6 +82,7 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
     projectId: params.projectId ?? null,
     instanceOfProject: params.instanceOfProject ?? null,
     displayOrder: params.displayOrder ?? null,
+    special: params.special ?? null,
   }
 }
 

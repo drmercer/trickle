@@ -23,7 +23,7 @@ function inflateSpecial(special: Doc<'tasks'>['special']): Task['special'] {
   } else if (type === 'planning') {
     return {
       type,
-      project: niceIdFromConvexId(special.project)
+      project: special.project && niceIdFromConvexId(special.project)
     }
   } else {
     assertNever(type);
@@ -60,7 +60,7 @@ function deflateSpecial(special: Task['special']): Doc<'tasks'>['special'] {
   } else if (type === 'planning') {
     return {
       type,
-      project: niceIdToConvexId('projects', special.project)
+      project: special.project && niceIdToConvexId('projects', special.project)
     }
   } else {
     assertNever(type);

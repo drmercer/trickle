@@ -32,7 +32,7 @@ export default defineSchema({
       v.null(),
       v.object({
         type: v.literal('planning'),
-        project: v.id('projects'),
+        project: v.union(v.id('projects'), v.null()),
       }),
       // TODO calendar, system message, from extension, from email, etc.
     ),

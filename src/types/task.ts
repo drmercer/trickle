@@ -30,7 +30,7 @@ export interface Task {
   | null
   | {
     type: 'planning'
-    project: ProjectId
+    project: ProjectId | null
   }
 }
 

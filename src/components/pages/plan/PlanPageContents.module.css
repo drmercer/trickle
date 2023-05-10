@@ -1,0 +1,20 @@
+/* Smush breadcrumps on top of heading */
+.PlanPageContents h1 {
+  margin-top: 0;
+}
+
+.PlanPageContents .breadcrumbs {
+  margin-top: 2em;
+}
+
+.input {
+  margin: 5px;
+}
+
+.unsortedTasks {
+  padding: 0;
+}
+
+.unsortedTasks>li {
+  list-style-type: none;
+}

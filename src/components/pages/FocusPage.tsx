@@ -1,9 +1,8 @@
-import { useHeadTaskAncestry, useTaskStore } from "../../db/hooks/taskstore";
+import { useHeadTask, useTaskStore } from "../../db/hooks/taskstore";
 import { taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/urgent";
 import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
-import { AddTaskView } from "../AddTaskView";
 import { StandardLayout } from "../layouts/StandardLayout";
 import { Link } from "../ui/Link";
 import { TaskQuickActionsBar } from "../TaskQuickActionsBar";
@@ -21,8 +20,7 @@ export function FocusPage() {
   const now = useNow();
 
   const { byProject } = useTaskStore();
-  const headTaskAncestry = useHeadTaskAncestry();
-  const headTask = headTaskAncestry[headTaskAncestry.length - 1];
+  const { headTask } = useHeadTask();
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
   const childrenCount = (headTask?.instanceOfProject && byProject.get(headTask.instanceOfProject)?.length) ?? undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();

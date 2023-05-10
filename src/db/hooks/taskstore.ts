@@ -34,12 +34,18 @@ export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
   return task;
 }
 
-export function useHeadTaskAncestry(): Task[] {
+export function useHeadTask() {
   const { byId, byProject } = useTaskStore();
-  return headTaskAncestry(
+  const ancestry = headTaskAncestry(
     tid => byId.get(tid)!,
     p => byProject.get(p) ?? [],
   );
+  const headTask = ancestry[ancestry.length - 1];
+
+  return {
+    headTask,
+    ancestry,
+  }
 }
 
 export function useProjectById(projectId: ProjectId): Project

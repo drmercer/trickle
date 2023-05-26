@@ -30,7 +30,7 @@ export function FocusPage() {
   const { headTask } = useHeadTask();
   const addTask = useTaskAdd();
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
-  const childrenCount = (headTask?.instanceOfProject && byProject.get(headTask.instanceOfProject)?.length) ?? undefined;
+  const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;

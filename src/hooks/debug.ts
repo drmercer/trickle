@@ -46,3 +46,10 @@ export function useLogCalls<F extends Function>(tag: string, f: F): F {
     return f(...args);
   }, [f, tag]) as any;
 }
+
+export function useLogValues(...args: unknown[]) {
+  useEffect(() => {
+    console.log(...args);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, args);
+}

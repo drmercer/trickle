@@ -18,6 +18,7 @@ import { ProjectId } from "../../types/project";
 import { useTaskAdd } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
 import { NewTask } from "../../types/task";
+import { useLogValues } from "../../hooks/debug";
 
 export function FocusPage() {
 
@@ -50,6 +51,8 @@ export function FocusPage() {
     console.log('new task', newTask);
     addTask(newTask)
   }
+
+  useLogValues('head task', headTask, childrenCount)
 
   return (
     <SelectedProjectProvider projectId={planningProjectId ?? null} setProjectId={planProject}>

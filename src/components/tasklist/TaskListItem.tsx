@@ -6,13 +6,13 @@ import s from './TaskListItem.module.css';
 import { isUrgentNow } from "../../fn/task/urgent";
 import { useNow } from "../../hooks/datetime";
 import { taskLink } from "../../fn/task/link";
-import { Link } from "../ui/Link";
 import { useTasksByProject } from "../../db/hooks/taskstore";
 import { UnstyledButton } from "../ui/UnstyledButton";
 import { Card } from "../ui/Card";
 import { ReactNode } from "react";
 import { useAvailableQuickActions } from "../../hooks/quickactions";
 import { Button } from "../ui/Button";
+import { ProjectLink } from "../ProjectLink";
 
 export interface TaskListItemProps {
   task: Task
@@ -61,9 +61,9 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
         🔗
       </a>}
 
-      {!!task.instanceOfProject && <Link href={`/app/plan/` + task.instanceOfProject}>
+      {!!task.instanceOfProject && <ProjectLink projectId={task.instanceOfProject}>
         {`(${childrenCount})`}
-      </Link>}
+      </ProjectLink>}
 
       {dragHandle}
     </div>

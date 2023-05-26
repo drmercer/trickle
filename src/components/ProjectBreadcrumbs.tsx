@@ -2,7 +2,7 @@ import { useTaskStore } from "../db/hooks/taskstore";
 import { stripLink } from "../fn/task/link";
 import { projectAncestry } from "../fn/task/parent";
 import { ProjectId } from "../types/project";
-import { Link } from "./ui/Link";
+import { ProjectLink } from "./ProjectLink";
 
 export interface ProjectBreadcrumbsProps {
   project: ProjectId | null
@@ -17,11 +17,11 @@ export function ProjectBreadcrumbs({ project, includeSelf = false, className }: 
 
   return <div className={className}>
     {(project || includeSelf) && <span>
-      <Link href='/app/plan'>My plan</Link>
+      <ProjectLink projectId={null}>My plan</ProjectLink>
     </span>}
     {breadcrumbs.map(p => <span key={p.id}>
       {` > `}
-      <Link href={`/app/plan/${p.id}`}>{stripLink(p.title)}</Link>
+      <ProjectLink projectId={p.id}>{stripLink(p.title)}</ProjectLink>
     </span>)}
   </div>
 }

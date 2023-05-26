@@ -6,6 +6,7 @@ import { API } from "../../../convex/_generated/api";
 import { AlertsProvider } from "./AlertsProvider";
 import { User } from "../../types/user";
 import { SavingStateProvider } from "./SavingStateProvider";
+import { RouterSelectedProjectProvider } from "./SelectedProjectProvider";
 
 export interface AppProvidersProps {
   children: ReactNode
@@ -30,7 +31,9 @@ export function AppProviders({ children }: AppProvidersProps) {
       <ConvexUserProvider>
         <AlertsProvider>
           <SavingStateProvider>
-            {children}
+            <RouterSelectedProjectProvider>
+              {children}
+            </RouterSelectedProjectProvider>
           </SavingStateProvider>
         </AlertsProvider>
       </ConvexUserProvider>

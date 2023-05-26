@@ -12,6 +12,7 @@ import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
 import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { ProjectLink } from "../ProjectLink";
 
 export function FocusPage() {
 
@@ -29,7 +30,7 @@ export function FocusPage() {
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <main className={s.main} ref={headTaskCardWrapperRef}>
         {!headTask && <div>
-          Nothing left in your plan - <Link href='/app/plan'>Plan more activities</Link>.
+          Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
         </div>}
         {headTask && <Card className={s.focusTask} key={headTask._id}>
           <header>
@@ -45,7 +46,7 @@ export function FocusPage() {
           </p>}
           <div className={s.focusTaskFooter}>
             <TaskQuickActionsBar t={headTask} />
-            {childrenCount !== undefined && <Link href={`/app/plan/${headTask._id}`}>({childrenCount})</Link>}
+            {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
           </div>
         </Card>}
       </main>

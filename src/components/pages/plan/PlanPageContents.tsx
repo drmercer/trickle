@@ -14,15 +14,16 @@ import { TaskListItem } from "../../tasklist/TaskListItem";
 import { Button } from "../../ui/Button";
 import { Card } from "../../ui/Card";
 import { Input } from "../../ui/Input";
-import { Link } from "../../ui/Link";
 import s from './PlanPageContents.module.css';
+import { ProjectLink } from "../../ProjectLink";
+import { useSelectedProject } from "../../providers/SelectedProjectProvider";
 
 export interface PlanPageProps {
-  projectId: ProjectId | null
+  // nothing
 }
 
-export function PlanPageContents({ projectId }: PlanPageProps) {
-
+export function PlanPageContents({ }: PlanPageProps) {
+  const projectId = useSelectedProject();
   const tasks: Task[] = useTasksByProject(projectId);
   const project: Project | undefined = useProjectById(projectId);
   const planned = tasks.filter(isPlanned);
@@ -119,9 +120,9 @@ export function PlanPageContents({ projectId }: PlanPageProps) {
             <Card>
               <Button onClick={() => addProjectInstance(p)}>Add</Button>
               &nbsp;
-              <Link href={`/app/plan/` + p.id}>
+              <ProjectLink projectId={p.id}>
                 {p.title}
-              </Link>
+              </ProjectLink>
             </Card>
           </li>
         ))}

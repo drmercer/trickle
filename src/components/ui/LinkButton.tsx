@@ -7,8 +7,8 @@ export interface LinkButtonProps {
   onClick: () => void
 }
 
-export function LinkButton({ children }: LinkButtonProps) {
-  return <UnstyledButton className={s.link}>
+export function LinkButton({ children, onClick }: LinkButtonProps) {
+  return <UnstyledButton className={s.link} onClick={onClick}>
     {children}
   </UnstyledButton>
 }

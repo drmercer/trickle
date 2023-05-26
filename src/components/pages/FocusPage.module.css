@@ -17,7 +17,9 @@
   align-items: center;
 }
 
-.focusTask {
+/* grumble grumble specificity */
+.focusTask.focusTask {
+  background-color: var(--color-bg-2);
   min-width: min(300px, 80vw);
 }
 

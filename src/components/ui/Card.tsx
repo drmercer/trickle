@@ -1,4 +1,4 @@
-import { CSSProperties, HTMLAttributes } from "react";
+import { HTMLAttributes } from "react";
 import s from './Card.module.css';
 import { forwardRef } from "react";
 

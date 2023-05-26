@@ -23,21 +23,22 @@ export function useShouldUseRouterForProjectLinks() {
   return useContext(UseRouterForProjectLinksContext);
 }
 
-interface SelectedProjectProviderProps {
+export interface SelectedProjectProviderProps {
   children: ReactNode
   projectId: ProjectId | null
   setProjectId: SetProjectIdFn
   useRouterForLinks?: boolean
 }
 
-function SelectedProjectProvider({ children, projectId, setProjectId, useRouterForLinks }: SelectedProjectProviderProps) {
+export function SelectedProjectProvider({ children, projectId, setProjectId, useRouterForLinks }: SelectedProjectProviderProps) {
 
   // Similar to the experimental `useEffectEvent` hook: https://react.dev/learn/separating-events-from-effects#declaring-an-effect-event
-  const setProjectRef = useRef<(pid: ProjectId | null) => void>(setProjectId);
-  setProjectRef.current = setProjectId;
-  const setProjectIdCallback: SetProjectIdFn = useCallback((pid) => {
-    setProjectRef.current(pid);
-  }, []);
+  // const setProjectRef = useRef<(pid: ProjectId | null) => void>(setProjectId);
+  // setProjectRef.current = setProjectId;
+  // const setProjectIdCallback: SetProjectIdFn = useCallback((pid) => {
+  //   setProjectRef.current(pid);
+  // }, []);
+  const setProjectIdCallback = setProjectId;
 
   return <SelectedProjectContext.Provider value={projectId}>
     <SetSelectedProjectContext.Provider value={setProjectIdCallback}>
@@ -66,20 +67,6 @@ export function RouterSelectedProjectProvider({ children }: RouterSelectedProjec
   }
 
   return <SelectedProjectProvider projectId={selectedProjectId} setProjectId={setProjectId} useRouterForLinks>
-    {children}
-  </SelectedProjectProvider>
-}
-
-// ============ state implementation ==================
-
-export interface StateSelectedProjectProviderProps {
-  children: ReactNode
-}
-
-export function StateSelectedProjectProvider({ children }: RouterSelectedProjectProviderProps) {
-  const [selectedProjectId, setSelectedProjectId] = useState<ProjectId | null>(null);
-
-  return <SelectedProjectProvider projectId={selectedProjectId} setProjectId={setSelectedProjectId} useRouterForLinks>
     {children}
   </SelectedProjectProvider>
 }

@@ -3,7 +3,7 @@ body {
   margin: 0;
   font-family: -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen,
     Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif;
-  background-color: var(--color-bg-2);
+  background-color: var(--color-bg-3);
   color: var(--color-text);
 }
 
@@ -19,7 +19,7 @@ a {
 /* TODO move to TaskSelect or something */
 body [data-reach-combobox-popover] {
   border: solid 1px #888;
-  background-color: var(--color-bg-2);
+  background-color: var(--color-bg-3);
   color: inherit;
 }
 
@@ -32,8 +32,9 @@ body [data-reach-combobox-option]:hover {
   color-scheme: light;
   /* IMPORTANT: number = depth  */
   --color-bg: white;
-  --color-bg-1: hsl(192deg 100% 98%);
-  --color-bg-2: hsl(192deg 100% 95%);
+  --color-bg-1: hsl(192deg 100% 100%);
+  --color-bg-2: hsl(192deg 100% 97.5%);
+  --color-bg-3: hsl(192deg 100% 95%);
   /* other colors: */
   --color-text: #222;
   --color-accent: hsl(192deg 89% 33%);
@@ -48,9 +49,10 @@ body [data-reach-combobox-option]:hover {
 @media (prefers-color-scheme: dark) {
   :root {
     /* IMPORTANT: number = depth  */
-    --color-bg: hsl(192deg 40% 40%);
-    --color-bg-1: hsl(192deg 40% 20%);
-    --color-bg-2: black;
+    --color-bg: hsl(192deg 40% 45%);
+    --color-bg-1: hsl(192deg 40% 40%);
+    --color-bg-2: hsl(192deg 40% 20%);
+    --color-bg-3: black;
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);

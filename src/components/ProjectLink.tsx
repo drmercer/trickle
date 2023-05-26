@@ -18,7 +18,7 @@ export function ProjectLink({ children, projectId }: ProjectLinkProps) {
       {children}
     </Link>
   } else {
-    return <LinkButton onClick={() => setSelectedProject(projectId)}>
+    return <LinkButton onClick={() => (console.log('yeet'), setSelectedProject(projectId))}>
       {children}
     </LinkButton>
   }

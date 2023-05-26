@@ -37,7 +37,7 @@ export function FocusPage() {
 
   function planProject(pid: ProjectId | null): void {
     const project = projects.find(p => p.id === pid);
-    const parentProjectId = headTask?.projectId ?? null;
+    const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
     const displayOrder = (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;
     const newTask: NewTask = {
       text: project ? `Plan '${project.title}' activities` : `Plan my day`,

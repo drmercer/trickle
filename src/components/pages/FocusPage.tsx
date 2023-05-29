@@ -52,6 +52,8 @@ export function FocusPage() {
     addTask(newTask)
   }
 
+  const isPlanning = planningProjectId !== undefined;
+
   useLogValues('head task', headTask, childrenCount)
 
   return (
@@ -62,9 +64,9 @@ export function FocusPage() {
             Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
           </div>}
           {headTask && <Card className={s.focusTask} key={headTask._id}>
-            <header>
+            {!isPlanning && <header>
               <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
-            </header>
+            </header>}
             <div className={s.focusTaskTitle} >
               <a href={link} target='_blank' rel='noreferrer'>
                 <TaskText>{headTaskText}</TaskText>
@@ -77,7 +79,7 @@ export function FocusPage() {
               <TaskQuickActionsBar t={headTask} />
               {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
             </div>
-            {planningProjectId !== undefined && <>
+            {isPlanning && <>
               <hr />
               <PlanPageContents />
             </>}

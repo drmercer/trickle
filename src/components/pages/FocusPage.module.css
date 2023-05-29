@@ -30,7 +30,7 @@
   opacity: .8;
 }
 
-a[href] .focusTaskTitle {
+.focusTaskTitle a[href] {
   text-decoration: underline;
 }
 

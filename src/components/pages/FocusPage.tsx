@@ -19,6 +19,7 @@ import { useTaskAdd } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
 import { NewTask } from "../../types/task";
 import { useLogValues } from "../../hooks/debug";
+import { defaultPlanningText } from "../../fn/task/planning";
 
 export function FocusPage() {
 
@@ -40,7 +41,7 @@ export function FocusPage() {
     const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
     const displayOrder = (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;
     const newTask: NewTask = {
-      text: project ? `Plan '${project.title}' activities` : `Plan my day`,
+      text: defaultPlanningText(project),
       projectId: parentProjectId,
       displayOrder,
       special: {

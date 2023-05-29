@@ -3,13 +3,13 @@ import type { AppProps } from 'next/app'
 
 import Head from 'next/head';
 import { AppProviders } from '../src/components/providers/AppProviders';
+import { ErrorInfoId } from '../src/components/providers/AlertsProvider';
 
 if (globalThis.window) {
   // Global state: client-side error listeners:
   const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
     console.error('Uncaught error!', e);
     const error = (e as any).error || (e as any).reason;
-    const ErrorInfoId = 'errorInfo';
     const errorInfo: HTMLElement = document.getElementById(ErrorInfoId) || document.createElement('div');
     errorInfo.id = ErrorInfoId;
     errorInfo.innerText = 'Oops, an error occurred: ' + error;

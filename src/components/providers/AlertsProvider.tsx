@@ -7,6 +7,11 @@ const AlertsContext = createContext<ShowAlert | undefined>(undefined);
 
 const AlertLifespan = 3000;
 
+/**
+ * Used for displaying errors when React fails to render
+ */
+export const ErrorInfoId = 'errorInfo';
+
 export interface AlertsProviderProps {
   children: ReactNode
 }
@@ -44,6 +49,11 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
       window.removeEventListener('unhandledrejection', listener);
     }
   }, [showAlert])
+
+  useEffect(() => {
+    // Remove non-React error ID:
+    document.getElementById(ErrorInfoId)?.remove();
+  });
 
   return <AlertsContext.Provider value={showAlert}>
     {children}

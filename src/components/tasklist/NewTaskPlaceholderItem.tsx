@@ -21,6 +21,10 @@ export function NewTaskPlaceholderItem({ dragHandle, addTask, projectId }: NewTa
     if (text === 'throw an error please') {
       throw new Error('test error because user said to');
     }
+    if (!text) {
+      // Do nothing because no text
+      return true;
+    }
     try {
       if (text === 'fail please') {
         throw new Error('test failure because user said to');

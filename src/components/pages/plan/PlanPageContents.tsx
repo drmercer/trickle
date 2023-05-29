@@ -69,7 +69,7 @@ export function PlanPageContents({ }: PlanPageProps) {
   return <div className={s.PlanPageContents}>
     <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />
     <h1>
-      {project?.title ? stripLink(project.title) : 'My plan'}
+      {project?.title ? stripLink(project.title) : 'My day'}
     </h1>
     <h2>
       Planned activities:

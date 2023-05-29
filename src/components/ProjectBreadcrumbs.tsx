@@ -17,7 +17,7 @@ export function ProjectBreadcrumbs({ project, includeSelf = false, className }: 
 
   return <div className={className}>
     {(project || includeSelf) && <span>
-      <ProjectLink projectId={null}>My plan</ProjectLink>
+      <ProjectLink projectId={null}>My day</ProjectLink>
     </span>}
     {breadcrumbs.map(p => <span key={p.id}>
       {` > `}

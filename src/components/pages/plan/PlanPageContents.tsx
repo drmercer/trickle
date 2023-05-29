@@ -51,6 +51,7 @@ export function PlanPageContents({ }: PlanPageProps) {
     });
   }
 
+  const [pageRef] = useAutoAnimate();
   const [projectsRef] = useAutoAnimate();
   const [scheduledUnplannedRef] = useAutoAnimate();
   const [unscheduledUnplannedRef] = useAutoAnimate();
@@ -66,14 +67,11 @@ export function PlanPageContents({ }: PlanPageProps) {
     }
   }
 
-  return <div className={s.PlanPageContents}>
+  return <div className={s.PlanPageContents} ref={pageRef}>
     <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />
     <h1>
       {project?.title ? stripLink(project.title) : 'My day'}
     </h1>
-    <h2>
-      Planned activities:
-    </h2>
     <TaskList
       projectId={projectId}
       newTaskPlaceholderData={newTaskPlaceholderData}
@@ -84,7 +82,7 @@ export function PlanPageContents({ }: PlanPageProps) {
       <h2>
         Scheduled activities:
       </h2>
-      <ul ref={scheduledUnplannedRef as any} className={s.unsortedTasks}>
+      <ul ref={scheduledUnplannedRef} className={s.unsortedTasks}>
         {scheduledUnplanned.sort(sortByUrgentAt).map(t => (
           <li key={stableKey(t._id)}>
             <TaskListItem
@@ -96,20 +94,22 @@ export function PlanPageContents({ }: PlanPageProps) {
         ))}
       </ul>
     </>}
-    <h2>
-      Unprioritized activities:
-    </h2>
-    <ul ref={unscheduledUnplannedRef as any} className={s.unsortedTasks}>
-      {unscheduledUnplanned.map(t => (
-        <li key={stableKey(t._id)}>
-          <TaskListItem
-            task={t}
-            selected={t._id === selectedTaskId}
-            onSelectedChange={setTaskIsSelected}
-          />
-        </li>
-      ))}
-    </ul>
+    {!!unscheduledUnplanned.length && <>
+      <h2>
+        Unprioritized activities:
+      </h2>
+      <ul ref={unscheduledUnplannedRef} className={s.unsortedTasks}>
+        {unscheduledUnplanned.map(t => (
+          <li key={stableKey(t._id)}>
+            <TaskListItem
+              task={t}
+              selected={t._id === selectedTaskId}
+              onSelectedChange={setTaskIsSelected}
+            />
+          </li>
+        ))}
+      </ul>
+    </>}
     <h2>
       Projects
     </h2>

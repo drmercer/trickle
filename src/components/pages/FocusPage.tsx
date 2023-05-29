@@ -20,6 +20,7 @@ import { InitialGap } from "../../fn/task/plan";
 import { NewTask } from "../../types/task";
 import { useLogValues } from "../../hooks/debug";
 import { defaultPlanningText } from "../../fn/task/planning";
+import { classList } from "../../fn/classlist";
 
 export function FocusPage() {
 
@@ -64,7 +65,7 @@ export function FocusPage() {
           {!headTask && <div>
             Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
           </div>}
-          {headTask && <Card className={s.focusTask} key={headTask._id}>
+          {headTask && <Card className={classList(s.focusTask, isPlanning && s.planning)} key={headTask._id} maxWidth={null}>
             {!isPlanning && <header>
               <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
             </header>}

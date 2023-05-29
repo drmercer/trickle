@@ -63,10 +63,13 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
   */
   const playSoundEffect = useSoundEffect('/alarm2.mp3', 2);
 
+  // Keep track of notifications so we can close them when the window is focused
+  const notificationsRef = useRef<Notification[]>([]);
+
   useBumpUrgentTasks(async (topTask) => {
     playSoundEffect();
     // Fire notification, if possible and desired
-    // - Notification ctor is not allowed on mobile)
+    // - Notification ctor is not allowed on mobile
     // - Don't notify if user is currently using Trickle
     const shouldNotify =
       !navigator.userAgent.toLowerCase().includes('mobile') &&
@@ -81,6 +84,18 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
         icon: 'https://danmercer.net/api/favicon?bg=09819f&text=fff',
       });
       n.onclick = () => window.focus();
+      notificationsRef.current.push(n);
     }
   })
+
+  useEffect(() => {
+    function clearNotifications() {
+      notificationsRef.current.forEach(n => n.close());
+      notificationsRef.current = [];
+    }
+    window.addEventListener('focus', clearNotifications);
+    return () => {
+      window.removeEventListener('focus', clearNotifications);
+    }
+  }, []);
 }

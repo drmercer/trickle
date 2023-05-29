@@ -10,7 +10,7 @@
   flex-grow: 1;
 }
 
-.AppBar .link {
+.AppBar .link.link {
   color: inherit;
 }
 

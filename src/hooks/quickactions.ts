@@ -2,14 +2,13 @@ import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
 import { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
 
-export function useCompleteTask(task: Task, newComplete?: boolean) {
+export function useCompleteTask(task: Task | undefined | null, newComplete?: boolean) {
   const updateTask = useTaskUpdateFor(task);
-  // TODO simplify this, since (I think) we no longer have a "can't complete" case now that we have projects
-  const canComplete = true;
+  const canComplete = !!task;
   if (!canComplete) {
     return undefined;
   } else {
-    return () => updateTask({ complete: newComplete ?? !task.complete });
+    return () => updateTask({ complete: newComplete ?? !task?.complete });
   }
 }
 

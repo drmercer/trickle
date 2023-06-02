@@ -23,6 +23,7 @@ import { defaultPlanningText } from "../../fn/task/planning";
 import { classList } from "../../fn/classlist";
 import { usePipMode } from "../../hooks/pip";
 import { Button } from "../ui/Button";
+import { useCompleteTask } from "../../hooks/quickactions";
 
 export function FocusPage() {
 
@@ -36,7 +37,10 @@ export function FocusPage() {
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
   const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();
-  const { startPip, pipActive } = usePipMode(headTask?.text ?? 'No active task');
+  const completeTask = useCompleteTask(headTask);
+  const { startPip, pipActive } = usePipMode(headTask?.text, completeTask && (() => {
+    completeTask();
+  }));
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;
 

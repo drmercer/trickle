@@ -32,7 +32,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   }
 }
 
-export function usePipMode(text: string) {
+export function usePipMode(text: string | undefined, next?: () => void) {
   const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
   const styleRef = useRef({
     bg: 'white',
@@ -82,17 +82,15 @@ export function usePipMode(text: string) {
   }, []);
 
   useEffect(() => {
-    const ctx = ctxRef.current;
-    if (!ctx) {
-      return;
+    if (next) {
+      navigator.mediaSession.setActionHandler("nexttrack", () => {
+        next();
+      });
     }
-
-    ctx.fillStyle = styleRef.current.bg;
-    ctx.fillRect(0, 0, Width, Height);
-    ctx.fillStyle = styleRef.current.text;
-    wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
-
-  }, [text])
+    return () => {
+      navigator.mediaSession.setActionHandler("nexttrack", null);
+    }
+  }, [next]);
 
   const startPip = useCallback((enabled: boolean = true) => {
     const vid = vidRef.current;
@@ -100,17 +98,36 @@ export function usePipMode(text: string) {
       return;
     }
     if (enabled) {
+      navigator.mediaSession.playbackState = 'playing';
       vid.play()
         .then(() => vid.requestPictureInPicture())
         .then(() => setActive(true))
         .catch(err => console.warn('Failed to start PIP mode', err));
     } else {
+      navigator.mediaSession.playbackState = 'none';
       vid.pause();
       document.exitPictureInPicture()
         .catch(err => console.warn('Failed to exit PIP mode', err));
       setActive(false);
     }
   }, []);
+
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) {
+      return;
+    }
+
+    if (text) {
+      ctx.fillStyle = styleRef.current.bg;
+      ctx.fillRect(0, 0, Width, Height);
+      ctx.fillStyle = styleRef.current.text;
+      wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
+    } else {
+      startPip(false);
+    }
+
+  }, [startPip, text])
 
   return {
     startPip,

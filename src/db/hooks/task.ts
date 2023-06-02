@@ -77,10 +77,10 @@ export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {
   return useCallback((update) => updateTasks([update]), [updateTasks]);
 }
 
-export function useTaskUpdateFor(task: Task): (update: Partial<Task>) => Promise<unknown> {
+export function useTaskUpdateFor(task: Task | undefined | null): (update: Partial<Task>) => Promise<unknown> {
   const updateTask = useTaskUpdate();
-  const taskId = task._id;
-  return useCallback((update) => updateTask({
+  const taskId = task?._id;
+  return useCallback(async (update) => taskId && updateTask({
     _id: taskId,
     ...update,
   }), [updateTask, taskId]);

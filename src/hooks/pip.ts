@@ -1,8 +1,9 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
-const Width = 4000;
-const Height = 1000;
-const FontSize = 400;
+// In Chrom(ium) for Android, there's a min/max aspect ratio, so don't go too extreme or it'll get distorted
+const Width = 1600;
+const Height = 900;
+const FontSize = 250;
 
 // Thanks, ChatGPT
 function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
@@ -45,6 +46,9 @@ export function usePipMode(text: string | undefined, next?: () => void) {
   useEffect(() => {
     const canvas = document.createElement('canvas');
     canvas.style.display = 'none';
+    // attempt to improve render quality
+    canvas.style.width = `${Width / window.devicePixelRatio}px`;
+    canvas.style.height = `${Height / window.devicePixelRatio}px`;
     canvas.width = Width;
     canvas.height = Height;
     document.body.appendChild(canvas);
@@ -62,6 +66,9 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     };
     ctx.font = `${FontSize}px ${style.getPropertyValue('font-family')}`;
     ctx.textAlign = 'center';
+    // attempt to reduce text aliasing
+    ctx.imageSmoothingEnabled = false;
+    (ctx as any).textRendering = 'optimizeLegibility';
 
     const vid = document.createElement('video');
     vid.style.display = 'none';

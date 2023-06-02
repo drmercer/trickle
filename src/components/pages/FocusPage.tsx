@@ -38,9 +38,9 @@ export function FocusPage() {
   const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();
   const completeTask = useCompleteTask(headTask);
-  const { startPip, pipActive } = usePipMode(headTask?.text, completeTask && (() => {
-    completeTask();
-  }));
+  const { startPip, pipActive } = usePipMode(headTaskText, () => {
+    completeTask?.();
+  });
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;
 

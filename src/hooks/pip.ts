@@ -83,12 +83,23 @@ export function usePipMode(text: string | undefined, next?: () => void) {
 
   useEffect(() => {
     if (next) {
-      navigator.mediaSession.setActionHandler("nexttrack", () => {
-        next();
-      });
+      // https://googlechrome.github.io/samples/media-session/slides.html
+      try {
+        navigator.mediaSession.setActionHandler("nextslide" as any, () => {
+          next();
+        });
+      } catch {
+        console.warn('nextslide is not supported, falling back to nexttrack');
+        navigator.mediaSession.setActionHandler("nexttrack", () => {
+          next();
+        });
+      }
     }
     return () => {
-      navigator.mediaSession.setActionHandler("nexttrack", null);
+      try {
+        navigator.mediaSession.setActionHandler("nexttrack", null);
+        navigator.mediaSession.setActionHandler("nextslide" as any, null);
+      } catch { }
     }
   }, [next]);
 

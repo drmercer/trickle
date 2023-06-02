@@ -1,0 +1,119 @@
+import { useCallback, useEffect, useRef, useState } from "react";
+
+const Width = 4000;
+const Height = 1000;
+const FontSize = 400;
+
+// Thanks, ChatGPT
+function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+  const words = text.split(' ');
+  let line = '';
+  let wrappedLines = [];
+
+  for (let i = 0; i < words.length; i++) {
+    const word = words[i];
+    const metrics = ctx.measureText(line + word);
+    const testWidth = metrics.width;
+
+    if (testWidth > maxWidth && i > 0) {
+      wrappedLines.push(line);
+      line = word + ' ';
+    } else {
+      line += word + ' ';
+    }
+  }
+
+  wrappedLines.push(line); // Push the last line
+
+  // Draw each line of wrapped text
+  const initialY = Math.max(lineHeight, y - (lineHeight * (wrappedLines.length - 1) / 2))
+  for (let i = 0; i < wrappedLines.length; i++) {
+    ctx.fillText(wrappedLines[i], x, initialY + (lineHeight * i));
+  }
+}
+
+export function usePipMode(text: string) {
+  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
+  const styleRef = useRef({
+    bg: 'white',
+    text: 'black',
+  })
+  const vidRef = useRef<HTMLVideoElement | null>(null)
+
+  const [pipActive, setActive] = useState(false);
+
+  useEffect(() => {
+    const canvas = document.createElement('canvas');
+    canvas.style.display = 'none';
+    canvas.width = Width;
+    canvas.height = Height;
+    document.body.appendChild(canvas);
+    const ctx = canvas.getContext('2d');
+    if (!ctx) {
+      throw new Error('getContext returned null');
+    }
+    ctxRef.current = ctx;
+
+    // initialize styles
+    const style = getComputedStyle(canvas);
+    styleRef.current = {
+      bg: style.getPropertyValue('--color-bg-3'),
+      text: style.getPropertyValue('--color-text'),
+    };
+    ctx.font = `${FontSize}px ${style.getPropertyValue('font-family')}`;
+    ctx.textAlign = 'center';
+
+    const vid = document.createElement('video');
+    vid.style.display = 'none';
+    document.body.appendChild(vid);
+    vid.srcObject = canvas.captureStream();
+    vidRef.current = vid;
+
+    vid.onleavepictureinpicture = () => {
+      vid.pause();
+      setActive(false);
+    }
+
+    return () => {
+      canvas.remove();
+      vid.remove();
+      vidRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    const ctx = ctxRef.current;
+    if (!ctx) {
+      return;
+    }
+
+    ctx.fillStyle = styleRef.current.bg;
+    ctx.fillRect(0, 0, Width, Height);
+    ctx.fillStyle = styleRef.current.text;
+    wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
+
+  }, [text])
+
+  const startPip = useCallback((enabled: boolean = true) => {
+    const vid = vidRef.current;
+    if (!vid) {
+      return;
+    }
+    if (enabled) {
+      vid.play()
+        .then(() => vid.requestPictureInPicture())
+        .then(() => setActive(true))
+        .catch(err => console.warn('Failed to start PIP mode', err));
+    } else {
+      vid.pause();
+      document.exitPictureInPicture()
+        .catch(err => console.warn('Failed to exit PIP mode', err));
+      setActive(false);
+    }
+  }, []);
+
+  return {
+    startPip,
+    pipActive,
+  };
+}

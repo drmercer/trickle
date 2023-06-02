@@ -21,6 +21,8 @@ import { NewTask } from "../../types/task";
 import { useLogValues } from "../../hooks/debug";
 import { defaultPlanningText } from "../../fn/task/planning";
 import { classList } from "../../fn/classlist";
+import { usePipMode } from "../../hooks/pip";
+import { Button } from "../ui/Button";
 
 export function FocusPage() {
 
@@ -34,6 +36,7 @@ export function FocusPage() {
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
   const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();
+  const { startPip, pipActive } = usePipMode(headTask?.text ?? 'No active task');
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;
 
@@ -79,6 +82,9 @@ export function FocusPage() {
             </p>}
             <div className={s.focusTaskFooter}>
               <TaskQuickActionsBar t={headTask} />
+              {!pipActive ?
+                <Button onClick={() => startPip(true)}>PIP mode</Button> :
+                <Button onClick={() => startPip(false)}>Exit PIP mode</Button>}
               {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
             </div>
             {isPlanning && <>

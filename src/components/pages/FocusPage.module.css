@@ -31,6 +31,10 @@
   flex-grow: 1;
 }
 
+.projectCard * + * {
+  margin-left: 5px;
+}
+
 .focusTask.planning {
   --focusTask-min-width: 500px;
 }

@@ -113,7 +113,6 @@ export function FocusPage() {
         project: pid,
       }
     };
-    console.log('new task', newTask);
     addTask(newTask)
   }
 

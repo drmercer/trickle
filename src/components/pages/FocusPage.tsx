@@ -1,5 +1,5 @@
 import { useHeadTask, useTaskStore } from "../../db/hooks/taskstore";
-import { taskLink } from "../../fn/task/link";
+import { stripLink, taskLink } from "../../fn/task/link";
 import { isUrgentNow } from "../../fn/task/urgent";
 import { useNow } from "../../hooks/datetime";
 import { useBumpUrgentTasksWithSoundAndNotification } from "../../hooks/urgent";
@@ -9,43 +9,89 @@ import { TaskText } from "../TaskText";
 import s from './FocusPage.module.css';
 import { AppBar } from "../AppBar";
 import { Card } from "../ui/Card";
-import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs";
 import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { ProjectLink } from "../ProjectLink";
 import { PlanPageContents } from "./plan/PlanPageContents";
 import { SelectedProjectProvider } from "../providers/SelectedProjectProvider";
-import { ProjectId } from "../../types/project";
+import { Project, ProjectId } from "../../types/project";
 import { useTaskAdd } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
-import { NewTask } from "../../types/task";
-import { useLogValues } from "../../hooks/debug";
+import { NewTask, Task } from "../../types/task";
 import { defaultPlanningText } from "../../fn/task/planning";
 import { classList } from "../../fn/classlist";
 import { usePipMode } from "../../hooks/pip";
 import { Button } from "../ui/Button";
 import { useCompleteTask } from "../../hooks/quickactions";
+import { ReactNode } from "react";
+
+interface FocusTaskCardProps {
+  headTask: Task
+  children?: ReactNode
+  startPip?: (pipActive: boolean) => void
+  pipActive?: boolean
+}
+
+function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCardProps) {
+  const now = useNow();
+  const { byProject } = useTaskStore();
+  const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
+  const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
+
+  return <Card className={classList(s.card, s.focusTask, !!children && s.planning)} key={headTask._id} maxWidth={null}>
+    <div className={s.focusTaskTitle} >
+      <a href={link} target='_blank' rel='noreferrer'>
+        <TaskText>{headTaskText}</TaskText>
+      </a>
+    </div>
+    {isUrgentNow(now)(headTask) && <p className={s.urgent}>
+      Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
+    </p>}
+    <div className={s.focusTaskFooter}>
+      <TaskQuickActionsBar t={headTask} />
+      {startPip && (!pipActive ?
+        <Button onClick={() => startPip(true)}>PIP mode</Button> :
+        <Button onClick={() => startPip(false)}>Exit PIP mode</Button>)}
+      {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
+    </div>
+    {children && <>
+      <hr />
+      {children}
+    </>}
+  </Card>
+}
+
+interface ProjectCardProps {
+  p: Project | null
+  editPlan: () => void;
+}
+
+function ProjectCard({ p, editPlan }: ProjectCardProps) {
+  return <Card className={s.card} maxWidth={null}>
+    <span>{p ? stripLink(p.title) : 'My day'}</span>
+    <Button onClick={editPlan}>Edit plan</Button>
+  </Card>
+}
 
 export function FocusPage() {
 
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const now = useNow();
-
   const { byProject, projects } = useTaskStore();
-  const { headTask } = useHeadTask();
+  const projectById = (pid: ProjectId | null) => projects.find(p => p.id === pid);
+  const { headTask, ancestry } = useHeadTask();
   const addTask = useTaskAdd();
-  const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
-  const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskCardWrapperRef] = useAutoAnimate();
-  const completeTask = useCompleteTask(headTask);
-  const { startPip, pipActive } = usePipMode(headTaskText, () => {
-    completeTask?.();
+  const [mainRef] = useAutoAnimate();
+
+  const completeHeadTask = useCompleteTask(headTask);
+  const pip = usePipMode(headTask && stripLink(headTask.text), () => {
+    completeHeadTask?.();
   });
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;
 
   function planProject(pid: ProjectId | null): void {
-    const project = projects.find(p => p.id === pid);
+    const project = projectById(pid);
     const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
     const displayOrder = (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;
     const newTask: NewTask = {
@@ -63,39 +109,35 @@ export function FocusPage() {
 
   const isPlanning = planningProjectId !== undefined;
 
-  useLogValues('head task', headTask, childrenCount)
-
   return (
     <SelectedProjectProvider projectId={planningProjectId ?? null} setProjectId={planProject}>
       <StandardLayout header={<AppBar />} innerClassName={s.page}>
-        <main className={s.main} ref={headTaskCardWrapperRef}>
+        <main className={s.main} ref={mainRef}>
+          {/* No tasks */}
           {!headTask && <div>
             Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
           </div>}
-          {headTask && <Card className={classList(s.focusTask, isPlanning && s.planning)} key={headTask._id} maxWidth={null}>
-            {!isPlanning && <header>
-              <ProjectBreadcrumbs includeSelf project={headTask.projectId} />
-            </header>}
-            <div className={s.focusTaskTitle} >
-              <a href={link} target='_blank' rel='noreferrer'>
-                <TaskText>{headTaskText}</TaskText>
-              </a>
-            </div>
-            {isUrgentNow(now)(headTask) && <p className={s.urgent}>
-              Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
-            </p>}
-            <div className={s.focusTaskFooter}>
-              <TaskQuickActionsBar t={headTask} />
-              {!pipActive ?
-                <Button onClick={() => startPip(true)}>PIP mode</Button> :
-                <Button onClick={() => startPip(false)}>Exit PIP mode</Button>}
-              {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
-            </div>
-            {isPlanning && <>
-              <hr />
-              <PlanPageContents />
-            </>}
-          </Card>}
+          {/* Focus mode */}
+          {headTask && !isPlanning && <div key='focus' className={s.focusTaskWrapper} ref={headTaskCardWrapperRef}>
+            <ProjectCard p={null} editPlan={() => planProject(null)}></ProjectCard>
+            {ancestry
+              .filter(t => t !== headTask)
+              .map(t => ({
+                t,
+                p: projectById(t.instanceOfProject)
+              }))
+              .map(({ t, p }) => (p &&
+                <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)}></ProjectCard>
+              ))
+            }
+            <FocusTaskCard headTask={headTask} {...pip} />
+          </div>}
+          {/* Planning mode */}
+          {headTask && isPlanning && <div key='planning' className={s.focusTaskWrapper}>
+            <FocusTaskCard headTask={headTask}>
+              {isPlanning && <PlanPageContents />}
+            </FocusTaskCard>
+          </div>}
         </main>
       </StandardLayout>
     </SelectedProjectProvider>

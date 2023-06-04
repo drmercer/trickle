@@ -40,7 +40,7 @@ export function useHeadTask() {
     tid => byId.get(tid)!,
     p => byProject.get(p) ?? [],
   );
-  const headTask = ancestry[ancestry.length - 1];
+  const headTask = ancestry.at(-1);
 
   return {
     headTask,

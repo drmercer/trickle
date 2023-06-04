@@ -14,7 +14,7 @@ import { ProjectLink } from "../ProjectLink";
 import { PlanPageContents } from "./plan/PlanPageContents";
 import { SelectedProjectProvider } from "../providers/SelectedProjectProvider";
 import { Project, ProjectId } from "../../types/project";
-import { useTaskAdd } from "../../db/hooks/task";
+import { useTaskAdd, useTaskUpdate } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
 import { NewTask, Task } from "../../types/task";
 import { defaultPlanningText } from "../../fn/task/planning";
@@ -37,7 +37,7 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
   const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
-  return <Card className={classList(s.card, s.focusTask, !!children && s.planning)} key={headTask._id} maxWidth={null}>
+  return <Card className={classList(s.card, s.focusTask, !!children && s.planning)} maxWidth={null}>
     <div className={s.focusTaskTitle} >
       <a href={link} target='_blank' rel='noreferrer'>
         <TaskText>{headTaskText}</TaskText>
@@ -63,11 +63,14 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
 interface ProjectCardProps {
   p: Project | null
   editPlan: () => void;
+  done?: () => void;
 }
 
-function ProjectCard({ p, editPlan }: ProjectCardProps) {
-  return <Card className={s.card} maxWidth={null}>
+// TODO move "edit" logic, "done" logic, and project lookup into this component - just pass in the task
+function ProjectCard({ p, done, editPlan }: ProjectCardProps) {
+  return <Card className={classList(s.card, s.projectCard)} maxWidth={null}>
     <span>{p ? stripLink(p.title) : 'My day'}</span>
+    {done && <Button onClick={done}>Done</Button>}
     <Button onClick={editPlan}>Edit plan</Button>
   </Card>
 }
@@ -82,6 +85,13 @@ export function FocusPage() {
   const addTask = useTaskAdd();
   const [headTaskCardWrapperRef] = useAutoAnimate();
   const [mainRef] = useAutoAnimate();
+  const taskUpdate = useTaskUpdate();
+  function completeTask(t: Task) {
+    taskUpdate({
+      _id: t._id,
+      complete: true,
+    });
+  }
 
   const completeHeadTask = useCompleteTask(headTask);
   const pip = usePipMode(headTask && stripLink(headTask.text), () => {
@@ -118,7 +128,7 @@ export function FocusPage() {
             Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
           </div>}
           {/* Focus mode */}
-          {headTask && !isPlanning && <div key='focus' className={s.focusTaskWrapper} ref={headTaskCardWrapperRef}>
+          {headTask && !isPlanning && <div key='focus-cards' className={s.focusTaskWrapper} ref={headTaskCardWrapperRef}>
             <ProjectCard p={null} editPlan={() => planProject(null)}></ProjectCard>
             {ancestry
               .filter(t => t !== headTask)
@@ -127,13 +137,13 @@ export function FocusPage() {
                 p: projectById(t.instanceOfProject)
               }))
               .map(({ t, p }) => (p &&
-                <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)}></ProjectCard>
+                <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)} done={() => completeTask(t)}></ProjectCard>
               ))
             }
-            <FocusTaskCard headTask={headTask} {...pip} />
+            <FocusTaskCard key={headTask._id} headTask={headTask} {...pip} />
           </div>}
           {/* Planning mode */}
-          {headTask && isPlanning && <div key='planning' className={s.focusTaskWrapper}>
+          {headTask && isPlanning && <div key='planning-card' className={s.focusTaskWrapper}>
             <FocusTaskCard headTask={headTask}>
               {isPlanning && <PlanPageContents />}
             </FocusTaskCard>

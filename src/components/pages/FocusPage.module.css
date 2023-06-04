@@ -22,10 +22,13 @@
   min-width: min(var(--focusTask-min-width, 250px), 80vw);
 }
 
-.focusTaskWrapper .card:not(.focusTask) {
+.projectCard {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+}
+
+.projectCard span {
+  flex-grow: 1;
 }
 
 .focusTask.planning {

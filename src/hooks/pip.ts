@@ -154,6 +154,8 @@ export function usePipMode(text: string | undefined, next?: () => void) {
       return;
     }
 
+    console.log(`PIP text changed(?) to '${text}'`, { text });
+
     if (text) {
       ctx.fillStyle = styleRef.current.bg;
       ctx.fillRect(0, 0, Width, Height);

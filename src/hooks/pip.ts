@@ -34,18 +34,28 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   }
 }
 
+interface PipData {
+  ctx?: CanvasRenderingContext2D
+  style: {
+    bg: string
+    text: string
+  }
+  track?: CanvasCaptureMediaStreamTrack
+  vid?: HTMLVideoElement
+}
+
 export function usePipMode(text: string | undefined, next?: () => void) {
-  const ctxRef = useRef<CanvasRenderingContext2D | null>(null)
-  const styleRef = useRef({
-    bg: 'white',
-    text: 'black',
-  })
-  const trackRef = useRef<CanvasCaptureMediaStreamTrack | null>(null);
-  const vidRef = useRef<HTMLVideoElement | null>(null)
+  const ref = useRef<PipData>({
+    style: {
+      bg: 'white',
+      text: 'black',
+    },
+  });
 
   const [pipActive, setActive] = useState(false);
 
   useEffect(() => {
+    const data = ref.current;
     const canvas = document.createElement('canvas');
     canvas.style.display = 'none';
     // attempt to improve render quality
@@ -58,11 +68,11 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     if (!ctx) {
       throw new Error('getContext returned null');
     }
-    ctxRef.current = ctx;
+    data.ctx = ctx;
 
     // initialize styles
     const style = getComputedStyle(canvas);
-    styleRef.current = {
+    data.style = {
       bg: style.getPropertyValue('--color-bg-3'),
       text: style.getPropertyValue('--color-text'),
     };
@@ -77,8 +87,8 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     document.body.appendChild(vid);
     const stream = canvas.captureStream();
     vid.srcObject = stream;
-    trackRef.current = stream.getTracks().find(isInstanceOf(CanvasCaptureMediaStreamTrack)) ?? null;
-    vidRef.current = vid;
+    data.track = stream.getTracks().find(isInstanceOf(CanvasCaptureMediaStreamTrack)) ?? undefined;
+    data.vid = vid;
 
     vid.onleavepictureinpicture = () => {
       vid.pause();
@@ -88,9 +98,9 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     return () => {
       canvas.remove();
       vid.remove();
-      ctxRef.current = null;
-      trackRef.current = null;
-      vidRef.current = null;
+      data.ctx = undefined;
+      data.track = undefined;
+      data.vid = undefined;
       // Exit PIP if needed
       navigator.mediaSession.playbackState = 'none';
       if (document.pictureInPictureElement) {
@@ -124,14 +134,14 @@ export function usePipMode(text: string | undefined, next?: () => void) {
   }, [next]);
 
   const startPip = useCallback((enabled: boolean = true) => {
-    const vid = vidRef.current;
+    const vid = ref.current.vid;
     if (!vid) {
       return;
     }
     if (enabled) {
       navigator.mediaSession.playbackState = 'playing';
       Promise.resolve()
-        .then(() => trackRef.current?.requestFrame())
+        .then(() => ref.current.track?.requestFrame())
         .then(() => vid.play())
         .then(() => vid.requestPictureInPicture())
         .then(() => setActive(true))
@@ -149,7 +159,7 @@ export function usePipMode(text: string | undefined, next?: () => void) {
   }, []);
 
   useEffect(() => {
-    const ctx = ctxRef.current;
+    const ctx = ref.current.ctx;
     if (!ctx) {
       return;
     }
@@ -157,9 +167,9 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     console.log(`PIP text changed(?) to '${text}'`, { text });
 
     if (text) {
-      ctx.fillStyle = styleRef.current.bg;
+      ctx.fillStyle = ref.current.style.bg;
       ctx.fillRect(0, 0, Width, Height);
-      ctx.fillStyle = styleRef.current.text;
+      ctx.fillStyle = ref.current.style.text;
       wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
     } else {
       startPip(false);

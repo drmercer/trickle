@@ -10,7 +10,7 @@
   ],
   "theme_color": "#09819f",
   "background_color": "#fff",
-  "start_url": ".",
+  "start_url": "/app",
   "id": "/",
   "display": "standalone",
   "orientation": "portrait"

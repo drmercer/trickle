@@ -1,0 +1,20 @@
+.Index {
+  text-align: center;
+}
+
+.above {
+  position: relative;
+  min-height: 100vh;
+  padding: 20vmin;
+}
+
+.above .img {
+  object-fit: cover;
+  z-index: -1;
+}
+
+.below {
+  padding: 2em;
+  background-color: var(--color-accent);
+  color: var(--color-bg);
+}

@@ -1,15 +1,16 @@
 import { Link } from "./ui/Link";
 import svg from '../svg/layered-waves-haikei.svg';
 import Image from "next/image";
+import s from './Index.module.css';
 
 export function Index() {
-  return <div style={{ textAlign: 'center' }}>
+  return <div className={s.Index}>
     {/* Above the fold */}
-    <div style={{ position: 'relative', minHeight: '100vh', padding: '20vmin' }}>
+    <div className={s.above}>
       {/* Background: waves */}
       <Image
         fill
-        style={{ objectFit: 'cover', zIndex: -1 }}
+        className={s.img}
         src={svg}
         alt="Background image: ocean waves" />
       {/* Page contents */}
@@ -25,8 +26,8 @@ export function Index() {
 
     </div>
     {/* Below the fold */}
-    <div style={{ padding: 1, backgroundColor: 'var(--color-accent)', color: 'var(--color-bg)' }}>
-      <p>Built by Dan Mercer</p>
+    <div className={s.below}>
+      Built by Dan Mercer
     </div>
   </div>
 }

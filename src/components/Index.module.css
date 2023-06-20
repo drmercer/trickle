@@ -6,6 +6,14 @@
   position: relative;
   min-height: 100vh;
   padding: 20vmin;
+  background: url('../svg/layered-waves-haikei.svg') no-repeat center center;
+  background-size: cover;
+}
+
+@media (prefers-color-scheme: dark) {
+  .above {
+    background-image: none;
+  }
 }
 
 .above .img {

@@ -127,19 +127,22 @@ export function FocusPage() {
             Nothing left in your plan - <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
           </div>}
           {/* Focus mode */}
-          {headTask && !isPlanning && <div key='focus-cards' className={s.focusTaskWrapper} ref={headTaskCardWrapperRef}>
-            <ProjectCard p={null} editPlan={() => planProject(null)}></ProjectCard>
-            {ancestry
-              .filter(t => t !== headTask)
-              .map(t => ({
-                t,
-                p: projectById(t.instanceOfProject)
-              }))
-              .map(({ t, p }) => (p &&
-                <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)} done={() => completeTask(t)}></ProjectCard>
-              ))
-            }
-            <FocusTaskCard key={headTask._id} headTask={headTask} {...pip} />
+          {headTask && !isPlanning && <div key='focus-cards' className={s.focusTaskWrapper}>
+            {/* Extra div because AutoAnimate doesn't like immediately nested refs */}
+            <div ref={headTaskCardWrapperRef}>
+              <ProjectCard p={null} editPlan={() => planProject(null)}></ProjectCard>
+              {ancestry
+                .filter(t => t !== headTask)
+                .map(t => ({
+                  t,
+                  p: projectById(t.instanceOfProject)
+                }))
+                .map(({ t, p }) => (p &&
+                  <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)} done={() => completeTask(t)}></ProjectCard>
+                ))
+              }
+              <FocusTaskCard key={headTask._id} headTask={headTask} {...pip} />
+            </div>
           </div>}
           {/* Planning mode */}
           {headTask && isPlanning && <div key='planning-card' className={s.focusTaskWrapper}>

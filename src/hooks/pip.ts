@@ -42,6 +42,24 @@ interface PipData {
   }
   track?: CanvasCaptureMediaStreamTrack
   vid?: HTMLVideoElement
+  text?: string
+}
+
+function drawText(data: PipData): void {
+  const ctx = data.ctx;
+  if (!ctx) {
+    console.warn('No drawing context!');
+    return;
+  }
+  const text = data.text ?? 'error :(';
+  if (!data.text) {
+    console.warn('No text to draw!');
+  }
+
+  ctx.fillStyle = data.style.bg;
+  ctx.fillRect(0, 0, Width, Height);
+  ctx.fillStyle = data.style.text;
+  wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
 }
 
 export function usePipMode(text: string | undefined, next?: () => void) {
@@ -139,6 +157,7 @@ export function usePipMode(text: string | undefined, next?: () => void) {
       return;
     }
     if (enabled) {
+      drawText(ref.current);
       navigator.mediaSession.playbackState = 'playing';
       Promise.resolve()
         .then(() => ref.current.track?.requestFrame())
@@ -167,10 +186,8 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     console.log(`PIP text changed(?) to '${text}'`, { text });
 
     if (text) {
-      ctx.fillStyle = ref.current.style.bg;
-      ctx.fillRect(0, 0, Width, Height);
-      ctx.fillStyle = ref.current.style.text;
-      wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
+      ref.current.text = text;
+      drawText(ref.current);
     } else {
       startPip(false);
     }

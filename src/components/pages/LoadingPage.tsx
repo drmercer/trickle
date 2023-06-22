@@ -1,17 +1,19 @@
 import { useDebug } from "../../hooks/debug";
 import { StandardLayout } from "../layouts/StandardLayout";
+import s from './LoadingPage.module.css';
 
 export interface LoadingPageProps {
   why: string
 }
 
 export function LoadingPage({ why }: LoadingPageProps) {
+  const debug = useDebug();
   return <StandardLayout>
-    <p>
+    <div className={s.loading}>
       Loading...
-    </p>
-    <aside>
+    </div>
+    {debug && <aside>
       ({why} ...)
-    </aside>
+    </aside>}
   </StandardLayout>
 }

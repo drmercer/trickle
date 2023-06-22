@@ -70,8 +70,8 @@ interface ProjectCardProps {
 function ProjectCard({ p, done, editPlan }: ProjectCardProps) {
   return <Card className={classList(s.card, s.projectCard)} maxWidth={null}>
     <span>{p ? stripLink(p.title) : 'My day'}</span>
-    {done && <Button onClick={done}>Done</Button>}
-    <Button onClick={editPlan}>Edit plan</Button>
+    {done && <Button onClick={done}>Done for now</Button>}
+    <Button onClick={editPlan}>Edit</Button>
   </Card>
 }
 

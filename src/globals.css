@@ -50,15 +50,4 @@ body [data-reach-combobox-option]:hover {
   --color-appbar-text: white;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    /* IMPORTANT: number = depth  */
-    --color-bg: hsl(192deg 40% 45%);
-    --color-bg-1: hsl(192deg 40% 40%);
-    --color-bg-2: hsl(192deg 40% 20%);
-    --color-bg-3: black;
-    --color-text: white;
-    --color-accent: hsl(192deg 90% 45%);
-    --color-alert: hsl(0, 100%, 60%);
-  }
-}
+/* Dark mode colors are in DarkModeProvider.module.css */

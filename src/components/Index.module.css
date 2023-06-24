@@ -10,12 +10,6 @@
   background-size: cover;
 }
 
-@media (prefers-color-scheme: dark) {
-  .above {
-    background-image: none;
-  }
-}
-
 .above .img {
   object-fit: cover;
   z-index: -1;

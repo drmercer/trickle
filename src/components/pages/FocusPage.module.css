@@ -22,16 +22,20 @@
   min-width: min(var(--focusTask-min-width, 250px), 80vw);
 }
 
-.projectCard {
+.projectCard details {
   display: flex;
   align-items: center;
 }
 
-.projectCard span {
+.projectCard summary {
   flex-grow: 1;
 }
 
-.projectCard * + * {
+.projectCard .buttons {
+  margin-top: 5px;
+}
+
+.projectCard .buttons * + * {
   margin-left: 5px;
 }
 

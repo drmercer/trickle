@@ -69,9 +69,14 @@ interface ProjectCardProps {
 // TODO move "edit" logic, "done" logic, and project lookup into this component - just pass in the task
 function ProjectCard({ p, done, editPlan }: ProjectCardProps) {
   return <Card className={classList(s.card, s.projectCard)} maxWidth={null}>
-    <span>{p ? stripLink(p.title) : 'My day'}</span>
-    {done && <Button onClick={done}>Done for now</Button>}
-    <Button onClick={editPlan}>Edit</Button>
+    {/* TODO replace <details> with custom disclosure so I can use autoAnimate - https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/ */}
+    <details>
+      <summary>{p ? stripLink(p.title) : 'My day'}</summary>
+      <div className={s.buttons}>
+        <Button onClick={editPlan}>Edit</Button>
+        {done && <Button onClick={done}>Done for now</Button>}
+      </div>
+    </details>
   </Card>
 }
 

@@ -149,10 +149,11 @@ export function usePipMode(text: string | undefined, next?: () => void) {
       }
     }
     return () => {
-      try {
-        navigator.mediaSession.setActionHandler("nexttrack", null);
-        navigator.mediaSession.setActionHandler("nextslide" as any, null);
-      } catch { }
+      // Commented out because sometimes the button disappears and idk why
+      // try {
+      //   navigator.mediaSession.setActionHandler("nexttrack", null);
+      //   navigator.mediaSession.setActionHandler("nextslide" as any, null);
+      // } catch { }
     }
   }, [next]);
 

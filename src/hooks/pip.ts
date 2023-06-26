@@ -60,6 +60,11 @@ function drawText(data: PipData): void {
   ctx.fillRect(0, 0, Width, Height);
   ctx.fillStyle = data.style.text;
   wrapText(ctx, text, Width / 2, Height / 2, Width - 100, FontSize * 1.1);
+  try {
+    data.track?.requestFrame();
+  } catch (err) {
+    console.warn('Failed to request frame', err);
+  }
 }
 
 export function usePipMode(text: string | undefined, next?: () => void) {

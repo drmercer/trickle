@@ -6,7 +6,8 @@ import { useShowAlert } from "../providers/AlertsProvider";
 import { Button } from "../ui/Button";
 import { Input } from "../ui/Input";
 import { ApiConnection, IcalConnection, isApiConnection, isIcalConnection } from "../../types/connection";
-import { useAction } from "../../../convex/_generated/react";
+import { useAction } from "convex/react";
+import { api } from "../../../convex/_generated/api";
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -22,7 +23,7 @@ export function ConnectionsPage() {
   const connections = useConnectionsList();
   const addNewConnection = useConnectionAdd();
   const revokeConnection = useConnectionRevoke();
-  const importIcal = useAction('connection/ical/import');
+  const importIcal = useAction(api.connection.ical.import.default);
 
   const [newConnectionName, setNewConnectionName] = useState('');
   const [icalUrl, setIcalUrl] = useState('');

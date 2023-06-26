@@ -5,9 +5,12 @@ import { Doc, Id } from '../_generated/dataModel';
 import { MutationCtx, mutation } from "../_generated/server";
 import { niceIdFromConvexId } from '../../src/utils/convex';
 
-type P = { t: NewTask }
+type P = { t?: NewTask }
 
 export default mutation(withAuth<TaskId, MutationCtx, P>(async ({ db, user, connection }, { t }) => {
+  if (!t) { // TODO use schema validation to not need this
+    throw new Error('No NewTask provided');
+  }
   const ownerId = connection?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');

@@ -42,26 +42,26 @@ export interface TrickleAuthParams {
   apiKey?: string;
 }
 
-export type MaybeAuthParams = Partial<TrickleAuthParams> | undefined;
+export type MaybeAuthParams = Partial<TrickleAuthParams>;
 
 /**
  * Accepts connection or user auth
  */
-export function withAuth<T, C extends Ctx, P extends FunctionArgs>(
+export function withAuth<T, C extends Ctx, P extends Record<string, any> = {}>(
   f: (params: C & TrickleAuth, args: P) => Promise<T>,
-): (ctx: C, args: P & MaybeAuthParams) => Promise<T> {
-  return async (ctx: C, args: P & MaybeAuthParams) => {
+): (ctx: C, args?: P & MaybeAuthParams) => Promise<T> {
+  return async (ctx: C, args?: P & MaybeAuthParams) => {
     const apiKey = args?.apiKey;
     const connection = apiKey ? await findApiConnection(ctx.db, apiKey) : undefined;
     const user = apiKey ? undefined : await maybeGetAuthUser(ctx);
-    return await f({ ...ctx, user, connection }, args);
+    return await f({ ...ctx, user, connection }, (args || {}) as any);
   };
 }
 
 /**
  * Accepts only user auth (no connection auth allowed)
  */
-export function withAuthUser<T, C extends Ctx, P extends FunctionArgs = {}>(
+export function withAuthUser<T, C extends Ctx, P extends Record<string, any> = {}>(
   f: (params: C & TrickleAuth & { user: User }, args: P) => Promise<T>,
 ): (ctx: C, args: P) => Promise<T> {
   const fn = withAuth<T, C, P>(async (ctx, args) => {
@@ -69,7 +69,7 @@ export function withAuthUser<T, C extends Ctx, P extends FunctionArgs = {}>(
     if (!user) {
       throw new Error('Not authenticated - user required');
     }
-    return await f({ ...ctx, user }, args);
+    return await f({ ...ctx, user }, (args || {}) as any);
   });
   return (ctx, args) => fn(ctx, args);
 }

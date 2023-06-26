@@ -13,7 +13,7 @@ export default mutation(withAuthUser<void, MutationCtx, P>(async ({ db, user }, 
   const userId = user._id;
   if (!c) {
     console.error('Connection not found:', id);
-  } else if (!c.ownerId.equals(userId)) {
+  } else if (c.ownerId !== userId) {
     console.error('Connection not owned by user', { id, userId });
   } else {
     db.delete(c._id);

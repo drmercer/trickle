@@ -1,17 +1,18 @@
 import { applyUpdates, newTask, NewTask, newTempTaskId, sortByDisplayOrder, Task, TaskId, TaskUpdate } from '../../types/task';
-import { useMutation, useQuery } from '../../../convex/_generated/react';
 import { createContext, useCallback, useContext, useRef } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import { Project } from '../../types/project';
 import { TrickleAuthParams } from '../../../convex/util/auth';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
 const TaskIdMapContext = createContext(new Map<TaskId, TaskId>());
 
 export function useTaskList(): [Task[], Project[]] | undefined {
-  return useQuery('task/list', {});
+  return useQuery(api.task.list.default, {});
 }
 
 export function useStableKeyGetter(): (tid: TaskId) => string {
@@ -24,11 +25,14 @@ export function useStableKeyGetter(): (tid: TaskId) => string {
 export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
   const tempIds = useRef<TaskId[]>([]);
-  const f = useMutation('task/add').withOptimisticUpdate((localStore, args) => {
+  const f = useMutation(api.task.add.default).withOptimisticUpdate((localStore, args: { t?: NewTask }) => {
     const tempId = newTempTaskId();
     tempIds.current.push(tempId);
     const { t } = args;
-    transformQueryIfLoaded(localStore, 'task/list', {}, ([currentList, currentProjects]): [Task[], Project[]] => {
+    if (!t) {
+      throw new Error('NewTask not provided!');
+    }
+    transformQueryIfLoaded(localStore, api.task.list.default, {}, ([currentList, currentProjects]): [Task[], Project[]] => {
       const tasks = [
         ...currentList,
         {
@@ -57,9 +61,9 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
-  const mutation = useMutation('task/update').withOptimisticUpdate((localStore, args) => {
+  const mutation = useMutation(api.task.update.default).withOptimisticUpdate((localStore, args) => {
     if (args.updates.length) {
-      transformQueryIfLoaded(localStore, 'task/list', {}, ([currentList, currentProjects]) => [
+      transformQueryIfLoaded(localStore, api.task.list.default, {}, ([currentList, currentProjects]): [Task[], Project[]] => [
         applyUpdates(currentList, args.updates),
         currentProjects,
       ]);

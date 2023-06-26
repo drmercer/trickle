@@ -4,9 +4,12 @@ import { MutationCtx, mutation } from "../_generated/server";
 import { withAuth } from "../util/auth";
 import { deflateNewProject } from "../util/convexproject";
 
-type P = { p: NewProject }
+type P = { p?: NewProject }
 
 export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, connection }, { p }) => {
+  if (!p) { // TODO use schema validation to not need this
+    throw new Error('No NewProject provided');
+  }
   const ownerId = connection?.ownerId ?? user?._id;
   if (!ownerId) {
     throw new Error('Not authenticated');

@@ -2,17 +2,17 @@ import { createContext, ReactNode, useEffect, useState } from "react";
 import { ConvexReactClient, useConvexAuth } from 'convex/react'
 import { ConvexProviderWithAuth0 } from 'convex/react-auth0';
 import { Auth0Provider } from "@auth0/auth0-react";
-import { API } from "../../../convex/_generated/api";
 import { AlertsProvider } from "./AlertsProvider";
 import { User } from "../../types/user";
 import { SavingStateProvider } from "./SavingStateProvider";
 import { RouterSelectedProjectProvider } from "./SelectedProjectProvider";
+import { api } from "../../../convex/_generated/api";
 
 export interface AppProvidersProps {
   children: ReactNode
 }
 
-const convex = new ConvexReactClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!, {
+const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!, {
   // To help with debugging auth problems if they still happen
   verbose: true,
 });
@@ -59,7 +59,7 @@ function ConvexUserProvider({ children }: ConvexUserProviderProps) {
   useEffect(() => {
     console.log('useConvexAuth() is', { isAuthenticated, isLoading });
     if (isAuthenticated && !isLoading) {
-      convex.mutation('user/create')
+      convex.mutation(api.user.create.default)
         .then((convexUser) => {
           console.log('Retrieved user record from Convex database');
           setConvexUser(convexUser);

@@ -1,16 +1,17 @@
 import { ConnectionId, NewConnection } from '../../types/connection';
-import { useMutation, useQuery } from "../../../convex/_generated/react";
 import { Connection } from "../../types/connection";
 import { useCallback } from 'react';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
+import { useMutation, useQuery } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
 
 
 export function useConnectionsList(): Connection[] | undefined {
-  return useQuery('connection/list', {});
+  return useQuery(api.connection.list.default, {});
 }
 
 export function useConnectionAdd(): (params: NewConnection) => Promise<unknown> {
-  const m = useMutation('connection/add');
+  const m = useMutation(api.connection.add.default);
   return useWithSavingState(
     useCallback((params: NewConnection) => {
       return m({ params });
@@ -19,7 +20,7 @@ export function useConnectionAdd(): (params: NewConnection) => Promise<unknown> 
 }
 
 export function useConnectionRevoke(): (id: ConnectionId) => Promise<unknown> {
-  const m = useMutation('connection/revoke');
+  const m = useMutation(api.connection.revoke.default);
   return useWithSavingState(
     useCallback((id: ConnectionId) => {
       return m({ id });

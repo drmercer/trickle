@@ -1,5 +1,5 @@
 import { ConvexHttpClient } from 'convex/browser';
-import { API } from '../../convex/_generated/api';
+import { api } from '../../convex/_generated/api';
 import { apiHandler } from '../../src/backend/apihandler';
 import { stripLink } from '../../src/fn/task/link';
 import { tasksStore } from '../../src/fn/task/store';
@@ -19,9 +19,9 @@ export interface BangleData {
 }
 
 export default apiHandler<{}, BangleData>(async ({ apiKey }) => {
-  const convex = new ConvexHttpClient<API>(process.env.NEXT_PUBLIC_CONVEX_URL!);
+  const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
   const [tasks, projects] = await convex.query(
-    'task/list',
+    api.task.list.default,
     { apiKey },
   );
   const cleanTasks = tasks

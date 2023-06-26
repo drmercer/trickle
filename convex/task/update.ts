@@ -11,7 +11,7 @@ export default mutation(withAuthUser<void, MutationCtx, P>(async ({ db, user }, 
     const tid = niceIdToConvexId('tasks', _id);
     const t = await db.get(tid);
     const ownerId = user._id;
-    if (!t || !t.ownerId.equals(ownerId)) {
+    if (!t || t.ownerId !== ownerId) {
       throw new Error('Task not found ' + tid);
     }
     const orig: Task = inflateTask(t);

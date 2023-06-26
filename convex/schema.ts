@@ -1,4 +1,4 @@
-import { defineSchema, defineTable } from "convex/schema";
+import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
 export default defineSchema({
@@ -24,18 +24,20 @@ export default defineSchema({
     complete: v.optional(v.boolean()),
     displayOrder: v.union(v.null(), v.number()),
     ownerId: v.id("users"),
-    projectId: v.union(v.id("projects"), v.null()),
-    instanceOfProject: v.union(v.id("projects"), v.null()),
+    projectId: v.optional(v.union(v.id("projects"), v.null())),
+    instanceOfProject: v.optional(v.union(v.id("projects"), v.null())),
     text: v.string(),
     urgentAt: v.union(v.null(), v.number()),
-    special: v.union(
+    special: v.optional(v.union(
       v.null(),
       v.object({
         type: v.literal('planning'),
         project: v.union(v.id('projects'), v.null()),
       }),
       // TODO calendar, system message, from extension, from email, etc.
-    ),
+    )),
+    // NOT USED ANYMORE but needed for schema validation
+    parentId: v.optional(v.union(v.null(), v.id('tasks'))),
   })
     .index('by_owner', ['ownerId', 'complete']),
 

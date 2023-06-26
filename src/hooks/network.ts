@@ -1,8 +1,6 @@
 import { useAuth0 } from "@auth0/auth0-react";
-import { ConvexReactClient, useConvexAuth } from "convex/react";
+import { ConvexReactClient, useConvex, useConvexAuth } from "convex/react";
 import { useEffect, useState } from "react";
-import { API } from "../../convex/_generated/api";
-import { useConvex } from "../../convex/_generated/react";
 import { useSavingState } from "../components/providers/SavingStateProvider";
 
 export interface NetworkState {
@@ -25,7 +23,7 @@ export interface NetworkState {
   }
 }
 
-function pollNetworkState(convex: ConvexReactClient<API>) {
+function pollNetworkState(convex: ConvexReactClient) {
   const polled: NetworkState['polled'] = {
     connectionState: convex.connectionState(),
     onLine: navigator.onLine,

@@ -1,6 +1,7 @@
 "use node";
 import { v } from "convex/values";
 import { isIcalConnection } from "../../../src/types/connection";
+import { api } from "../../_generated/api";
 import { action } from "../../_generated/server";
 import { getEvents } from '../../../src/fn/ical/ical';
 import { NewTask } from "../../../src/types/task";
@@ -12,7 +13,7 @@ export default action({
     connectionId: v.string(),
   },
   async handler({ runQuery, runMutation }, { connectionId }) {
-    const connections = await runQuery('connection/list', {});
+    const connections = await runQuery(api.connection.list.default, {});
     const c = connections.find(c => c.id === connectionId);
     if (!c || !isIcalConnection(c)) {
       throw new Error(`Ical connection '${connectionId}' not found`);
@@ -26,7 +27,7 @@ export default action({
         text: icalEvent.summary,
         urgentAt: icalEvent.start.getTime(),
       }
-      await runMutation('task/add', { t });
+      await runMutation(api.task.add.default, { t });
     }
 
     return icalEvents.length;

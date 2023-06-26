@@ -1,5 +1,7 @@
 /**
  * Eventually, this file should only be depended on by Convex code!
+ *
+ * TODO remove this file now that Convex uses branded strings too :D
  */
 
 import { Id, TableNames } from "../../convex/_generated/dataModel";
@@ -13,5 +15,5 @@ export function niceIdFromConvexId<T extends TableNames>(id: Id<T> | string): Ni
 }
 
 export function niceIdToConvexId<T extends TableNames>(tableName: T, id: NiceId<T>): Id<T> {
-  return new Id<T>(tableName, id);
+  return String(id) as Id<T>;
 }

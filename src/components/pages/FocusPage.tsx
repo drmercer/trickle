@@ -49,8 +49,8 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
     <div className={s.focusTaskFooter}>
       <TaskQuickActionsBar t={headTask} />
       {startPip && (!pipActive ?
-        <Button onClick={() => startPip(true)}>PIP mode</Button> :
-        <Button onClick={() => startPip(false)}>Exit PIP mode</Button>)}
+        <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
+        <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
       {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
     </div>
     {children && <>

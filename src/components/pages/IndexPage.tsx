@@ -1,5 +1,5 @@
-import { Link } from "./ui/Link";
-import s from './Index.module.css';
+import { Link } from "../ui/Link";
+import s from './IndexPage.module.css';
 
 export function Index() {
   return <div className={s.Index}>

@@ -3,14 +3,16 @@ import s from './Input.module.css';
 import { forwardRef } from "react";
 
 export interface InputProps extends InputHTMLAttributes<HTMLInputElement> {
-  // nothing here yet
+  onFocusChange?: (isFocused: boolean) => void
 }
 
 export const Input = forwardRef<
   HTMLInputElement,
   InputProps
->(function Input(props, ref) {
+  >(function Input({ onFocusChange, ...props }, ref) {
   return <input
+    onFocus={onFocusChange && (() => onFocusChange(true))}
+    onBlur={onFocusChange && (() => onFocusChange(false))}
     {...props}
     ref={ref}
     className={`${s.Input} ${props.className}`}

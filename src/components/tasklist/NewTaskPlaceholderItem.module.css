@@ -1,10 +1,9 @@
 .NewTaskPlaceholderItem {
   display: flex;
+  align-items: flex-start;
   border: 2px dashed var(--color-accent);
   border-radius: 5px;
   padding: 5px;
-  /* align drag handle with other tasks */
-  padding-right: 8px;
 }
 
 .NewTaskPlaceholderItem > * {
@@ -17,4 +16,10 @@
 
 .NewTaskPlaceholderItem .input {
   flex-grow: 1;
+}
+
+.NewTaskPlaceholderItem .handle {
+  /* Align with other tasks based on Input padding+border */
+  padding-top: 5px;
+  padding-right: 3px;
 }

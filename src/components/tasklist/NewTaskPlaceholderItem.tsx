@@ -1,9 +1,7 @@
-import { ReactNode, useState } from "react";
-import { Input } from "../ui/Input";
+import { ReactNode } from "react";
 import s from './NewTaskPlaceholderItem.module.css';
 import { NewTask } from "../../types/task";
-import { parseUserDate } from "../../utils/userdate";
-import { useShowAlert } from "../providers/AlertsProvider";
+import { NewTaskInput } from "../newtask/NewTaskInput";
 
 export interface NewTaskPlaceholderItemProps {
   dragHandle: ReactNode
@@ -11,56 +9,10 @@ export interface NewTaskPlaceholderItemProps {
 }
 
 export function NewTaskPlaceholderItem({ dragHandle, addTask }: NewTaskPlaceholderItemProps) {
-  const [newTaskText, setNewTaskText] = useState('');
-  const showAlert = useShowAlert();
-
-  async function submit(): Promise<boolean> {
-    const text = newTaskText;
-    if (text === 'throw an error please') {
-      throw new Error('test error because user said to');
-    }
-    if (!text) {
-      // Do nothing because no text
-      return true;
-    }
-    try {
-      if (text === 'fail please') {
-        throw new Error('test failure because user said to');
-      }
-      setNewTaskText('');
-      const urgentAt = parseUserDate(text)
-      await addTask({
-        text,
-        urgentAt: urgentAt?.getTime() ?? null,
-      });
-      showAlert(`Added activity`, 'success');
-      return true;
-    } catch (e) {
-      console.error(e);
-      showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error');
-      setNewTaskText(text);
-      return false;
-    }
-  }
-
   return <div className={s.NewTaskPlaceholderItem}>
-    <Input
-      className={s.input}
-      type="text"
-      // These two are intended to disable Brave for Android's password autofill bar
-      name="activityname"
-      autoComplete="off"
-      enterKeyHint="done"
-      value={newTaskText}
-      onInput={e => setNewTaskText(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          submit();
-          e.currentTarget.focus();
-        }
-      }}
-    />
-    {dragHandle}
+    <NewTaskInput className={s.input} addTask={addTask} />
+    <div className={s.handle}>
+      {dragHandle}
+    </div>
   </div>
 }

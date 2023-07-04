@@ -67,7 +67,7 @@ function drawText(data: PipData): void {
   }
 }
 
-export function usePipMode(text: string | undefined, next?: () => void) {
+export function usePipMode(text: string | undefined, projectName: string | undefined, next?: () => void) {
   const ref = useRef<PipData>({
     style: {
       bg: 'white',
@@ -194,11 +194,20 @@ export function usePipMode(text: string | undefined, next?: () => void) {
     if (text) {
       ref.current.text = text;
       drawText(ref.current);
+      try {
+        navigator.mediaSession.metadata = new MediaMetadata({
+          title: text,
+          album: projectName,
+          artist: 'Trickle',
+        });
+      } catch (err) {
+        console.warn('Failed to set media metadata', err);
+      }
     } else {
       startPip(false);
     }
 
-  }, [startPip, text])
+  }, [projectName, startPip, text])
 
   return {
     startPip,

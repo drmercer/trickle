@@ -99,9 +99,13 @@ export function FocusPage() {
   }
 
   const completeHeadTask = useCompleteTask(headTask);
-  const pip = usePipMode(headTask && stripLink(headTask.text), () => {
-    completeHeadTask?.();
-  });
+  const pip = usePipMode(
+    headTask && stripLink(headTask.text),
+    headTask && projectById(headTask.projectId)?.title,
+    () => {
+      completeHeadTask?.();
+    },
+  );
 
   const planningProjectId = headTask?.special?.type === 'planning' ? headTask.special.project : undefined;
 

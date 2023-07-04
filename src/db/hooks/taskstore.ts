@@ -1,6 +1,6 @@
 import { useContext } from "react";
 import { TaskStoreContext } from "../../context/taskstore";
-import { headTaskAncestry } from "../../fn/task/parent";
+import { headTaskAncestryForStore } from "../../fn/task/parent";
 import { Task, TaskId, TasksStore } from "../../types/task";
 import { Project, ProjectId } from "../../types/project";
 
@@ -35,17 +35,7 @@ export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
 }
 
 export function useHeadTask() {
-  const { byId, byProject } = useTaskStore();
-  const ancestry = headTaskAncestry(
-    tid => byId.get(tid)!,
-    p => byProject.get(p) ?? [],
-  );
-  const headTask = ancestry.at(-1);
-
-  return {
-    headTask,
-    ancestry,
-  }
+  return headTaskAncestryForStore(useTaskStore());
 }
 
 export function useProjectById(projectId: ProjectId): Project

@@ -1,21 +1,45 @@
 import { useState } from "react";
 import { useTaskAdd } from "../db/hooks/task";
-import { isPlanned, TaskId } from "../types/task";
+import { isPlanned, PlannedTask, TasksStore } from "../types/task";
 import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { parseUserDate } from "../utils/userdate";
 import { useShowAlert } from "./providers/AlertsProvider";
-import { useProjectById, useTasksByProject } from "../db/hooks/taskstore";
+import { useTaskStore } from "../db/hooks/taskstore";
 import { Button } from "./ui/Button";
 import { Input } from "./ui/Input";
 import ButtonStyles from './ui/Button.module.css';
 import { stripLink } from "../fn/task/link";
 import { ProjectId } from "../types/project";
+import { assertNever } from "../utils/assert";
+import { headTaskAncestryForStore } from "../fn/task/parent";
 
-export enum Priority {
+enum Priority {
   Next = 'next',
   PrioritizeNext = 'pnext',
   PrioritizeLater = 'plater',
+}
+
+function priorityToDisplayOrder(p: Priority, projectId: ProjectId | null, store: TasksStore): number | null {
+  const { byProject } = store;
+  const { ancestry } = headTaskAncestryForStore(store);
+  const activeProjects = new Set<ProjectId | null>([
+    ...ancestry.map(t => t.instanceOfProject),
+    null, // root project is always active
+  ]);
+  const siblings: PlannedTask[] = byProject.get(projectId)?.filter(isPlanned) ?? [];
+
+  switch (p) {
+    case Priority.Next:
+      // If that project is currently active, put the new task *after* the active task (don't interrupt the user)
+      const index = activeProjects.has(projectId) ? 1 : 0;
+      return getDisplayOrderForMovingToIdx(siblings, index);
+    case Priority.PrioritizeNext:
+    case Priority.PrioritizeLater:
+      return null;
+    default:
+      assertNever(p);
+  }
 }
 
 export interface AddTaskProps {
@@ -24,13 +48,12 @@ export interface AddTaskProps {
 
 export function AddTaskView({ onTaskAdded }: AddTaskProps) {
 
+  const taskStore = useTaskStore();
   const [newTaskText, setNewTaskText] = useState('');
   // TODO build TaskSelect but for Projects
   const [projectId, _setProjectId] = useState<ProjectId | null>(null);
   const [priority, setPriority] = useState(Priority.PrioritizeLater);
   const showAlert = useShowAlert();
-
-  const project = useProjectById(projectId);
 
   const addTask = useTaskAdd();
 
@@ -43,13 +66,14 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
       // Do nothing because no text
       return true;
     }
+    const project = taskStore.projects.find(p => p.id === projectId);
+    const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
     try {
       if (text === 'fail please') {
         throw new Error('test failure because user said to');
       }
       setNewTaskText('');
       const urgentAt = parseUserDate(text);
-      const displayOrder = null; // TODO priority input
       await addTask({
         text,
         displayOrder,
@@ -105,7 +129,6 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
     </div>} */}
     <div>
       <select
-        disabled
         className={`${ButtonStyles.Button} ${s.select}`}
         defaultValue={priority}
         onChange={e => setPriority(e.currentTarget.value as Priority)}

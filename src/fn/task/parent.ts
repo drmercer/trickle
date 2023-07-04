@@ -1,5 +1,5 @@
 import { Project, ProjectId } from "../../types/project";
-import { isPlanned, PlannedTask, Task, TaskId } from "../../types/task";
+import { isPlanned, PlannedTask, Task, TaskId, TasksStore } from "../../types/task";
 
 export function headTaskAncestry(
   byId: (tid: TaskId) => Task,
@@ -23,6 +23,20 @@ export function headTaskAncestry(
     }
   }
   return getFirstDescendants(null);
+}
+
+export function headTaskAncestryForStore(store: TasksStore) {
+  const { byId, byProject } = store;
+  const ancestry = headTaskAncestry(
+    tid => byId.get(tid)!,
+    p => byProject.get(p) ?? [],
+  );
+  const headTask = ancestry.at(-1);
+
+  return {
+    headTask,
+    ancestry,
+  }
 }
 
 /**

@@ -3,10 +3,12 @@ import { HasIdAndDisplayOrder, getDisplayOrderForMovingToIdx } from "../fn/task/
 import { NewTask, PlannedTask, TaskId, TaskUpdate } from "../types/task";
 import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlaceholder, nextPlaceholderDisplayOrder } from "../fn/task/newtaskplaceholder";
 import { partition } from "../fn/generic/array";
+import { ProjectId } from "../types/project";
 
 export interface UseNewTaskPlaceholderParams {
   showPlaceholder: boolean
-  tasks: PlannedTask[]
+  projectId: ProjectId | null
+  tasks: PlannedTask[] // TODO remove this and just look it up via projectId?
   updateTasks: (updates: TaskUpdate[]) => Promise<unknown>
   addTask: (params: NewTask) => Promise<unknown>
 }
@@ -14,10 +16,10 @@ export interface UseNewTaskPlaceholderParams {
 export interface NewTaskPlaceholderData {
   tasksAndPlaceholder: (PlannedTask | NewTaskPlaceholder)[]
   updateTasksAndPlaceholder: (updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]) => Promise<unknown>
-  addTaskAtPlaceholder: (t: Omit<NewTask, 'displayOrder'>) => Promise<unknown>
+  addTaskAtPlaceholder: (t: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
 }
 
-export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
+export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask, projectId }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
 
   const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => getDisplayOrderForMovingToIdx(tasks, tasks.length));
   const tasksWithPlaceholder = showPlaceholder
@@ -36,6 +38,7 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
     setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
     await addTask({
       ...t,
+      projectId,
       displayOrder: newTaskDisplayOrder,
     });
   }

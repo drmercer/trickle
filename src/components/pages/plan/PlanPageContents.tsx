@@ -6,7 +6,7 @@ import { useTasksByProject, useProjectById, useTaskStore } from "../../../db/hoo
 import { stripLink } from "../../../fn/task/link";
 import { sortByUrgentAt } from "../../../fn/task/urgent";
 import { useNewTaskPlaceholder } from "../../../hooks/placeholder";
-import { Project, ProjectId } from "../../../types/project";
+import { Project } from "../../../types/project";
 import { isPlanned, UrgentTask, isUnplanned, isUrgent, Task } from "../../../types/task";
 import { ProjectBreadcrumbs } from "../../ProjectBreadcrumbs";
 import { TaskList } from "../../tasklist/TaskList";
@@ -37,6 +37,7 @@ export function PlanPageContents({ }: PlanPageProps) {
 
   const newTaskPlaceholderData = useNewTaskPlaceholder({
     showPlaceholder: true,
+    projectId: projectId,
     tasks: planned,
     addTask,
     updateTasks,
@@ -45,7 +46,6 @@ export function PlanPageContents({ }: PlanPageProps) {
 
   function addProjectInstance(p: Project) {
     return addTaskAtPlaceholder({
-      projectId,
       text: p.title,
       instanceOfProject: p.id,
     });
@@ -73,7 +73,6 @@ export function PlanPageContents({ }: PlanPageProps) {
       {project?.title ? stripLink(project.title) : 'My day'}
     </h1>
     <TaskList
-      projectId={projectId}
       newTaskPlaceholderData={newTaskPlaceholderData}
       selectedTaskId={selectedTaskId}
       onSelectedChange={setTaskIsSelected}

@@ -3,16 +3,14 @@ import { Input } from "../ui/Input";
 import s from './NewTaskPlaceholderItem.module.css';
 import { NewTask } from "../../types/task";
 import { parseUserDate } from "../../utils/userdate";
-import { ProjectId } from "../../types/project";
 import { useShowAlert } from "../providers/AlertsProvider";
 
 export interface NewTaskPlaceholderItemProps {
   dragHandle: ReactNode
-  addTask: (newTask: Omit<NewTask, 'displayOrder'>) => void
-  projectId: ProjectId | null
+  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => void
 }
 
-export function NewTaskPlaceholderItem({ dragHandle, addTask, projectId }: NewTaskPlaceholderItemProps) {
+export function NewTaskPlaceholderItem({ dragHandle, addTask }: NewTaskPlaceholderItemProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const showAlert = useShowAlert();
 
@@ -34,7 +32,6 @@ export function NewTaskPlaceholderItem({ dragHandle, addTask, projectId }: NewTa
       await addTask({
         text,
         urgentAt: urgentAt?.getTime() ?? null,
-        projectId,
       });
       showAlert(`Added activity`, 'success');
       return true;

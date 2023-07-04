@@ -22,17 +22,15 @@ import { usePauseAnimationsWhile } from "../../hooks/animate";
 import { SortableListItem } from "./SortableListItem";
 import { NewTaskPlaceholderId, isPlaceholder } from "../../fn/task/newtaskplaceholder";
 import { NewTaskPlaceholderItem } from "./NewTaskPlaceholderItem";
-import { ProjectId } from "../../types/project";
 import { NewTaskPlaceholderData } from "../../hooks/placeholder";
 
 export interface TaskListProps {
-  projectId: ProjectId | null
   newTaskPlaceholderData: NewTaskPlaceholderData
   selectedTaskId?: string
   onSelectedChange?: (t: Task, newSelected: boolean) => void
 }
 
-export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderData, projectId }: TaskListProps) {
+export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderData }: TaskListProps) {
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
   const stableKey = useStableKeyGetter();
@@ -85,7 +83,7 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
               />
             </li> : <li key={t._id}>
               <SortableListItem id={t._id}>
-                  {dh => <NewTaskPlaceholderItem dragHandle={dh} projectId={projectId} addTask={addTaskAtPlaceholder} />}
+                  {dh => <NewTaskPlaceholderItem dragHandle={dh} addTask={addTaskAtPlaceholder} />}
               </SortableListItem>
             </li>
           )}

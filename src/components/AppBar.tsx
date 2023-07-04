@@ -5,7 +5,7 @@ import s from './AppBar.module.css';
 import { Button } from './ui/Button';
 import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
-import { AddTaskView } from './AddTaskView';
+import { AddTaskView } from './newtask/AddTaskView';
 
 export interface AppBarProps {
   // nothing here yet

@@ -1,19 +1,18 @@
 import { useState } from "react";
-import { useTaskAdd } from "../db/hooks/task";
-import { isPlanned, PlannedTask, TasksStore } from "../types/task";
-import { getDisplayOrderForMovingToIdx } from "../fn/task/plan";
+import { useTaskAdd } from "../../db/hooks/task";
+import { isPlanned, PlannedTask, TasksStore } from "../../types/task";
+import { getDisplayOrderForMovingToIdx } from "../../fn/task/plan";
 import s from './AddTaskView.module.css';
-import { parseUserDate } from "../utils/userdate";
-import { useShowAlert } from "./providers/AlertsProvider";
-import { useTaskStore } from "../db/hooks/taskstore";
-import { Button } from "./ui/Button";
-import { Input } from "./ui/Input";
-import ButtonStyles from './ui/Button.module.css';
-import { stripLink } from "../fn/task/link";
-import { ProjectId } from "../types/project";
-import { assertNever } from "../utils/assert";
-import { headTaskAncestryForStore } from "../fn/task/parent";
-import { tasksStore } from "../fn/task/store";
+import { parseUserDate } from "../../utils/userdate";
+import { useShowAlert } from "../providers/AlertsProvider";
+import { useTaskStore } from "../../db/hooks/taskstore";
+import { Button } from "../ui/Button";
+import { Input } from "../ui/Input";
+import ButtonStyles from '../ui/Button.module.css';
+import { stripLink } from "../../fn/task/link";
+import { ProjectId } from "../../types/project";
+import { assertNever } from "../../utils/assert";
+import { headTaskAncestryForStore } from "../../fn/task/parent";
 
 enum Priority {
   Next = 'next',

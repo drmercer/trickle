@@ -61,10 +61,11 @@ export function useTaskAdd(): (params: NewTask, authParams?: TrickleAuthParams) 
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
-  const mutation = useMutation(api.task.update.default).withOptimisticUpdate((localStore, args) => {
-    if (args.updates.length) {
+  const mutation = useMutation(api.task.update.default).withOptimisticUpdate((localStore, args?: { updates?: TaskUpdate[] }) => {
+    const updates = args?.updates;
+    if (updates && updates.length) {
       transformQueryIfLoaded(localStore, api.task.list.default, {}, ([currentList, currentProjects]): [Task[], Project[]] => [
-        applyUpdates(currentList, args.updates),
+        applyUpdates(currentList, updates),
         currentProjects,
       ]);
     }

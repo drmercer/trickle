@@ -4,12 +4,16 @@ import { apiHandler } from '../../src/backend/apihandler';
 import { stripLink } from '../../src/fn/task/link';
 import { tasksStore } from '../../src/fn/task/store';
 import { compactProjects, CompactProjectsByParent, compactTasksByProject, CompactTasksByProject } from '../../src/types/compacttask';
-import { isPlanned, isUrgent } from '../../src/types/task';
+import { isPlanned, isUrgent, TaskId } from '../../src/types/task';
+import { headIfArray } from '../../src/fn/generic/array';
+import { isTruthy } from '../../src/utils/guards';
 
 /*
 Example:
 
-curl -i http://localhost:3000/api/bangle?ak=API_KEY_HERE
+curl -i 'http://localhost:3000/api/bangle?ak=API_KEY_HERE'
+
+curl -i 'http://localhost:3000/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID_HERE'
 
 */
 
@@ -18,8 +22,26 @@ export interface BangleData {
   p: CompactProjectsByParent
 }
 
-export default apiHandler<{}, BangleData>(async ({ apiKey }) => {
+export default apiHandler<{}, BangleData>(async ({ apiKey, req }) => {
   const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+
+  const commands: string[][] | undefined = headIfArray(req.query['c'])
+    ?.split(',')
+    .map(s => s.split(':'));
+  if (commands) {
+    const completed: TaskId[] = commands
+      .map(([c, id]) => c === 'd' && id as TaskId)
+      .filter(isTruthy)
+
+    await convex.mutation(api.task.update.default, {
+      apiKey,
+      updates: completed.map(id => ({
+        _id: id,
+        complete: true,
+      })),
+    });
+  }
+
   const [tasks, projects] = await convex.query(
     api.task.list.default,
     { apiKey },

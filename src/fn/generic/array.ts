@@ -80,3 +80,11 @@ export function takeWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
   }
   return result;
 }
+
+export function headIfArray<T>(t: T[] | T | undefined): T | undefined {
+  if (Array.isArray(t)) {
+    return t[0];
+  } else {
+    return t;
+  }
+}

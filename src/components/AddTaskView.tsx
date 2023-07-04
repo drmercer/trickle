@@ -161,9 +161,9 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         defaultValue={priority}
         onChange={e => setPriority(e.currentTarget.value as Priority)}
       >
-        <option value={Priority.Next}>Priority: Do next</option>
-        <option value={Priority.PrioritizeNext}>Priority: Prioritize next</option>
-        <option value={Priority.PrioritizeLater}>Priority: Prioritize later</option>
+        <option value={Priority.Next}>Do next</option>
+        <option value={Priority.PrioritizeNext}>Sort next</option>
+        <option value={Priority.PrioritizeLater}>Sort later</option>
       </select>
       <Button className={s.submit} type="submit">
         Add activity

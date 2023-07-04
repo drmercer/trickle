@@ -20,7 +20,7 @@ export function AppBar({ }: AppBarProps) {
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>
     <span>
-      <Button compact invert onClick={() => setAtmVisible(true)}>Add a task</Button>
+      <Button compact invert onClick={() => setAtmVisible(true)}>Add for later</Button>
       &nbsp;
       {isDeveloper && <Link className={s.link} href='https://todoist.com/add?project_id=2301528574' target='_blank'>💬</Link>}
       <Link className={s.link} href='/app/user'>{email}</Link>
@@ -37,7 +37,7 @@ export function AppBar({ }: AppBarProps) {
       </details>
     </Modal>
     <Modal open={atmVisible} onEscape={() => setAtmVisible(false)}>
-      <AddTaskView prioritizeLater onTaskAdded={() => setAtmVisible(false)}></AddTaskView>
+      <AddTaskView onTaskAdded={() => setAtmVisible(false)}></AddTaskView>
     </Modal>
   </header>
 }

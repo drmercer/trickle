@@ -1,10 +1,14 @@
 .input {
-  min-width: min(300px, 60vw);
-  margin: 5px;
+  min-width: 100%;
+  margin-block: 5px;
 }
 
 .select {
-  margin: 5px;
+  margin-block: 5px;
+}
+
+.select, .submit {
+  min-height: 30px;
 }
 
 .submit {

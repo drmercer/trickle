@@ -20,7 +20,7 @@ enum Priority {
   PrioritizeLater = 'plater',
 }
 
-function priorityToDisplayOrder(p: Priority, projectId: ProjectId | null, store: TasksStore): number | null {
+function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
   const { byProject } = store;
   const { ancestry } = headTaskAncestryForStore(store);
   const activeProjects = new Set<ProjectId | null>([
@@ -28,18 +28,33 @@ function priorityToDisplayOrder(p: Priority, projectId: ProjectId | null, store:
     null, // root project is always active
   ]);
   const siblings: PlannedTask[] = byProject.get(projectId)?.filter(isPlanned) ?? [];
+  // If that project is currently active, put the new task *after* the active task (don't interrupt the user)
+  const index = activeProjects.has(projectId) ? 1 : 0;
+  return { siblings, index };
+}
 
+
+function getNextDisplayOrder(projectId: ProjectId | null, store: TasksStore): number {
+  const { siblings, index } = getNextIndex(store, projectId);
+  return getDisplayOrderForMovingToIdx(siblings, index);
+}
+
+function priorityToDisplayOrder(p: Priority, projectId: ProjectId | null, store: TasksStore): number | null {
   switch (p) {
     case Priority.Next:
-      // If that project is currently active, put the new task *after* the active task (don't interrupt the user)
-      const index = activeProjects.has(projectId) ? 1 : 0;
-      return getDisplayOrderForMovingToIdx(siblings, index);
+      return getNextDisplayOrder(projectId, store);
     case Priority.PrioritizeNext:
     case Priority.PrioritizeLater:
       return null;
     default:
       assertNever(p);
   }
+}
+
+function isPlanningTaskNeeded(projectId: ProjectId | null, store: TasksStore): boolean {
+  const { siblings, index } = getNextIndex(store, projectId);
+  const nextTask = siblings[index];
+  return nextTask?.special?.type !== 'planning' || nextTask.special.project !== projectId;
 }
 
 export interface AddTaskProps {
@@ -68,18 +83,31 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
     }
     const project = taskStore.projects.find(p => p.id === projectId);
     const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
+    // Only add a planning task if there's not already one there
+    const planningTaskNeeded = priority === Priority.PrioritizeNext && isPlanningTaskNeeded(projectId, taskStore);
     try {
       if (text === 'fail please') {
         throw new Error('test failure because user said to');
       }
       setNewTaskText('');
       const urgentAt = parseUserDate(text);
-      await addTask({
-        text,
-        displayOrder,
-        urgentAt: urgentAt?.getTime() ?? null,
-        projectId,
-      });
+      await Promise.all([
+        addTask({
+          text,
+          displayOrder,
+          urgentAt: urgentAt?.getTime() ?? null,
+          projectId,
+        }),
+        planningTaskNeeded && addTask({
+          text: `Plan unprioritized tasks`,
+          displayOrder: getNextDisplayOrder(projectId, taskStore),
+          projectId,
+          special: {
+            type: 'planning',
+            project: projectId,
+          },
+        }),
+      ]);
       showAlert(`Added activity ${project ? `to "${stripLink(project.title)}"` : ''}`, 'success')
       return true;
     } catch (e) {

@@ -20,18 +20,6 @@ a {
   box-sizing: border-box;
 }
 
-/* TODO move to TaskSelect or something */
-body [data-reach-combobox-popover] {
-  border: solid 1px #888;
-  background-color: var(--color-bg-3);
-  color: inherit;
-}
-
-body [data-reach-combobox-option][data-highlighted],
-body [data-reach-combobox-option]:hover {
-  background-color: var(--color-bg);
-}
-
 :root {
   color-scheme: light;
   /* IMPORTANT: number = depth  */

@@ -13,6 +13,7 @@ import { stripLink } from "../fn/task/link";
 import { ProjectId } from "../types/project";
 import { assertNever } from "../utils/assert";
 import { headTaskAncestryForStore } from "../fn/task/parent";
+import { tasksStore } from "../fn/task/store";
 
 enum Priority {
   Next = 'next',
@@ -65,8 +66,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
 
   const taskStore = useTaskStore();
   const [newTaskText, setNewTaskText] = useState('');
-  // TODO build TaskSelect but for Projects
-  const [projectId, _setProjectId] = useState<ProjectId | null>(null);
+  const [projectId, setProjectId] = useState<ProjectId | null>(null);
   const [priority, setPriority] = useState(Priority.PrioritizeLater);
   const showAlert = useShowAlert();
 
@@ -144,18 +144,17 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         }
       }}
     />
-    {/* TODO make TaskSelect but for Projects */}
-    {/* {!hideProject && <div>
-      <label>
-        Parent:
-        <TaskSelect
-          onSelect={t => setProjectId(t?._id ?? null)}
-          selected={parentTask}
-          context={context}
-        />
-      </label>
-    </div>} */}
     <div>
+      <select
+        className={`${ButtonStyles.Button} ${s.select}`}
+        defaultValue={projectId || ''}
+        onChange={e => setProjectId((e.currentTarget.value || null) as ProjectId | null)}
+      >
+        <option value=''>My day</option>
+        {taskStore.projects.map(p => (
+          <option key={p.id} value={p.id}>{p.title}</option>
+        ))}
+      </select>
       <select
         className={`${ButtonStyles.Button} ${s.select}`}
         defaultValue={priority}

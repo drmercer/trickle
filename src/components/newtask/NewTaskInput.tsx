@@ -1,11 +1,13 @@
 import { useState } from "react";
 import { NewTask } from "../../types/task";
 import { useShowAlert } from "../providers/AlertsProvider";
-import { parseUserDate } from "../../utils/userdate";
 import { Input } from "../ui/Input";
 import { classList } from "../../fn/classlist";
 import s from './NewTaskInput.module.css';
 import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { findTruthy } from "../../fn/generic/array";
+import { useTaskStore } from "../../db/hooks/taskstore";
+import { OptionKind, parseUserText, parsedOptionLabel } from "../../fn/task/shorthand";
 
 export interface NewTaskInputProps {
   addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => void
@@ -16,7 +18,12 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isFocused, setFocused] = useState(false);
   const showAlert = useShowAlert();
+  const taskStore = useTaskStore();
+
+  const { taskText, parsedOptions, instanceOfProject, urgentAt } = parseUserText(newTaskText, taskStore)
+
   const [rootRef] = useAutoAnimate();
+  const [optionsRef] = useAutoAnimate();
 
   async function submit(): Promise<boolean> {
     const text = newTaskText;
@@ -32,10 +39,10 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
         throw new Error('test failure because user said to');
       }
       setNewTaskText('');
-      const urgentAt = parseUserDate(text)
       await addTask({
-        text,
-        urgentAt: urgentAt?.getTime() ?? null,
+        text: taskText,
+        urgentAt: urgentAt ?? null,
+        instanceOfProject: instanceOfProject?.id ?? null,
       });
       showAlert(`Added activity`, 'success');
       return true;
@@ -66,6 +73,13 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
         }
       }}
     />
-    {(newTaskText || isFocused) && <div>TODO special options here</div>}
+    {(newTaskText || isFocused) && <div>
+      {/* Double div because autoAnimate doesn't like directly-nested containers */}
+      <div ref={optionsRef}>
+        {parsedOptions.map((o, i) =>
+          <div key={o.keyword + i}>{parsedOptionLabel(o)},&nbsp;</div>
+        )}
+      </div>
+    </div>}
   </div>
 }

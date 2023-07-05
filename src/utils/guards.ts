@@ -6,6 +6,9 @@ export function isInstanceOf<T>(ctor: Function & { prototype: T }): (x: unknown)
   return (x): x is T => x instanceof ctor;
 }
 
-export function isTruthy<T>(x: T | false | 0 | '' | null | undefined | typeof NaN): x is T {
+export type Falsy = false | 0 | '' | null | undefined | typeof NaN;
+export type Truthy<T> = Exclude<T, Falsy>;
+
+export function isTruthy<T>(x: T | Falsy): x is T {
   return !!x;
 }

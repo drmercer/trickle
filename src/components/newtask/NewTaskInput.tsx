@@ -5,12 +5,11 @@ import { Input } from "../ui/Input";
 import { classList } from "../../fn/classlist";
 import s from './NewTaskInput.module.css';
 import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { findTruthy } from "../../fn/generic/array";
 import { useTaskStore } from "../../db/hooks/taskstore";
-import { OptionKind, parseUserText, parsedOptionLabel } from "../../fn/task/shorthand";
+import { parseUserText, parsedOptionLabel } from "../../fn/task/shorthand";
 
 export interface NewTaskInputProps {
-  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => void
+  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
   className?: string
 }
 
@@ -54,7 +53,7 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
     }
   }
 
-  return <div className={classList(s.NewTaskInput, className)} ref={rootRef}>
+  return <div className={classList(s.NewTaskInput, className)}>
     <Input
       className={s.input}
       onFocusChange={setFocused}
@@ -73,13 +72,16 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
         }
       }}
     />
-    {(newTaskText || isFocused) && <div>
-      {/* Double div because autoAnimate doesn't like directly-nested containers */}
-      <div ref={optionsRef}>
-        {parsedOptions.map((o, i) =>
-          <div key={o.keyword + i}>{parsedOptionLabel(o)},&nbsp;</div>
-        )}
-      </div>
-    </div>}
+    <div ref={rootRef}>
+      {(newTaskText || isFocused) && <div>
+        {/* Double div because autoAnimate doesn't like directly-nested containers */}
+        <div ref={optionsRef}>
+          {parsedOptions.map((o, i) =>
+            <div key={o.keyword + i}>{parsedOptionLabel(o)},&nbsp;</div>
+          )}
+          <div>TODO suggestions</div>
+        </div>
+      </div>}
+    </div>
   </div>
 }

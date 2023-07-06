@@ -5,7 +5,7 @@ import { NewTaskInput } from "../newtask/NewTaskInput";
 
 export interface NewTaskPlaceholderItemProps {
   dragHandle: ReactNode
-  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => void
+  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
 }
 
 export function NewTaskPlaceholderItem({ dragHandle, addTask }: NewTaskPlaceholderItemProps) {

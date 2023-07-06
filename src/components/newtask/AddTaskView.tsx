@@ -1,18 +1,17 @@
 import { useState } from "react";
 import { useTaskAdd } from "../../db/hooks/task";
-import { isPlanned, PlannedTask, TasksStore } from "../../types/task";
+import { isPlanned, NewTask, PlannedTask, TasksStore } from "../../types/task";
 import { getDisplayOrderForMovingToIdx } from "../../fn/task/plan";
 import s from './AddTaskView.module.css';
-import { parseUserDate } from "../../utils/userdate";
 import { useShowAlert } from "../providers/AlertsProvider";
 import { useTaskStore } from "../../db/hooks/taskstore";
 import { Button } from "../ui/Button";
-import { Input } from "../ui/Input";
 import ButtonStyles from '../ui/Button.module.css';
 import { stripLink } from "../../fn/task/link";
 import { ProjectId } from "../../types/project";
 import { assertNever } from "../../utils/assert";
 import { headTaskAncestryForStore } from "../../fn/task/parent";
+import { NewTaskInput } from "./NewTaskInput";
 
 enum Priority {
   Next = 'next',
@@ -64,37 +63,22 @@ export interface AddTaskProps {
 export function AddTaskView({ onTaskAdded }: AddTaskProps) {
 
   const taskStore = useTaskStore();
-  const [newTaskText, setNewTaskText] = useState('');
   const [projectId, setProjectId] = useState<ProjectId | null>(null);
   const [priority, setPriority] = useState(Priority.PrioritizeLater);
   const showAlert = useShowAlert();
 
   const addTask = useTaskAdd();
 
-  async function asyncSubmit(): Promise<boolean> {
-    const text = newTaskText;
-    if (text === 'throw an error please') {
-      throw new Error('test error because user said to');
-    }
-    if (!text) {
-      // Do nothing because no text
-      return true;
-    }
+  async function asyncAddTask(newTask: Omit<NewTask, 'displayOrder' | 'projectId'>): Promise<boolean> {
     const project = taskStore.projects.find(p => p.id === projectId);
     const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
     // Only add a planning task if there's not already one there
     const planningTaskNeeded = priority === Priority.PrioritizeNext && isPlanningTaskNeeded(projectId, taskStore);
     try {
-      if (text === 'fail please') {
-        throw new Error('test failure because user said to');
-      }
-      setNewTaskText('');
-      const urgentAt = parseUserDate(text);
       await Promise.all([
         addTask({
-          text,
+          ...newTask,
           displayOrder,
-          urgentAt: urgentAt?.getTime() ?? null,
           projectId,
         }),
         planningTaskNeeded && addTask({
@@ -112,39 +96,24 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
     } catch (e) {
       console.error(e);
       showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error')
-      setNewTaskText(text);
       return false;
     }
   }
 
-  function submit() {
-    const saved = asyncSubmit();
+  async function addTaskFromInput(newTask: Omit<NewTask, 'displayOrder' | 'projectId'>): Promise<void> {
+    const saved: Promise<boolean> = asyncAddTask(newTask);
     onTaskAdded?.(saved);
+    await saved;
   }
 
-  return <form onSubmit={(e) => {
-    e.preventDefault();
-    submit();
-  }}>
+  return <div>
     <header className={s.header}>
       Add an activity
     </header>
-    <Input
+    <NewTaskInput
+      showSuggestions
       className={s.input}
-      type="text"
-      // These two are intended to disable Brave for Android's password autofill bar
-      name="activityname"
-      autoComplete="off"
-      enterKeyHint="done"
-      value={newTaskText}
-      onInput={e => setNewTaskText(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          submit();
-          e.currentTarget.focus();
-        }
-      }}
+      addTask={addTaskFromInput}
     />
     <div>
       <select
@@ -166,9 +135,10 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         <option value={Priority.PrioritizeNext}>Sort next</option>
         <option value={Priority.PrioritizeLater}>Sort later</option>
       </select>
-      <Button className={s.submit} type="submit">
+      {/* // TODO fix this button (lift out NTI state into a hook and pass it in?)
+      <Button className={s.submit} onClick={}>
         Add
-      </Button>
+      </Button> */}
     </div>
-  </form>
+  </div>
 }

@@ -11,9 +11,10 @@ import { parseUserText, parsedOptionLabel } from "../../fn/task/shorthand";
 export interface NewTaskInputProps {
   addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
   className?: string
+  showSuggestions?: boolean
 }
 
-export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
+export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isFocused, setFocused] = useState(false);
   const showAlert = useShowAlert();
@@ -73,7 +74,7 @@ export function NewTaskInput({ addTask, className }: NewTaskInputProps) {
       }}
     />
     <div ref={rootRef}>
-      {(newTaskText || isFocused) && <div>
+      {(showSuggestions || newTaskText || isFocused) && <div>
         {/* Double div because autoAnimate doesn't like directly-nested containers */}
         <div ref={optionsRef}>
           {parsedOptions.map((o, i) =>

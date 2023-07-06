@@ -1,5 +1,6 @@
 import { ReactElement, useEffect, useRef } from "react";
 import s from './BareModal.module.css';
+import { AlertsProvider } from "../providers/AlertsProvider";
 
 export interface BareModalProps {
   open: boolean
@@ -42,6 +43,8 @@ export function BareModal({ open = true, children, className = '', onEscape }: B
       }
     }}
   >
-    {children}
+    <AlertsProvider>
+      {children}
+    </AlertsProvider >
   </ dialog>
 }

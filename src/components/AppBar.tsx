@@ -40,7 +40,7 @@ export function AppBar({ }: AppBarProps) {
       </details>
     </Modal>
     <Modal open={atmVisible} onEscape={() => setAtmVisible(false)}>
-      <AddTaskView onTaskAdded={() => setAtmVisible(false)}></AddTaskView>
+      <AddTaskView />
     </Modal>
   </header>
 }

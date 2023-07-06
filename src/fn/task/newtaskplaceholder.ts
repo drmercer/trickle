@@ -29,5 +29,5 @@ export function insertPlaceholder(sortedTasks: PlannedTask[], placeholderDisplay
 
 export function nextPlaceholderDisplayOrder(sortedTasks: HasDisplayOrder[], currentPlaceholderDisplayOrder: number) {
   const nextTaskDisplayOrder = sortedTasks.find(t => t.displayOrder > currentPlaceholderDisplayOrder)?.displayOrder;
-  return currentPlaceholderDisplayOrder + (nextTaskDisplayOrder ? (nextTaskDisplayOrder - currentPlaceholderDisplayOrder) / 2 : InitialGap);
+  return currentPlaceholderDisplayOrder + (nextTaskDisplayOrder != null ? (nextTaskDisplayOrder - currentPlaceholderDisplayOrder) / 2 : InitialGap);
 }

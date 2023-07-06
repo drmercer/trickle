@@ -6,6 +6,7 @@ import { Button } from './ui/Button';
 import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { AddTaskView } from './newtask/AddTaskView';
+import { useHotkey } from '../hooks/hotkeys';
 
 export interface AppBarProps {
   // nothing here yet
@@ -16,6 +17,8 @@ export function AppBar({ }: AppBarProps) {
   const email = user.email ?? 'unknown user';
   const conn = useNetworkState();
   const [atmVisible, setAtmVisible] = useState(false);
+
+  useHotkey('Ctrl+.', () => setAtmVisible(true));
 
   return <header className={s.AppBar}>
     <strong className={s.title}>Trickle</strong>

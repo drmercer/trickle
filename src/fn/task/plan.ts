@@ -53,7 +53,7 @@ function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[
     }), []);
 }
 
-const InitialDisplayOrder = 1024;
+const InitialDisplayOrder = 1023; // 1 less to make it less likely to end up with a 0 displayOrder, as a "defense in depth" against falsy bugs
 export const InitialGap = 1024;
 
 export type HasDisplayOrder = {

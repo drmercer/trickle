@@ -126,6 +126,9 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
     e.preventDefault();
     submit();
   }}>
+    <header className={s.header}>
+      Add an activity
+    </header>
     <Input
       className={s.input}
       type="text"
@@ -164,7 +167,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         <option value={Priority.PrioritizeLater}>Sort later</option>
       </select>
       <Button className={s.submit} type="submit">
-        Add activity
+        Add
       </Button>
     </div>
   </form>

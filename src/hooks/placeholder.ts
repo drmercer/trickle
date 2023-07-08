@@ -22,7 +22,7 @@ export interface NewTaskPlaceholderData {
 
 export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask, projectId }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
 
-  const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => getDisplayOrderForMovingToIdx(tasks, tasks.length));
+  const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => getDisplayOrderForMovingToIdx(tasks, 0));
   const tasksWithPlaceholder = showPlaceholder
     ? insertPlaceholder(tasks, newTaskDisplayOrder)
     : tasks;

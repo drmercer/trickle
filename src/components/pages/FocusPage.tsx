@@ -156,7 +156,7 @@ export function FocusPage() {
           {/* Planning mode */}
           {headTask && isPlanning && <div key='planning-card' className={s.focusTaskWrapper}>
             <FocusTaskCard headTask={headTask}>
-              {isPlanning && <PlanPageContents />}
+              {isPlanning && <PlanPageContents key={headTask._id} />}
             </FocusTaskCard>
           </div>}
         </main>

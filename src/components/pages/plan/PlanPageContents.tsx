@@ -42,7 +42,7 @@ export function PlanPageContents({ }: PlanPageProps) {
     addTask,
     updateTasks,
   })
-  const { addTaskAtPlaceholder } = newTaskPlaceholderData;
+  const { addTaskAtPlaceholder, moveTaskToPlaceholder } = newTaskPlaceholderData;
 
   function addProjectInstance(p: Project) {
     return addTaskAtPlaceholder({
@@ -88,6 +88,7 @@ export function PlanPageContents({ }: PlanPageProps) {
               task={t}
               selected={t._id === selectedTaskId}
               onSelectedChange={setTaskIsSelected}
+              togglePrioritized={() => moveTaskToPlaceholder(t._id)}
             />
           </li>
         ))}
@@ -104,6 +105,7 @@ export function PlanPageContents({ }: PlanPageProps) {
               task={t}
               selected={t._id === selectedTaskId}
               onSelectedChange={setTaskIsSelected}
+              togglePrioritized={() => moveTaskToPlaceholder(t._id)}
             />
           </li>
         ))}

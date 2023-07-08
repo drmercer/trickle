@@ -1,4 +1,4 @@
-import { useStableKeyGetter } from "../../db/hooks/task";
+import { useStableKeyGetter, useTaskUpdates } from "../../db/hooks/task";
 import { Task, TaskId } from "../../types/task";
 import {
   DndContext,
@@ -34,6 +34,7 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
   const stableKey = useStableKeyGetter();
+  const updateTasks = useTaskUpdates();
 
   const sensors = useSensors(
     useSensor(MouseSensor),
@@ -80,6 +81,7 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
                 task={t}
                 selected={t._id === selectedTaskId}
                 onSelectedChange={onSelectedChange}
+                togglePrioritized={() => updateTasks([{ _id: t._id, displayOrder: null }])}
               />
             </li> : <li key={t._id}>
               <SortableListItem id={t._id}>

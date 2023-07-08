@@ -19,9 +19,10 @@ export interface TaskListItemProps {
   selected?: boolean
   onSelectedChange?: (t: Task, newSelected: boolean) => void
   dragHandle?: ReactNode
+  togglePrioritized: () => void
 }
 
-export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: TaskListItemProps) {
+export function TaskListItem({ task, selected, onSelectedChange, dragHandle, togglePrioritized }: TaskListItemProps) {
   const children = useTasksByProject(task.instanceOfProject, false);
   const childrenCount = children.length;
 
@@ -31,16 +32,11 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle }: T
   const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
   const [text, link] = taskLink(task.text);
 
-  const siblings = useTasksByProject(task.projectId).filter(isPlanned);
-  const { doLater, doNext, doNow, prioritizeLater: removeFromPlan } = useAvailableQuickActions(task, siblings);
-  // TODO implement "add at cursor" feature
-  const addToPlan = doLater || doNext || doNow;
-
   return <Card data-task={JSON.stringify(task)}>
     <div className={s.taskHeader}>
       {/* TODO make these buttons accessible and more explanatory */}
-      {!isPlanned(task) && <Button compact className={s.addOrRemove} onClick={addToPlan}>+</Button>}
-      {isPlanned(task) && <Button compact className={s.addOrRemove} onClick={removeFromPlan}>-</Button>}
+      {!isPlanned(task) && <Button compact className={s.addOrRemove} onClick={togglePrioritized}>+</Button>}
+      {isPlanned(task) && <Button compact className={s.addOrRemove} onClick={togglePrioritized}>-</Button>}
 
       <UnstyledButton className={s.title} onClick={onSelectedChange && (() => onSelectedChange(task, !selected))}>
         <TaskText

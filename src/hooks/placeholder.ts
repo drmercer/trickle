@@ -17,6 +17,7 @@ export interface NewTaskPlaceholderData {
   tasksAndPlaceholder: (PlannedTask | NewTaskPlaceholder)[]
   updateTasksAndPlaceholder: (updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]) => Promise<unknown>
   addTaskAtPlaceholder: (t: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
+  moveTaskToPlaceholder: (tid: TaskId) => Promise<unknown>
 }
 
 export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask, projectId }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
@@ -34,7 +35,7 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
     return updateTasks(taskUpdates);
   }
 
-  async function addTaskAtPlaceholder(t: Omit<NewTask, 'displayOrder'>) {
+  async function addTaskAtPlaceholder(t: Omit<NewTask, 'displayOrder' | 'projectId'>) {
     setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
     await addTask({
       ...t,
@@ -43,9 +44,18 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
     });
   }
 
+  async function moveTaskToPlaceholder(tid: TaskId) {
+    setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
+    await updateTasks([{
+      _id: tid,
+      displayOrder: newTaskDisplayOrder,
+    }])
+  }
+
   return {
     tasksAndPlaceholder: tasksWithPlaceholder,
     updateTasksAndPlaceholder,
     addTaskAtPlaceholder,
+    moveTaskToPlaceholder,
   }
 }

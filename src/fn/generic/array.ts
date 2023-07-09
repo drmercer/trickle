@@ -1,5 +1,4 @@
 import { getOrSetDefault } from "./map";
-import { Truthy } from "../../utils/guards";
 
 export function* range(start: number, end: number, step?: number): Generator<number, void, unknown> {
   step = step ?? 1; // for Bangle support
@@ -104,11 +103,11 @@ export function headIfArray<T>(t: T[] | T | undefined): T | undefined {
   }
 }
 
-export function findTruthy<T, R>(ts: T[], f: (t: T) => R): Truthy<R> | undefined {
+export function findTruthy<T, R>(ts: T[], f: (t: T) => R): R | undefined {
   for (const t of ts) {
     const r = f(t);
     if (r) {
-      return r as Truthy<R>;
+      return r;
     }
   }
   return undefined;

@@ -1,6 +1,5 @@
 import { useState } from "react";
 import { NewTask } from "../../types/task";
-import { useShowAlert } from "../providers/AlertsProvider";
 import { Input } from "../ui/Input";
 import { classList } from "../../fn/classlist";
 import s from './NewTaskInput.module.css';
@@ -25,7 +24,7 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
   const [optionsRef] = useAutoAnimate();
 
   async function submit(): Promise<boolean> {
-    const text = newTaskText;
+    const text = taskText;
     if (text === 'throw an error please') {
       throw new Error('test error because user said to');
     }
@@ -39,7 +38,7 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
       }
       setNewTaskText('');
       await addTask({
-        text: taskText,
+        text,
         urgentAt: urgentAt ?? null,
         instanceOfProject: instanceOfProject?.id ?? null,
       });

@@ -1,6 +1,7 @@
 import { Project } from "../../types/project";
 import { TasksStore } from "../../types/task";
-import { parseUserDate } from "../../utils/userdate";
+import { Falsy } from "../../utils/guards";
+import { parseUserDate, stringifyUserDate } from "../../utils/userdate";
 import { findTruthy } from "../generic/array";
 import { recordEntries } from "../generic/object";
 
@@ -78,7 +79,7 @@ function matchKeyword(keyword: string): OptionKind | undefined {
 }
 
 export function parseUserText(text: string, { projects }: TasksStore) {
-  const [taskText, ...rawOptions] = text.split(' !');
+  const [rawTaskText, ...rawOptions] = text.split(/(?: |^)!/);
 
   const parsedOptions: ParsedOption[] = [];
   for (const rawText of rawOptions) {
@@ -120,9 +121,10 @@ export function parseUserText(text: string, { projects }: TasksStore) {
     }
   }
 
-  const urgentAt = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.UrgentAt && o.parsed.urgentAt);
-  const instanceOfProject = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.InstanceOfProject && o.parsed.project);
-  const allValid = parsedOptions.every(o => o.valid);
+  const urgentAt = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.UrgentAt && o.parsed.urgentAt) || undefined;
+  const instanceOfProject = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.InstanceOfProject && o.parsed.project) || undefined;
+  const taskText = rawTaskText.trim() || instanceOfProject?.title || (urgentAt && `Something at ${stringifyUserDate(urgentAt)}`) || undefined;
+  const allValid = !!taskText && parsedOptions.every(o => o.valid);
 
   return {
     taskText,

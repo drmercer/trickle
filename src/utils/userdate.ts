@@ -9,3 +9,10 @@ export function parseUserDate(text: string, ref: Date = new Date()) {
   const [d] = result;
   return d.date();
 }
+
+export function stringifyUserDate(date: Date | number, includeDateIfNeeded: boolean = true): string {
+  const d = new Date(date);
+  const includeDate = includeDateIfNeeded && d.toDateString() === new Date().toDateString();
+  const time = d.toLocaleTimeString().toLowerCase().replace(/(\d+:\d+):\d+/, '$1').replace(/:00\s+/, '');
+  return `${includeDate ? d.toLocaleDateString() : ''} ${time}`.trim();
+}

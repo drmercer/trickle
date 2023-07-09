@@ -82,6 +82,20 @@ export function takeWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
   return result;
 }
 
+export function dropWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
+  return [...dropWhileIter<T>(a, p)];
+}
+
+export function* dropWhileIter<T>(a: readonly T[], p: (t: T) => boolean): Generator<T, void> {
+  let found = false;
+  for (const t of a) {
+    if (found || !p(t)) {
+      found = true;
+      yield t;
+    }
+  }
+}
+
 export function headIfArray<T>(t: T[] | T | undefined): T | undefined {
   if (Array.isArray(t)) {
     return t[0];

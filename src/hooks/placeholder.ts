@@ -4,6 +4,7 @@ import { NewTask, PlannedTask, TaskId, TaskUpdate } from "../types/task";
 import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlaceholder, nextPlaceholderDisplayOrder } from "../fn/task/newtaskplaceholder";
 import { partition } from "../fn/generic/array";
 import { ProjectId } from "../types/project";
+import { useActiveTasks } from "../db/hooks/taskstore";
 
 export interface UseNewTaskPlaceholderParams {
   showPlaceholder: boolean
@@ -22,7 +23,11 @@ export interface NewTaskPlaceholderData {
 
 export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask, projectId }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
 
-  const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => getDisplayOrderForMovingToIdx(tasks, 0));
+  const activeTasks = useActiveTasks();
+  const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => {
+    const initialIndex = tasks.findIndex(t => !activeTasks.has(t._id));
+    return getDisplayOrderForMovingToIdx(tasks, initialIndex);
+  });
   const tasksWithPlaceholder = showPlaceholder
     ? insertPlaceholder(tasks, newTaskDisplayOrder)
     : tasks;

@@ -23,6 +23,8 @@ import { SortableListItem } from "./SortableListItem";
 import { NewTaskPlaceholderId, isPlaceholder } from "../../fn/task/newtaskplaceholder";
 import { NewTaskPlaceholderItem } from "./NewTaskPlaceholderItem";
 import { NewTaskPlaceholderData } from "../../hooks/placeholder";
+import { useActiveTasks } from "../../db/hooks/taskstore";
+import { dropWhile } from "../../fn/generic/array";
 
 export interface TaskListProps {
   newTaskPlaceholderData: NewTaskPlaceholderData
@@ -50,6 +52,8 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
     addTaskAtPlaceholder,
   } = newTaskPlaceholderData;
 
+  const activeTasks = useActiveTasks();
+
   async function handleDragEnd(event: DragEndEvent) {
     const { active, over } = event;
 
@@ -64,6 +68,8 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
     }
   }
 
+  const listItems = dropWhile(tasksAndPlaceholder, t => t._id !== 'NewTaskPlaceholder' && activeTasks.has(t._id));
+
   return <div>
     <DndContext
       sensors={sensors}
@@ -75,7 +81,7 @@ export function TaskList({ selectedTaskId, onSelectedChange, newTaskPlaceholderD
         strategy={verticalListSortingStrategy}
       >
         <ol ref={unscheduledUnplannedRef} style={{ listStyle: 'none', padding: 0 }}>
-          {tasksAndPlaceholder.map((t) =>
+          {listItems.map((t) =>
             !isPlaceholder(t) ? <li key={stableKey(t._id)}>
               <SortableTaskListItem
                 task={t}

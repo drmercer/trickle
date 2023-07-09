@@ -38,6 +38,11 @@ export function useHeadTask() {
   return headTaskAncestryForStore(useTaskStore());
 }
 
+export function useActiveTasks(): Set<TaskId> {
+  const { ancestry } = useHeadTask();
+  return new Set(ancestry.map(t => t._id));
+}
+
 export function useProjectById(projectId: ProjectId): Project
 export function useProjectById(projectId: ProjectId | null | undefined): Project | undefined
 export function useProjectById(projectId: ProjectId | null | undefined): Project | undefined {

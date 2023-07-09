@@ -17,7 +17,6 @@ export interface NewTaskInputProps {
 export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isFocused, setFocused] = useState(false);
-  const showAlert = useShowAlert();
   const taskStore = useTaskStore();
 
   const { taskText, parsedOptions, instanceOfProject, urgentAt } = parseUserText(newTaskText, taskStore)
@@ -44,11 +43,9 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
         urgentAt: urgentAt ?? null,
         instanceOfProject: instanceOfProject?.id ?? null,
       });
-      showAlert(`Added activity`, 'success');
       return true;
     } catch (e) {
       console.error(e);
-      showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error');
       setNewTaskText(text);
       return false;
     }

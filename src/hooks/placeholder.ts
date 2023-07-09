@@ -5,6 +5,7 @@ import { NewTaskPlaceholder, NewTaskPlaceholderId, insertPlaceholder, isPlacehol
 import { partition } from "../fn/generic/array";
 import { ProjectId } from "../types/project";
 import { useActiveTasks } from "../db/hooks/taskstore";
+import { useShowAlert } from "../components/providers/AlertsProvider";
 
 export interface UseNewTaskPlaceholderParams {
   showPlaceholder: boolean
@@ -23,6 +24,7 @@ export interface NewTaskPlaceholderData {
 
 export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, addTask, projectId }: UseNewTaskPlaceholderParams): NewTaskPlaceholderData {
 
+  const showAlert = useShowAlert();
   const activeTasks = useActiveTasks();
   const [newTaskDisplayOrder, setNewTaskDisplayOrder] = useState<number>(() => {
     const initialIndex = tasks.findIndex(t => !activeTasks.has(t._id));
@@ -41,12 +43,19 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
   }
 
   async function addTaskAtPlaceholder(t: Omit<NewTask, 'displayOrder' | 'projectId'>) {
-    setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
-    await addTask({
-      ...t,
-      projectId,
-      displayOrder: newTaskDisplayOrder,
-    });
+    try {
+      setNewTaskDisplayOrder(ntdo => nextPlaceholderDisplayOrder(tasks, ntdo));
+      await addTask({
+        ...t,
+        projectId,
+        displayOrder: newTaskDisplayOrder,
+      });
+      showAlert(`Added activity`, 'success');
+    } catch (err) {
+      showAlert(`Failed to add activity. (${(err as any)?.message})`, 'error');
+      setNewTaskDisplayOrder(newTaskDisplayOrder);
+      throw err;
+    }
   }
 
   async function moveTaskToPlaceholder(tid: TaskId) {

@@ -42,7 +42,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
         <TaskText
           style={{ textDecoration: task.complete ? 'line-through' : '' }}
         >
-          {isDebug && `(${task.displayOrder}) `}
+          {isDebug && !!task.displayOrder && `(${task.displayOrder}) `}
           {text || '"" (nameless task)'}
         </TaskText>
         {urgentNow && <span className={s.urgent}>

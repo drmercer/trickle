@@ -5,6 +5,7 @@ import { Task } from '../types/task';
 import { useSoundEffect } from './sound';
 import { useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
+import { stringifyUserDate } from '../utils/userdate';
 
 const NotifyBufferTime = 10 * 60 * 1000; // 10 minutes
 
@@ -78,7 +79,7 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
     if (shouldNotify) {
       const text = stripLink(topTask.text);
       const n = new Notification('Urgent task: ' + text, {
-        body: 'Urgent as of ' + new Date(topTask.urgentAt || 0).toLocaleTimeString(),
+        body: 'Urgent as of ' + stringifyUserDate(topTask.urgentAt ?? new Date()),
         requireInteraction: true,
         timestamp: topTask.urgentAt || 0,
         icon: 'https://danmercer.net/api/favicon?bg=09819f&text=fff',

@@ -12,7 +12,11 @@ export function parseUserDate(text: string, ref: Date = new Date()) {
 
 export function stringifyUserDate(date: Date | number, includeDateIfNeeded: boolean = true): string {
   const d = new Date(date);
+  if (Number.isNaN(d.getTime())) {
+    console.log(`Invalid date!`, date);
+    return 'unknown :(';
+  }
   const includeDate = includeDateIfNeeded && d.toDateString() === new Date().toDateString();
-  const time = d.toLocaleTimeString().toLowerCase().replace(/(\d+:\d+):\d+/, '$1').replace(/:00\s+/, '');
+  const time = d.toLocaleTimeString().toLowerCase().replace(/(\d+:\d+):\d+/, '$1').replace(/:00\b\s*/, '');
   return `${includeDate ? d.toLocaleDateString() : ''} ${time}`.trim();
 }

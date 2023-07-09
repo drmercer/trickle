@@ -1,6 +1,5 @@
 import { Project } from "../../types/project";
 import { TasksStore } from "../../types/task";
-import { Falsy } from "../../utils/guards";
 import { parseUserDate, stringifyUserDate } from "../../utils/userdate";
 import { findTruthy } from "../generic/array";
 import { recordEntries } from "../generic/object";
@@ -21,7 +20,7 @@ export function parsedOptionLabel(o: ParsedOption): string {
     if (p.kind === OptionKind.InstanceOfProject) {
       return `Do project "${p.project?.title}"`;
     } else if (p.kind === OptionKind.UrgentAt) {
-      return `Urgent at ${new Date(p.urgentAt ?? '').toLocaleTimeString()}`;
+      return `Urgent at ${stringifyUserDate(p.urgentAt ?? NaN)}`;
     } else {
       console.error('Unrecognized option kind!', p);
       return 'Unknown :(';

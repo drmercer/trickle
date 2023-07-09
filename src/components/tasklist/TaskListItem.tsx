@@ -10,9 +10,9 @@ import { useTasksByProject } from "../../db/hooks/taskstore";
 import { UnstyledButton } from "../ui/UnstyledButton";
 import { Card } from "../ui/Card";
 import { ReactNode } from "react";
-import { useAvailableQuickActions } from "../../hooks/quickactions";
 import { Button } from "../ui/Button";
 import { ProjectLink } from "../ProjectLink";
+import { stringifyUserDate } from "../../utils/userdate";
 
 export interface TaskListItemProps {
   task: Task
@@ -29,7 +29,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
   const isDebug = useDebug();
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
-  const urgentTimeStr = new Date(task?.urgentAt || 0).toLocaleTimeString();
+  const urgentTimeStr = stringifyUserDate(task?.urgentAt ?? new Date());
   const [text, link] = taskLink(task.text);
 
   return <Card data-task={JSON.stringify(task)}>

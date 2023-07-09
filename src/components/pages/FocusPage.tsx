@@ -23,6 +23,7 @@ import { usePipMode } from "../../hooks/pip";
 import { Button } from "../ui/Button";
 import { useCompleteTask } from "../../hooks/quickactions";
 import { ReactNode } from "react";
+import { stringifyUserDate } from "../../utils/userdate";
 
 interface FocusTaskCardProps {
   headTask: Task
@@ -44,7 +45,7 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
       </a>
     </div>
     {isUrgentNow(now)(headTask) && <p className={s.urgent}>
-      Urgent as of {new Date(headTask.urgentAt || 0).toLocaleTimeString()}
+      Urgent as of {stringifyUserDate(headTask.urgentAt ?? new Date())}
     </p>}
     <div className={s.focusTaskFooter}>
       <TaskQuickActionsBar t={headTask} />

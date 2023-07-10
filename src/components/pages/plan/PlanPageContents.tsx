@@ -119,11 +119,16 @@ export function PlanPageContents({ }: PlanPageProps) {
         {childProjects.map(p => (
           <li key={p.id}>
             <Card>
-              <Button onClick={() => addProjectInstance(p)}>Add</Button>
-              &nbsp;
-              <ProjectLink projectId={p.id}>
-                {p.title}
-              </ProjectLink>
+              <details>
+                <summary>
+                  {p.title}
+                </summary>
+                <Button onClick={() => addProjectInstance(p)}>Add</Button>
+                &nbsp;
+                <ProjectLink projectId={p.id}>
+                  {`Plan "${p.title}" activities`}
+                </ProjectLink>
+              </details>
             </Card>
           </li>
         ))}

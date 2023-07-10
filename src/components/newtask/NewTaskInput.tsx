@@ -74,9 +74,8 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
         {/* Double div because autoAnimate doesn't like directly-nested containers */}
         <div ref={optionsRef}>
           {parsedOptions.map((o, i) =>
-            <div key={o.keyword + i}>{parsedOptionLabel(o)},&nbsp;</div>
+            <div key={o.keyword + i}>{parsedOptionLabel(o)}</div>
           )}
-          <div>TODO suggestions</div>
         </div>
       </div>}
     </div>

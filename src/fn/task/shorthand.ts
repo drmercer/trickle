@@ -18,9 +18,17 @@ export function parsedOptionLabel(o: ParsedOption): string {
   const p = o.parsed;
   if (p) {
     if (p.kind === OptionKind.InstanceOfProject) {
-      return `Do project "${p.project?.title}"`;
+      if (p.project) {
+        return `Do project "${p.project.title}"`;
+      } else {
+        return `What project are you going to do?`;
+      }
     } else if (p.kind === OptionKind.UrgentAt) {
-      return `Urgent at ${stringifyUserDate(p.urgentAt ?? NaN)}`;
+      if (p.urgentAt) {
+        return `Urgent at ${stringifyUserDate(p.urgentAt)}`;
+      } else {
+        return `When is this activity urgent?`;
+      }
     } else {
       console.error('Unrecognized option kind!', p);
       return 'Unknown :(';
@@ -83,6 +91,9 @@ export function parseUserText(text: string, { projects }: TasksStore) {
   const parsedOptions: ParsedOption[] = [];
   for (const rawText of rawOptions) {
     const [, keyword = '', rest = ''] = rawText.match(/^\s*(\w+)\s*(.*)/) ?? [];
+    if (!keyword) {
+      continue;
+    }
     const kind = keyword && matchKeyword(keyword);
 
     const deets = {

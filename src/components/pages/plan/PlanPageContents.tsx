@@ -68,9 +68,8 @@ export function PlanPageContents({ }: PlanPageProps) {
   }
 
   return <div className={s.PlanPageContents} ref={pageRef}>
-    <ProjectBreadcrumbs className={s.breadcrumbs} project={projectId} />
     <h1>
-      {project?.title ? stripLink(project.title) : 'My day'}
+      {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
     </h1>
     <TaskList
       newTaskPlaceholderData={newTaskPlaceholderData}

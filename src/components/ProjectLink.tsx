@@ -2,7 +2,7 @@ import { ReactNode } from "react";
 import { ProjectId } from "../types/project";
 import { useSetSelectedProject, useShouldUseRouterForProjectLinks } from "./providers/SelectedProjectProvider";
 import { Link } from "./ui/Link";
-import { LinkButton } from "./ui/LinkButton";
+import { Button } from "./ui/Button";
 
 export interface ProjectLinkProps {
   children: ReactNode
@@ -18,8 +18,9 @@ export function ProjectLink({ children, projectId }: ProjectLinkProps) {
       {children}
     </Link>
   } else {
-    return <LinkButton onClick={() => setSelectedProject(projectId)}>
+    // Used to use LinkButton, but it makes me want to use the "back" button too much
+    return <Button onClick={() => setSelectedProject(projectId)}>
       {children}
-    </LinkButton>
+    </Button>
   }
 }

@@ -34,8 +34,6 @@ interface FocusTaskCardProps {
 
 function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCardProps) {
   const now = useNow();
-  const { byProject } = useTaskStore();
-  const childrenCount = headTask?.instanceOfProject ? (byProject.get(headTask.instanceOfProject)?.length ?? 0) : undefined;
   const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
 
   return <Card className={classList(s.card, s.focusTask, !!children && s.planning)} maxWidth={null}>
@@ -52,7 +50,6 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
       {startPip && (!pipActive ?
         <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
         <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
-      {childrenCount !== undefined && <ProjectLink projectId={headTask.instanceOfProject}>({childrenCount})</ProjectLink>}
     </div>
     {children && <>
       <hr />

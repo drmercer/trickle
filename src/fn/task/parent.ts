@@ -5,7 +5,7 @@ export function headTaskAncestry(
   byId: (tid: TaskId) => Task,
   byProject: (project: ProjectId | null) => Task[],
 ): Task[] {
-  function getFirstDescendants(tid: TaskId | null): Task[] {
+  function getFirstDescendants(tid: TaskId | null, seen: Task[] = []): Task[] {
     const task = tid && byId(tid);
     const project = task?.instanceOfProject;
     if (task && !project) {
@@ -13,10 +13,11 @@ export function headTaskAncestry(
       return [];
     }
     const firstDescendant = byProject(project || null).find(isPlanned);
-    if (!firstDescendant) {
+    // check if we've already seen this, to avoid circular deps (TODO make circular tasks impossible)
+    if (!firstDescendant || seen.includes(firstDescendant)) {
       return []
     } else {
-      const rest = getFirstDescendants(firstDescendant._id);
+      const rest = getFirstDescendants(firstDescendant._id, [...seen, firstDescendant]);
       // practically equivalent to [firstDescendant, ...rest]
       rest.unshift(firstDescendant);
       return rest;

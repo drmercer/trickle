@@ -122,7 +122,7 @@ export function parseUserText(text: string, { projects }: TasksStore) {
 
   const urgentAt = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.UrgentAt && o.parsed.urgentAt) || undefined;
   const instanceOfProject = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.InstanceOfProject && o.parsed.project) || undefined;
-  const taskText = rawTaskText.trim() || instanceOfProject?.title || (urgentAt && `Something at ${stringifyUserDate(urgentAt)}`) || undefined;
+  const taskText = rawTaskText.trim() || instanceOfProject?.title || (urgentAt && `Something at ${stringifyUserDate(urgentAt, false)}`) || undefined;
   const allValid = !!taskText && parsedOptions.every(o => o.valid);
 
   return {

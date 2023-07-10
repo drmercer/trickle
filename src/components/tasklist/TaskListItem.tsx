@@ -23,9 +23,6 @@ export interface TaskListItemProps {
 }
 
 export function TaskListItem({ task, selected, onSelectedChange, dragHandle, togglePrioritized }: TaskListItemProps) {
-  const children = useTasksByProject(task.instanceOfProject, false);
-  const childrenCount = children.length;
-
   const isDebug = useDebug();
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
@@ -57,8 +54,8 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
         🔗
       </a>}
 
-      {!!task.instanceOfProject && <ProjectLink projectId={task.instanceOfProject}>
-        {`(${childrenCount})`}
+      {!!task.instanceOfProject && <ProjectLink compact projectId={task.instanceOfProject}>
+        Edit plan
       </ProjectLink>}
 
       {dragHandle}

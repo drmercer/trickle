@@ -16,7 +16,7 @@ export function stringifyUserDate(date: Date | number, includeDateIfNeeded: bool
     console.log(`Invalid date!`, date);
     return 'unknown :(';
   }
-  const includeDate = includeDateIfNeeded && d.toDateString() === new Date().toDateString();
+  const includeDate = includeDateIfNeeded && d.toDateString() !== new Date().toDateString();
   const time = d.toLocaleTimeString().toLowerCase().replace(/(\d+:\d+):\d+/, '$1').replace(/:00\b\s*/, '');
   return `${includeDate ? d.toLocaleDateString() : ''} ${time}`.trim();
 }

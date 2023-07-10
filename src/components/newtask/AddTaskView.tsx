@@ -12,6 +12,7 @@ import { ProjectId } from "../../types/project";
 import { assertNever } from "../../utils/assert";
 import { headTaskAncestryForStore } from "../../fn/task/parent";
 import { NewTaskInput } from "./NewTaskInput";
+import { stringifyUserDate } from "../../utils/userdate";
 
 enum Priority {
   Next = 'next',
@@ -91,7 +92,9 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           },
         }),
       ]);
-      showAlert(`Added activity ${project ? `to "${stripLink(project.title)}"` : ''}`, 'success')
+      const pText = project ? ` to "${stripLink(project.title)}"` : '';
+      const uText = newTask.urgentAt ? ` at ${stringifyUserDate(newTask.urgentAt)}` : ''
+      showAlert(`Added activity${pText}${uText}`, 'success')
       return true;
     } catch (e) {
       console.error(e);

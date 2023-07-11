@@ -10,13 +10,26 @@ export function parseUserDate(text: string, ref: Date = new Date()) {
   return d.date();
 }
 
-export function stringifyUserDate(date: Date | number, includeDateIfNeeded: boolean = true): string {
+export function stringifyUserDateTime(date: Date | number, includeDateIfNeeded: boolean = true): string {
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) {
     console.log(`Invalid date!`, date);
     return 'unknown :(';
   }
   const includeDate = includeDateIfNeeded && d.toDateString() !== new Date().toDateString();
+  const dateStr = includeDate ? stringifyUserDate(d) : ''
   const time = d.toLocaleTimeString().toLowerCase().replace(/(\d+:\d+):\d+/, '$1').replace(/:00\b\s*/, '');
-  return `${includeDate ? d.toLocaleDateString() : ''} ${time}`.trim();
+  return `${time} ${dateStr}`.trim();
+}
+
+export function stringifyUserDate(date: Date | number): string {
+  const t = new Date();
+  const d = new Date(date).toDateString();
+  if (d === t.toDateString()) {
+    return 'today';
+  } else if (d === (t.setDate(t.getDate() + 1), t.toDateString())) {
+    return 'tomorrow';
+  } else {
+    return new Date(date).toLocaleDateString();
+  }
 }

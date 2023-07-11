@@ -1,6 +1,6 @@
 import { Project } from "../../types/project";
 import { TasksStore } from "../../types/task";
-import { parseUserDate, stringifyUserDate } from "../../utils/userdate";
+import { parseUserDate, stringifyUserDateTime } from "../../utils/userdate";
 import { findTruthy } from "../generic/array";
 import { recordEntries } from "../generic/object";
 
@@ -25,7 +25,7 @@ export function parsedOptionLabel(o: ParsedOption): string {
       }
     } else if (p.kind === OptionKind.UrgentAt) {
       if (p.urgentAt) {
-        return `Urgent at ${stringifyUserDate(p.urgentAt)}`;
+        return `Urgent at ${stringifyUserDateTime(p.urgentAt)}`;
       } else {
         return `When is this activity urgent?`;
       }
@@ -133,7 +133,7 @@ export function parseUserText(text: string, { projects }: TasksStore) {
 
   const urgentAt = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.UrgentAt && o.parsed.urgentAt) || undefined;
   const instanceOfProject = findTruthy(parsedOptions, o => o.parsed?.kind === OptionKind.InstanceOfProject && o.parsed.project) || undefined;
-  const taskText = rawTaskText.trim() || instanceOfProject?.title || (urgentAt && `Something at ${stringifyUserDate(urgentAt, false)}`) || undefined;
+  const taskText = rawTaskText.trim() || instanceOfProject?.title || (urgentAt && `Something at ${stringifyUserDateTime(urgentAt, false)}`) || undefined;
   const allValid = !!taskText && parsedOptions.every(o => o.valid);
 
   return {

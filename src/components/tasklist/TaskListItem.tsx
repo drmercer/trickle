@@ -12,7 +12,7 @@ import { Card } from "../ui/Card";
 import { ReactNode } from "react";
 import { Button } from "../ui/Button";
 import { ProjectLink } from "../ProjectLink";
-import { stringifyUserDate } from "../../utils/userdate";
+import { stringifyUserDateTime } from "../../utils/userdate";
 
 export interface TaskListItemProps {
   task: Task
@@ -26,7 +26,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
   const isDebug = useDebug();
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
-  const urgentTimeStr = stringifyUserDate(task?.urgentAt ?? new Date());
+  const urgentTimeStr = stringifyUserDateTime(task?.urgentAt ?? new Date());
   const [text, link] = taskLink(task.text);
 
   return <Card data-task={JSON.stringify(task)}>

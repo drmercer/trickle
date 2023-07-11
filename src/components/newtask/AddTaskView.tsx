@@ -65,7 +65,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
 
   const taskStore = useTaskStore();
   const [projectId, setProjectId] = useState<ProjectId | null>(null);
-  const [priority, setPriority] = useState(Priority.PrioritizeLater);
+  const [priority, setPriority] = useState(Priority.Next);
   const showAlert = useShowAlert();
 
   const addTask = useTaskAdd();

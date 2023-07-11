@@ -1,6 +1,11 @@
 import { defineSchema, defineTable } from "convex/server";
 import { v } from "convex/values";
 
+const timing = v.object({
+  at: v.number(),
+  appliedAt: v.optional(v.number()),
+});
+
 export default defineSchema({
 
   connections: defineTable({
@@ -27,7 +32,9 @@ export default defineSchema({
     projectId: v.optional(v.union(v.id("projects"), v.null())),
     instanceOfProject: v.optional(v.union(v.id("projects"), v.null())),
     text: v.string(),
-    urgentAt: v.union(v.null(), v.number()),
+    // Dual writes migration from urgentAt -> urgent
+    urgentAt: v.optional(v.union(v.null(), v.number())),
+    urgent: v.optional(timing),
     special: v.optional(v.union(
       v.null(),
       v.object({

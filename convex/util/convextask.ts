@@ -13,7 +13,7 @@ export function inflateTask(t: Doc<'tasks'>): Task {
     projectId: t.projectId ? niceIdFromConvexId(t.projectId) : null,
     instanceOfProject: t.instanceOfProject ? niceIdFromConvexId(t.instanceOfProject) : null,
     special: inflateSpecial(t.special),
-    urgentAt: t.urgent?.at ?? t.urgentAt ?? null,
+    urgentAt: t.urgent?.at ?? null,
   };
 }
 
@@ -51,7 +51,6 @@ export function deflateNewTask(t: NewTask): Omit<Doc<'tasks'>, '_id' | '_creatio
     projectId: t.projectId ? niceIdToConvexId<'projects'>('projects', t.projectId) : null,
     instanceOfProject: t.instanceOfProject ? niceIdToConvexId<'projects'>('projects', t.instanceOfProject) : null,
     displayOrder: t.displayOrder ?? null,
-    urgentAt: t.urgentAt ?? null,
     urgent: t.urgentAt ? {
       at: t.urgentAt,
     } : undefined,

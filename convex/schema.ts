@@ -32,8 +32,6 @@ export default defineSchema({
     projectId: v.optional(v.union(v.id("projects"), v.null())),
     instanceOfProject: v.optional(v.union(v.id("projects"), v.null())),
     text: v.string(),
-    // Dual writes migration from urgentAt -> urgent
-    urgentAt: v.optional(v.union(v.null(), v.number())),
     urgent: v.optional(timing),
     special: v.optional(v.union(
       v.null(),

@@ -1,4 +1,5 @@
 import { isPlanned, isUrgent, Task, TaskUpdate, UrgentTask } from "../../types/task";
+import { isTruthy } from "../../utils/guards";
 import { moveTasksToTop } from "./plan";
 
 const UrgentLookAhead = 10 * 60 * 1000; // 10 mins
@@ -37,9 +38,27 @@ export function getDueAutomaticUpdates(open: Task[], currentTime: number): TaskU
   const urgentTasks = open
     .filter(isUrgent)
     .filter(isAlreadyUrgent)
-    // TODO exclude tasks that have already notified the user (need to add "applied at" flag/timestamp for urgentAt)
+    .filter(t => {
+      // only bump tasks that have not been bumped yet
+      return (t.urgent.appliedAt || 0) < t.urgent.at;
+    })
     .sort((a, b) => -sortByUrgentAt(a, b));
-  const updates = moveTasksToTop(open.filter(isPlanned), urgentTasks);
+  const updates = moveTasksToTop(open.filter(isPlanned), urgentTasks)
+    .map(u => {
+      const t = urgentTasks.find(t => t._id === u._id);
+      if (!t) {
+        // should never happen, but we don't bail out here so that the user still gets reminded in this case
+        console.error('Failed to find task for update!!', u);
+      }
+      return {
+        ...u,
+        urgent: t?.urgent && {
+          ...t.urgent,
+          appliedAt: currentTime,
+        },
+      }
+    })
+    .filter(isTruthy);
   // include future schedule types here
   return updates;
 }

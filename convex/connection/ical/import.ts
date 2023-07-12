@@ -25,7 +25,9 @@ export default action({
     for (const icalEvent of icalEvents) {
       const t: NewTask = {
         text: icalEvent.summary,
-        urgentAt: icalEvent.start.getTime(),
+        urgent: {
+          at: icalEvent.start.getTime(),
+        },
       }
       await runMutation(api.task.add.default, { t });
     }

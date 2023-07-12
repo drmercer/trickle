@@ -79,9 +79,9 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
     if (shouldNotify) {
       const text = stripLink(topTask.text);
       const n = new Notification('Urgent task: ' + text, {
-        body: 'Urgent as of ' + stringifyUserDateTime(topTask.urgentAt ?? new Date()),
+        body: 'Urgent as of ' + stringifyUserDateTime(topTask.urgent?.at ?? new Date()),
         requireInteraction: true,
-        timestamp: topTask.urgentAt || 0,
+        timestamp: topTask.urgent?.at || 0,
         icon: 'https://danmercer.net/api/favicon?bg=09819f&text=fff',
       });
       n.onclick = () => window.focus();

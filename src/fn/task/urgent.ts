@@ -1,18 +1,18 @@
-import { applyUpdates, isPlanned, isUrgent, Task, TasksStore, TaskUpdate, UrgentTask } from "../../types/task";
+import { isPlanned, isUrgent, Task, TaskUpdate, UrgentTask } from "../../types/task";
 import { moveTasksToTop } from "./plan";
 
 const UrgentLookAhead = 10 * 60 * 1000; // 10 mins
 
 export const isUrgentNow = (currentTime: number) => (t: Task) => {
-  return isUrgent(t) && t.urgentAt <= currentTime;
+  return isUrgent(t) && t.urgent.at <= currentTime;
 }
 
 export const isUrgentSoon = (currentTime: number) => (t: Task) => {
-  return isUrgent(t) && !isUrgentNow(currentTime)(t) && t.urgentAt <= currentTime + UrgentLookAhead;
+  return isUrgent(t) && !isUrgentNow(currentTime)(t) && t.urgent.at <= currentTime + UrgentLookAhead;
 }
 
 export function sortByUrgentAt(a: UrgentTask, b: UrgentTask) {
-  return a.urgentAt - b.urgentAt;
+  return a.urgent.at - b.urgent.at;
 }
 
 /**
@@ -23,7 +23,7 @@ export function getNextAutomaticUpdateTime(open: Task[], currentTime: number): n
   const nextUrgentTaskTime = open
     .filter(isUrgent)
     .filter(t => !isAlreadyUrgent(t))
-    .sort(sortByUrgentAt)?.[0]?.urgentAt;
+    .sort(sortByUrgentAt)?.[0]?.urgent.at;
   // include future schedule types here
   return nextUrgentTaskTime;
 }
@@ -54,5 +54,5 @@ export function getMostRecentInterruption(open: Task[], currentTime: number): [w
     .filter(isAlreadyUrgent)
     .sort((a, b) => -sortByUrgentAt(a, b))?.[0];
   // include future schedule types here
-  return mostRecent && [mostRecent.urgentAt, mostRecent];
+  return mostRecent && [mostRecent.urgent.at, mostRecent];
 }

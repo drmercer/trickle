@@ -39,7 +39,9 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
       setNewTaskText('');
       await addTask({
         text,
-        urgentAt: urgentAt ?? null,
+        urgent: urgentAt ? {
+          at: urgentAt,
+        } : undefined,
         instanceOfProject: instanceOfProject?.id ?? null,
       });
       return true;

@@ -36,7 +36,9 @@ export default function AddTaskPage() {
       await addTask(
         {
           text,
-          urgentAt,
+          urgent: urgentAt ? {
+            at: urgentAt,
+          } : undefined,
         },
         { apiKey },
       );

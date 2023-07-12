@@ -135,13 +135,13 @@ export class TrickleModel {
     const now = Date.now();
     const urgentTasks = this.tasks.filter(isUrgent).sort(sortByUrgentAt);
     // display overdue urgent task, or current task if there is none
-    const current: Task | undefined = urgentTasks.filter(t => t.urgentAt <= now).pop() ?? this.getActiveTasks().pop();
+    const current: Task | undefined = urgentTasks.filter(t => t.urgent.at <= now).pop() ?? this.getActiveTasks().pop();
     // display countdown until the next urgent task
-    const nextUrgent: UrgentTask | undefined = urgentTasks.find(t => t.urgentAt > now);
+    const nextUrgent: UrgentTask | undefined = urgentTasks.find(t => t.urgent.at > now);
     return {
       currentTaskText: current?.text,
       nextChange: nextUrgent && {
-        at: nextUrgent.urgentAt,
+        at: nextUrgent.urgent.at,
         text: nextUrgent.text,
       },
     };

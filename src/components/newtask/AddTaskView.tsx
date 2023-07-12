@@ -93,7 +93,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         }),
       ]);
       const pText = project ? ` to "${stripLink(project.title)}"` : '';
-      const uText = newTask.urgentAt ? ` at ${stringifyUserDateTime(newTask.urgentAt)}` : ''
+      const uText = newTask.urgent ? ` at ${stringifyUserDateTime(newTask.urgent.at)}` : ''
       showAlert(`Added activity${pText}${uText}`, 'success')
       return true;
     } catch (e) {

@@ -11,7 +11,7 @@ export function fakeTaskUtils() {
       _id: newTempTaskId(),
       _creationTime: Date.now(),
       displayOrder: num,
-      urgentAt: null,
+      urgent: undefined,
       projectId: null,
       instanceOfProject: null,
       complete: false,

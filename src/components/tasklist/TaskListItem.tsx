@@ -6,7 +6,6 @@ import s from './TaskListItem.module.css';
 import { isUrgentNow } from "../../fn/task/urgent";
 import { useNow } from "../../hooks/datetime";
 import { taskLink } from "../../fn/task/link";
-import { useTasksByProject } from "../../db/hooks/taskstore";
 import { UnstyledButton } from "../ui/UnstyledButton";
 import { Card } from "../ui/Card";
 import { ReactNode } from "react";
@@ -26,7 +25,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
   const isDebug = useDebug();
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
-  const urgentTimeStr = stringifyUserDateTime(task?.urgentAt ?? new Date());
+  const urgentTimeStr = stringifyUserDateTime(task?.urgent?.at ?? new Date());
   const [text, link] = taskLink(task.text);
 
   return <Card data-task={JSON.stringify(task)}>
@@ -45,7 +44,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
         {urgentNow && <span className={s.urgent}>
           {` (Urgent! as of ${urgentTimeStr})`}
         </span>}
-        {!urgentNow && task.urgentAt && <span className={s.urgentSoon}>
+        {!urgentNow && task.urgent?.at && <span className={s.urgentSoon}>
           {` (Urgent at ${urgentTimeStr})`}
         </span>}
       </UnstyledButton>
@@ -61,7 +60,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
       {dragHandle}
     </div>
     {selected && <div>
-      {task.urgentAt && `Urgent at ${urgentTimeStr}`}
+      {task.urgent?.at && `Urgent at ${urgentTimeStr}`}
       <TaskQuickActionsBar t={task} allowReconsider={false} />
     </div>}
   </Card>

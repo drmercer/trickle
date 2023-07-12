@@ -22,7 +22,9 @@ export function uncompactTask(c: CompactTask, projectId?: ProjectId): Task {
     _creationTime: 0, // total lie because we only use _creationTime for sorting, currently
     text: c[1],
     displayOrder: c[2] || null,
-    urgentAt: c[3] || null,
+    urgent: c[3] ? {
+      at: c[3],
+    } : undefined,
     instanceOfProject: c[4] || null,
     projectId: projectId || null,
     complete: undefined,
@@ -39,7 +41,7 @@ export function compactTask(task: Task, displayOrderOverride?: number): CompactT
     task._id,
     task.text,
     safeDisplayOrder || 0,
-    task.urgentAt || 0,
+    task.urgent?.at || 0,
     task.instanceOfProject || undefined,
   ]
 }

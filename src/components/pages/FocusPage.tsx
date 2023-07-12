@@ -43,7 +43,7 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
       </a>
     </div>
     {isUrgentNow(now)(headTask) && <p className={s.urgent}>
-      Urgent as of {stringifyUserDateTime(headTask.urgentAt ?? new Date())}
+      Urgent as of {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
     </p>}
     <div className={s.focusTaskFooter}>
       <TaskQuickActionsBar t={headTask} />

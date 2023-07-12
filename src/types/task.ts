@@ -14,6 +14,11 @@ export function isTempTaskId(id: TaskId | string) {
   return isTempNiceId(id);
 }
 
+export interface TaskTiming {
+  readonly at: number
+  readonly appliedAt?: number
+}
+
 export interface Task {
   readonly _id: TaskId
   /**
@@ -24,7 +29,7 @@ export interface Task {
   readonly projectId: ProjectId | null
   readonly instanceOfProject: ProjectId | null
   readonly displayOrder: number | null
-  readonly urgentAt: number | null
+  readonly urgent?: TaskTiming
   readonly complete?: boolean
   readonly special:
   | null
@@ -39,7 +44,7 @@ export interface PlannedTask extends Task {
 }
 
 export interface UrgentTask extends Task {
-  readonly urgentAt: number
+  readonly urgent: NonNullable<Task['urgent']>
 }
 
 export function isPlanned(t: Task): t is PlannedTask {
@@ -51,7 +56,7 @@ export function isUnplanned(t: Task): t is (Task & { displayOrder: null }) {
 }
 
 export function isUrgent(t: Task): t is UrgentTask {
-  return typeof t.urgentAt === 'number';
+  return !!t.urgent;
 }
 
 export function isNotUrgent(t: Task): boolean {
@@ -78,7 +83,7 @@ export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   return {
     ...params,
-    urgentAt: params.urgentAt ?? null,
+    urgent: params.urgent ?? undefined,
     projectId: params.projectId ?? null,
     instanceOfProject: params.instanceOfProject ?? null,
     displayOrder: params.displayOrder ?? null,

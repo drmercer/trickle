@@ -24,6 +24,7 @@ import { Button } from "../ui/Button";
 import { useCompleteTask } from "../../hooks/quickactions";
 import { ReactNode } from "react";
 import { stringifyUserDateTime } from "../../utils/userdate";
+import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs2";
 
 interface FocusTaskCardProps {
   headTask: Task
@@ -58,43 +59,16 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
   </Card>
 }
 
-interface ProjectCardProps {
-  p: Project | null
-  editPlan: () => void;
-  done?: () => void;
-}
-
-// TODO move "edit" logic, "done" logic, and project lookup into this component - just pass in the task
-function ProjectCard({ p, done, editPlan }: ProjectCardProps) {
-  return <Card className={classList(s.card, s.projectCard)} maxWidth={null}>
-    {/* TODO replace <details> with custom disclosure so I can use autoAnimate - https://www.w3.org/WAI/ARIA/apg/patterns/disclosure/ */}
-    <details>
-      <summary>{p ? stripLink(p.title) : 'My day'}</summary>
-      <div className={s.buttons}>
-        <Button onClick={editPlan}>Edit</Button>
-        {done && <Button onClick={done}>Done for now</Button>}
-      </div>
-    </details>
-  </Card>
-}
-
 export function FocusPage() {
 
   useBumpUrgentTasksWithSoundAndNotification();
 
   const { byProject, projects } = useTaskStore();
   const projectById = (pid: ProjectId | null) => projects.find(p => p.id === pid);
-  const { headTask, ancestry } = useHeadTask();
+  const { headTask } = useHeadTask();
   const addTask = useTaskAdd();
   const [headTaskCardWrapperRef] = useAutoAnimate();
   const [mainRef] = useAutoAnimate();
-  const taskUpdate = useTaskUpdate();
-  function completeTask(t: Task) {
-    taskUpdate({
-      _id: t._id,
-      complete: true,
-    });
-  }
 
   const completeHeadTask = useCompleteTask(headTask);
   const pip = usePipMode(
@@ -137,17 +111,7 @@ export function FocusPage() {
           {headTask && !isPlanning && <div key='focus-cards' className={s.focusTaskWrapper}>
             {/* Extra div because AutoAnimate doesn't like immediately nested refs */}
             <div ref={headTaskCardWrapperRef}>
-              <ProjectCard p={null} editPlan={() => planProject(null)}></ProjectCard>
-              {ancestry
-                .filter(t => t !== headTask)
-                .map(t => ({
-                  t,
-                  p: projectById(t.instanceOfProject)
-                }))
-                .map(({ t, p }) => (p &&
-                  <ProjectCard key={`${t._id}&${p.id}`} p={p} editPlan={() => planProject(p.id)} done={() => completeTask(t)}></ProjectCard>
-                ))
-              }
+              <ProjectBreadcrumbs editPlan={planProject} />
               <FocusTaskCard key={headTask._id} headTask={headTask} {...pip} />
             </div>
           </div>}

@@ -23,7 +23,7 @@ export interface BangleData {
 }
 
 export default apiHandler<{}, BangleData>(async ({ apiKey, req }) => {
-  const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+  const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL!);
 
   const commands: string[][] | undefined = headIfArray(req.query['c'])
     ?.split(',')

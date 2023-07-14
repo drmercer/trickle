@@ -32,7 +32,7 @@ export function apiHandler<REQ, RES = unknown>(f: (params: ApiHandlerParams<REQ>
     }
 
     const urlWithoutHost = req.url;
-    const url = new URL(urlWithoutHost || '', process.env.NEXT_PUBLIC_ORIGIN);
+    const url = new URL(urlWithoutHost || '', process.env.PUBLIC_ORIGIN);
     const apiKey = req.headers.authorization?.match(/bearer (.*)/i)?.[1]?.trim()
       ?? url.searchParams.get('api_key')
       ?? url.searchParams.get('ak') // so that Bangle can use more compact URLs

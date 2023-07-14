@@ -18,7 +18,7 @@ interface AddTaskParams {
 }
 
 const handler = apiHandler<AddTaskParams>(async ({ body: params, apiKey }) => {
-  const convex = new ConvexHttpClient(process.env.NEXT_PUBLIC_CONVEX_URL!);
+  const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL!);
   await convex.mutation(
     api.task.add.default,
     {

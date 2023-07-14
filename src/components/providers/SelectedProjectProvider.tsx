@@ -1,6 +1,5 @@
-import { ReactNode, createContext, useCallback, useContext, useRef, useState } from "react"
+import { ReactNode, createContext, useContext } from "react"
 import { ProjectId } from "../../types/project";
-import { useRouter } from "next/router";
 
 type SetProjectIdFn = (pid: ProjectId | null) => void;
 
@@ -51,22 +50,24 @@ export function SelectedProjectProvider({ children, projectId, setProjectId, use
 
 // ============ router implementation ==================
 
-export interface RouterSelectedProjectProviderProps {
-  children: ReactNode
-}
+// TODO(if needed) migrate from Next
 
-export function RouterSelectedProjectProvider({ children }: RouterSelectedProjectProviderProps) {
-  const router = useRouter();
-  const selectedProjectId: ProjectId | null = router.asPath.match(/\/app\/plan\/([^\s\/\[]+)/)?.[1] as ProjectId ?? null
+// export interface RouterSelectedProjectProviderProps {
+//   children: ReactNode
+// }
 
-  function setProjectId(pid: ProjectId | null) {
-    const path = pid ? `/app/plan/${pid}` : `/app/plan`;
-    if (router.asPath !== path) {
-      router.push(path);
-    }
-  }
+// export function RouterSelectedProjectProvider({ children }: RouterSelectedProjectProviderProps) {
+//   const router = useRouter();
+//   const selectedProjectId: ProjectId | null = router.asPath.match(/\/app\/plan\/([^\s\/\[]+)/)?.[1] as ProjectId ?? null
 
-  return <SelectedProjectProvider projectId={selectedProjectId} setProjectId={setProjectId} useRouterForLinks>
-    {children}
-  </SelectedProjectProvider>
-}
+//   function setProjectId(pid: ProjectId | null) {
+//     const path = pid ? `/app/plan/${pid}` : `/app/plan`;
+//     if (router.asPath !== path) {
+//       router.push(path);
+//     }
+//   }
+
+//   return <SelectedProjectProvider projectId={selectedProjectId} setProjectId={setProjectId} useRouterForLinks>
+//     {children}
+//   </SelectedProjectProvider>
+// }

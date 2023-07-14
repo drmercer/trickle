@@ -1,4 +1,3 @@
-import { useRouter } from "next/router"
 import { useState } from "react";
 import { StandardLayout } from "../src/components/layouts/StandardLayout";
 import { useShowAlert } from "../src/components/providers/AlertsProvider";
@@ -9,9 +8,8 @@ import { parseUserDate } from "../src/utils/userdate";
 import s from './add.module.css';
 
 export default function AddTaskPage() {
-  const router = useRouter();
   const addTask = useTaskAdd();
-  const apiKey = String(router.query.key || '');
+  const apiKey = !!globalThis.window && new URL(window.location.href).searchParams.get('key');
 
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskUrgentAt, setNewTaskUrgentAt] = useState('');

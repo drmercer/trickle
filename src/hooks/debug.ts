@@ -1,9 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react';
-import { useRouter } from "next/router";
 
 export function useDebug(): boolean {
-  const router = useRouter();
-  return !!router.query['debug']?.length;
+  return !!globalThis.window && new URL(window.location.href).searchParams.has('debug');
 }
 
 interface SafeEffectInfo {
@@ -32,7 +30,7 @@ const _useSafeEffect: typeof useEffect = function (effect, deps) {
   ])
 }
 
-export const useSafeEffect: typeof useEffect = process.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
+export const useSafeEffect: typeof useEffect = import.meta.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
 
 export function useLogChanges(tag: string, x: unknown): void {
   useEffect(() => {

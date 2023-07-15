@@ -1,15 +1,15 @@
 import { useState } from "react";
-import { StandardLayout } from "../src/components/layouts/StandardLayout";
-import { useShowAlert } from "../src/components/providers/AlertsProvider";
-import { Button } from "../src/components/ui/Button";
-import { Input } from "../src/components/ui/Input";
-import { useTaskAdd } from "../src/db/hooks/task";
-import { parseUserDate } from "../src/utils/userdate";
+import { StandardLayout } from "../components/layouts/StandardLayout";
+import { useShowAlert } from "../components/providers/AlertsProvider";
+import { Button } from "../components/ui/Button";
+import { Input } from "../components/ui/Input";
+import { useTaskAdd } from "../db/hooks/task";
+import { parseUserDate } from "../utils/userdate";
 import s from './add.module.css';
 
 export default function AddTaskPage() {
   const addTask = useTaskAdd();
-  const apiKey = !!globalThis.window && new URL(window.location.href).searchParams.get('key');
+  const apiKey = !!globalThis.window && new URL(window.location.href).searchParams.get('key') || '';
 
   const [newTaskText, setNewTaskText] = useState('');
   const [newTaskUrgentAt, setNewTaskUrgentAt] = useState('');

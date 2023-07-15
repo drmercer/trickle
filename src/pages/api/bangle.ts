@@ -1,12 +1,13 @@
 import { ConvexHttpClient } from 'convex/browser';
-import { api } from '../../convex/_generated/api';
-import { apiHandler } from '../../src/backend/apihandler';
-import { stripLink } from '../../src/fn/task/link';
-import { tasksStore } from '../../src/fn/task/store';
-import { compactProjects, CompactProjectsByParent, compactTasksByProject, CompactTasksByProject } from '../../src/types/compacttask';
-import { isPlanned, isUrgent, TaskId } from '../../src/types/task';
-import { headIfArray } from '../../src/fn/generic/array';
-import { isTruthy } from '../../src/utils/guards';
+import { api } from '../../../convex/_generated/api';
+import { apiHandler } from '../../backend/apihandler';
+import { stripLink } from '../../fn/task/link';
+import { tasksStore } from '../../fn/task/store';
+import { compactProjects, CompactProjectsByParent, compactTasksByProject, CompactTasksByProject } from '../../types/compacttask';
+import { isPlanned, isUrgent, TaskId } from '../../types/task';
+import { headIfArray } from '../../fn/generic/array';
+import { isTruthy } from '../../utils/guards';
+import { APIRoute } from 'astro';
 
 /*
 Example:
@@ -22,10 +23,12 @@ export interface BangleData {
   p: CompactProjectsByParent
 }
 
-export default apiHandler<{}, BangleData>(async ({ apiKey, req }) => {
+export const prerender = false;
+
+export const get: APIRoute = apiHandler<{}, BangleData>(async ({ apiKey, url }) => {
   const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL!);
 
-  const commands: string[][] | undefined = headIfArray(req.query['c'])
+  const commands: string[][] | undefined = headIfArray(url.searchParams.get('c'))
     ?.split(',')
     .map(s => s.split(':'));
   if (commands) {

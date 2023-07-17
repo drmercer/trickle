@@ -13,8 +13,8 @@ import { useAutoAnimate } from "@formkit/auto-animate/react";
 import { ProjectLink } from "../ProjectLink";
 import { PlanPageContents } from "./plan/PlanPageContents";
 import { SelectedProjectProvider } from "../providers/SelectedProjectProvider";
-import { Project, ProjectId } from "../../types/project";
-import { useTaskAdd, useTaskUpdate } from "../../db/hooks/task";
+import { ProjectId } from "../../types/project";
+import { useTaskAdd } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
 import { NewTask, Task } from "../../types/task";
 import { defaultPlanningText } from "../../fn/task/planning";
@@ -25,6 +25,7 @@ import { useCompleteTask } from "../../hooks/quickactions";
 import { ReactNode } from "react";
 import { stringifyUserDateTime } from "../../utils/userdate";
 import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs2";
+import { createPortal } from "react-dom";
 
 interface FocusTaskCardProps {
   headTask: Task
@@ -122,6 +123,10 @@ export function FocusPage() {
             </FocusTaskCard>
           </div>}
         </main>
+        {pip.pipWindow && headTask && createPortal(
+          <FocusTaskCard key={headTask._id} headTask={headTask} />,
+          pip.pipWindow.document.body,
+        )}
       </StandardLayout>
     </SelectedProjectProvider>
   )

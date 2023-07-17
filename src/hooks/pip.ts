@@ -35,6 +35,7 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
 }
 
 interface PipData {
+  useDomPip: boolean
   ctx?: CanvasRenderingContext2D
   style: {
     bg: string
@@ -46,6 +47,9 @@ interface PipData {
 }
 
 function drawText(data: PipData): void {
+  if (data.useDomPip) {
+    return; // do nothing
+  }
   const ctx = data.ctx;
   if (!ctx) {
     console.warn('No drawing context!');
@@ -67,8 +71,11 @@ function drawText(data: PipData): void {
   }
 }
 
+const documentPictureInPicture = (window as any).documentPictureInPicture;
+
 export function usePipMode(text: string | undefined, projectName: string | undefined, next?: () => void) {
   const ref = useRef<PipData>({
+    useDomPip: !!documentPictureInPicture,
     style: {
       bg: 'white',
       text: 'black',
@@ -76,9 +83,14 @@ export function usePipMode(text: string | undefined, projectName: string | undef
   });
 
   const [pipActive, setActive] = useState(false);
+  const [pipWindow, setPipWindow] = useState<Window | undefined>(undefined);
 
   useEffect(() => {
     const data = ref.current;
+    if (data.useDomPip) {
+      // no setup until startPip() is called
+      return;
+    }
     const canvas = document.createElement('canvas');
     canvas.style.display = 'none';
     // attempt to improve render quality
@@ -158,6 +170,53 @@ export function usePipMode(text: string | undefined, projectName: string | undef
   }, [next]);
 
   const startPip = useCallback((enabled: boolean = true) => {
+    // experimental: Document PIP
+    if (documentPictureInPicture) {
+      if (enabled && !pipWindow) {
+        documentPictureInPicture.requestWindow({})
+          .then((pipWindow: Window) => {
+            // Taken from https://developer.chrome.com/docs/web-platform/document-picture-in-picture/#copy-style-sheets-to-the-picture-in-picture-window
+
+            // Copy style sheets over from the initial document
+            // so that the player looks the same.
+            [...document.styleSheets].forEach((styleSheet) => {
+              try {
+                const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
+                const style = document.createElement('style');
+
+                style.textContent = cssRules;
+                pipWindow.document.head.appendChild(style);
+              } catch (e) {
+                const link = document.createElement('link');
+
+                link.rel = 'stylesheet';
+                link.media = String(styleSheet.media);
+                link.type = styleSheet.type;
+                link.href = styleSheet.href as string;
+                pipWindow.document.head.appendChild(link);
+              }
+            });
+
+            const meta = pipWindow.document.createElement('meta');
+            pipWindow.document.head.appendChild(meta);
+            meta.outerHTML = `<meta name="theme-color" content="#09819f" />`;
+
+            setPipWindow(pipWindow);
+            setActive(true);
+
+            pipWindow.addEventListener("pagehide", () => {
+              setPipWindow(undefined);
+              setActive(false);
+            });
+          })
+          .catch((err: unknown) => console.warn('Failed to start domPIP mode', err))
+      } else if (!enabled && pipWindow) {
+        setPipWindow(undefined);
+        setActive(false);
+      }
+      return;
+    }
+    // normal: video PIP
     const vid = ref.current.vid;
     if (!vid) {
       return;
@@ -181,7 +240,7 @@ export function usePipMode(text: string | undefined, projectName: string | undef
       }
       setActive(false);
     }
-  }, []);
+  }, [pipWindow]);
 
   useEffect(() => {
     const ctx = ref.current.ctx;
@@ -212,5 +271,6 @@ export function usePipMode(text: string | undefined, projectName: string | undef
   return {
     startPip,
     pipActive,
+    pipWindow,
   };
 }

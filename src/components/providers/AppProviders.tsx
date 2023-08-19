@@ -37,7 +37,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     domain="trickle.us.auth0.com"
     clientId={import.meta.env.PUBLIC_CLIENT_ID!}
     authorizationParams={{
-      redirect_uri: import.meta.env.PUBLIC_ORIGIN,
+      redirect_uri: import.meta.env.PUBLIC_ORIGIN + '/app',
     }}
     cacheLocation="localstorage"
     useRefreshTokens={true}

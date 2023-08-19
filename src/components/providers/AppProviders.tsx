@@ -25,8 +25,6 @@ export interface AppProvidersProps {
   children: ReactNode
 }
 
-console.log(import.meta.env.PUBLIC_CONVEX_URL);
-
 const convex = new ConvexReactClient(import.meta.env.PUBLIC_CONVEX_URL!, {
   // To help with debugging auth problems if they still happen
   verbose: true,
@@ -37,7 +35,7 @@ export function AppProviders({ children }: AppProvidersProps) {
     domain="trickle.us.auth0.com"
     clientId={import.meta.env.PUBLIC_CLIENT_ID!}
     authorizationParams={{
-      redirect_uri: import.meta.env.PUBLIC_ORIGIN + '/app',
+      redirect_uri: globalThis?.window?.location?.origin + '/app',
     }}
     cacheLocation="localstorage"
     useRefreshTokens={true}

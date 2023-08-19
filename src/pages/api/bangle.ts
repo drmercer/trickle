@@ -26,7 +26,7 @@ export interface BangleData {
 export const prerender = false;
 
 export const get: APIRoute = apiHandler<{}, BangleData>(async ({ apiKey, url }) => {
-  const convex = new ConvexHttpClient(process.env.PUBLIC_CONVEX_URL!);
+  const convex = new ConvexHttpClient(import.meta.env.PUBLIC_CONVEX_URL!);
 
   const commands: string[][] | undefined = headIfArray(url.searchParams.get('c'))
     ?.split(',')

@@ -21,14 +21,14 @@
     "webext:dev": "yarn webext:build --watch"
   },
   "dependencies": {
-    "@astrojs/react": "^2.2.1",
-    "@astrojs/vercel": "^3.7.2",
+    "@astrojs/react": "^2.3.2",
+    "@astrojs/vercel": "^3.8.2",
     "@auth0/auth0-react": "^2.0.1",
     "@dnd-kit/core": "^6.0.5",
     "@dnd-kit/sortable": "^7.0.1",
     "@formkit/auto-animate": "^1.0.0-beta.6",
     "@reach/alert": "^0.18.0",
-    "astro": "^2.8.2",
+    "astro": "^2.10.12",
     "chrono-node": "^2.4.2",
     "convex": "^0.18.0",
     "esbuild": "^0.17.5",

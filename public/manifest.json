@@ -9,7 +9,7 @@
     }
   ],
   "theme_color": "#09819f",
-  "background_color": "#fff",
+  "background_color": "#09819f",
   "start_url": "/app",
   "id": "/",
   "display": "standalone",

@@ -1,6 +1,7 @@
 export { }; // TODO remove?
 
-// https://github.com/shadowwalker/next-pwa#tips
+// TODO add to Astro
+
 // https://developers.google.com/web/tools/workbox/guides/configure-workbox#disable_logging
 (self as any).__WB_DISABLE_DEV_LOGS = true
 

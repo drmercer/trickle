@@ -1,7 +1,6 @@
-import { NextApiRequest, NextApiResponse } from "next";
+import { APIContext, APIRoute } from "astro";
 
-export interface ApiHandlerParams<T> {
-  req: NextApiRequest
+export interface ApiHandlerParams<T> extends APIContext {
   url: URL
   body: T
   apiKey: string
@@ -17,35 +16,33 @@ export interface ApiHandlerResponse<T> {
 /**
  * Defines an API handler that consumes and produces JSON
  */
-export function apiHandler<REQ, RES = unknown>(f: (params: ApiHandlerParams<REQ>) => Promise<ApiHandlerResponse<RES>>) {
+export function apiHandler<REQ, RES = unknown>(f: (params: ApiHandlerParams<REQ>) => Promise<ApiHandlerResponse<RES>>): APIRoute {
   return async function handler(
-    req: NextApiRequest,
-    res: NextApiResponse,
+    context: APIContext,
   ) {
     function jsonResponse(status?: number, data?: unknown) {
       const responseStatus: number = status ?? 200;
       const responseBody: string = data !== undefined ? JSON.stringify(data) : '';
-      return res
-        .status(responseStatus)
-        .setHeader('content-type', 'application/json')
-        .send(responseBody);
+      return new Response(responseBody, {
+        status: responseStatus,
+        headers: responseBody ? {
+          "Content-Type": "application/json"
+        } : {},
+      });
     }
 
-    const urlWithoutHost = req.url;
-    const url = new URL(urlWithoutHost || '', process.env.NEXT_PUBLIC_ORIGIN);
-    const apiKey = req.headers.authorization?.match(/bearer (.*)/i)?.[1]?.trim()
+    const url = context.url;
+    const apiKey = context.request.headers.get('Authorization')?.match(/bearer (.*)/i)?.[1]?.trim()
       ?? url.searchParams.get('api_key')
       ?? url.searchParams.get('ak') // so that Bangle can use more compact URLs
 
     try {
-      if (urlWithoutHost === undefined) {
-        throw new Error('req.url is undefined!');
-      }
       if (!apiKey) {
         return jsonResponse(401, 'No access key provided');
       }
-      const body = req.body as REQ;
-      const result = await f({ req, url, apiKey, body });
+      const hasBody = context.request.headers.get('Content-Type') === 'application/json';
+      const body: REQ = hasBody ? await context.request.json() : undefined;
+      const result = await f({ ...context, url, apiKey, body });
       return jsonResponse(result.status, result.data);
     } catch (err) {
       console.error('Caught error in ' + url.pathname, err)

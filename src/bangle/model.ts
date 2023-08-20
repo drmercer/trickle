@@ -1,4 +1,4 @@
-import type { BangleData } from "../../pages/api/bangle";
+import type { BangleData } from "../pages/api/bangle";
 import { headTaskAncestry } from "../fn/task/parent";
 import { sortByUrgentAt } from "../fn/task/urgent";
 import { uncompactTasksByProject } from "../types/compacttask";

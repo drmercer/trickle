@@ -6,7 +6,7 @@ import { arrayEqual, isNotIn } from "../generic/array";
  */
 export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
   const updates = _moveTasksToTop(plan, moveToTop);
-  if (process.env.NODE_ENV === 'development') {
+  if (import.meta.env.NODE_ENV === 'development') {
     // Check invariant: calling again should do nothing
 
     const planTasks: readonly Task[] = plan; // necessary to loosen type

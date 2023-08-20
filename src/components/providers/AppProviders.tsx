@@ -2,17 +2,30 @@ import { createContext, ReactNode, useEffect, useState } from "react";
 import { ConvexReactClient, useConvexAuth } from 'convex/react'
 import { ConvexProviderWithAuth0 } from 'convex/react-auth0';
 import { Auth0Provider } from "@auth0/auth0-react";
-import { AlertsProvider } from "./AlertsProvider";
+import { AlertsProvider, ErrorInfoId } from "./AlertsProvider";
 import { User } from "../../types/user";
 import { SavingStateProvider } from "./SavingStateProvider";
-import { RouterSelectedProjectProvider } from "./SelectedProjectProvider";
 import { api } from "../../../convex/_generated/api";
+
+if (globalThis.window) {
+  // Global state: client-side error listeners:
+  const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
+    console.error('Uncaught error!', e);
+    const error = (e as any).error || (e as any).reason;
+    const errorInfo: HTMLElement = document.getElementById(ErrorInfoId) || document.createElement('div');
+    errorInfo.id = ErrorInfoId;
+    errorInfo.innerText = 'Oops, an error occurred: ' + error;
+    document.body.prepend(errorInfo);
+  };
+  window.addEventListener('error', listener);
+  window.addEventListener('unhandledrejection', listener);
+}
 
 export interface AppProvidersProps {
   children: ReactNode
 }
 
-const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!, {
+const convex = new ConvexReactClient(import.meta.env.PUBLIC_CONVEX_URL!, {
   // To help with debugging auth problems if they still happen
   verbose: true,
 });
@@ -20,9 +33,9 @@ const convex = new ConvexReactClient(process.env.NEXT_PUBLIC_CONVEX_URL!, {
 export function AppProviders({ children }: AppProvidersProps) {
   return <Auth0Provider
     domain="trickle.us.auth0.com"
-    clientId={process.env.NEXT_PUBLIC_CLIENT_ID!}
+    clientId={import.meta.env.PUBLIC_CLIENT_ID!}
     authorizationParams={{
-      redirect_uri: process.env.NEXT_PUBLIC_ORIGIN,
+      redirect_uri: globalThis?.window?.location?.origin + '/app',
     }}
     cacheLocation="localstorage"
     useRefreshTokens={true}
@@ -31,9 +44,7 @@ export function AppProviders({ children }: AppProvidersProps) {
       <ConvexUserProvider>
         <AlertsProvider>
           <SavingStateProvider>
-            <RouterSelectedProjectProvider>
-              {children}
-            </RouterSelectedProjectProvider>
+            {children}
           </SavingStateProvider>
         </AlertsProvider>
       </ConvexUserProvider>

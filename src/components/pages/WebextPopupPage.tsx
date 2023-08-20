@@ -1,6 +1,6 @@
-import { useShowAlert } from "../../src/components/providers/AlertsProvider";
-import { Button } from "../../src/components/ui/Button";
-import { useWebextReducer } from "../../src/hooks/webext";
+import { useShowAlert } from "../providers/AlertsProvider";
+import { Button } from "../ui/Button";
+import { useWebextReducer } from "../../hooks/webext";
 
 export default function WebextPopupPage() {
   const [store, dispatch] = useWebextReducer();

@@ -1,20 +1,18 @@
-import NextLink, { LinkProps as NextLinkProps } from 'next/link';
-import { useRouter } from 'next/router';
 import { ReactNode } from 'react';
 import { classList } from '../../fn/classlist';
 import s from './Link.module.css';
 
-export interface LinkProps extends NextLinkProps {
+export interface LinkProps {
   children: ReactNode
+  href: string
   disabled?: boolean
   target?: '_blank'
   className?: string
 }
 
 export function Link({ children, target, disabled, className, href, ...linkProps }: LinkProps) {
+  // TODO re-add aria-current props
   // https://amanexplains.com/using-aria-current-for-nav-links/
-  const { asPath } = useRouter();
-  const ariaCurrent = href === asPath ? "page" : undefined;
 
   const c = classList(
     disabled && s.disabled,
@@ -22,11 +20,11 @@ export function Link({ children, target, disabled, className, href, ...linkProps
     className,
   );
 
-  if (disabled || ariaCurrent) {
+  if (disabled) {
     // See https://css-tricks.com/how-to-disable-links/
-    return <a className={c} aria-current={ariaCurrent} aria-disabled="true">{children}</a>
+    return <a className={c} aria-disabled="true">{children}</a>
   } else if (!target) {
-    return <NextLink className={c} aria-current={ariaCurrent} href={href} {...linkProps}>{children}</NextLink>
+    return <a className={c} href={href} {...linkProps}>{children}</a>
   } else {
     return <a className={c} href={String(href)} target={target} rel="noreferrer">{children}</a>
   }

@@ -1,0 +1,4 @@
+{
+  "framework": "astro",
+  "buildCommand": "yarn vercel:build"
+}

@@ -3,6 +3,7 @@ import { AppBar } from "../AppBar";
 import { DebugLinks } from "../DebugLinks";
 import { StandardLayout } from "../layouts/StandardLayout";
 import { Button } from "../ui/Button";
+import { Link } from "../ui/Link";
 
 export function UserPage() {
   const { user, isDeveloper } = useAuthedUser();
@@ -13,5 +14,6 @@ export function UserPage() {
     {isDeveloper && <div>
       <DebugLinks />
     </div>}
+    <Link href='/app/connections'>Manage connections</Link>
   </StandardLayout>
 }

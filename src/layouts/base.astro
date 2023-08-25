@@ -13,7 +13,6 @@ const webUrl = "https://trickle.danmercer.net/";
   <head>
     <meta charset="utf-8" />
     <meta name="generator" content={Astro.generator} />
-    <!-- Yeet -->
     <title>☔ Trickle</title>
     <meta
       name="viewport"
@@ -21,11 +20,10 @@ const webUrl = "https://trickle.danmercer.net/";
     />
     <meta name="description" content={description} />
     <meta name="twitter:card" content="summary" />
-    <meta name="twitter:url" content="https://yourdomain.com" />
+    <meta name="twitter:url" content={webUrl} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     {image && <meta name="twitter:image" content={image} />}
-    <meta name="twitter:creator" content="@DanTheMercer" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
@@ -46,6 +44,8 @@ const webUrl = "https://trickle.danmercer.net/";
     {/* Icons: */}
     <link rel="icon" href={svg} />
     <link rel="shortcut icon" href={svg} />
+    {/* Origin trial: Document PIP */}
+    <meta http-equiv="origin-trial" content="AkjWE/3Dc6++96HF675HOP1SKxff6WUZ2LMgaiYn1axYRih1JavdkbS5wZ+4Zy6YYEKdRUB5v0Be3zuW6neFlwgAAABqeyJvcmlnaW4iOiJodHRwczovL3RyaWNrbGUuZGFubWVyY2VyLm5ldDo0NDMiLCJmZWF0dXJlIjoiRG9jdW1lbnRQaWN0dXJlSW5QaWN0dXJlQVBJIiwiZXhwaXJ5IjoxNjk0MTMxMTk5fQ==">
   </head>
   <body>
     <slot />

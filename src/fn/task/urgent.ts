@@ -49,20 +49,9 @@ export function getDueAutomaticUpdates(open: Task[], currentTime: number): TaskU
     return [];
   }
 
-  // bump project tasks as well
-  const urgentTasksAndProjects: Task[] = [...urgentTasks];
-  for (const t of urgentTasksAndProjects) {
-    if (t.projectId) {
-      const projectTasks = open
-        .filter(pt => pt.instanceOfProject === t.projectId) // find instances of this urgent task's project
-        .filter(t => !urgentTasksAndProjects.includes(t)) // make sure we haven't seen it before, just to be safe
-      urgentTasksAndProjects.push(...projectTasks);
-    }
-  }
-
-  const updates = moveTasksToTop(open.filter(isPlanned), urgentTasksAndProjects)
+  const updates = moveTasksToTop(open.filter(isPlanned), urgentTasks)
     .map(u => {
-      const t = urgentTasksAndProjects.find(t => t._id === u._id);
+      const t = urgentTasks.find(t => t._id === u._id);
       if (!t) {
         // should never happen, but we don't bail out here so that the user still gets reminded in this case
         console.error('Failed to find task for update!!', u);

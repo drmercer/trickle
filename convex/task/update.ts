@@ -1,8 +1,10 @@
-import type { Task, TaskUpdate } from '../../src/types/task';
+import { applyUpdates, type Task, type TaskUpdate } from '../../src/types/task';
+import { getDueAutomaticUpdates } from '../../src/fn/task/urgent';
 import { niceIdToConvexId } from '../../src/utils/convex';
 import { withAuth } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
 import { MutationCtx, mutation } from "../_generated/server";
+import { getUserTasks } from '../util/listtasks';
 
 type P = { updates?: TaskUpdate[] };
 
@@ -14,7 +16,13 @@ export default mutation(withAuth<void, MutationCtx, P>(async ({ db, user, connec
   if (!ownerId) {
     throw new Error('Not authenticated');
   }
-  for (const { _id, ...update } of updates) {
+
+  // Apply any due updates
+  const openTasks = await getUserTasks(ownerId, db);
+  const updated = applyUpdates(openTasks, openTasks);
+  const dueUpdates = getDueAutomaticUpdates(updated, Date.now());
+
+  for (const { _id, ...update } of [...updates, ...dueUpdates]) {
     const tid = niceIdToConvexId('tasks', _id);
     const t = await db.get(tid);
     if (!t || t.ownerId !== ownerId) {

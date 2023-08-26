@@ -33,6 +33,7 @@ export default defineSchema({
     instanceOfProject: v.optional(v.union(v.id("projects"), v.null())),
     text: v.string(),
     urgent: v.optional(timing),
+    doable: v.optional(timing),
     special: v.optional(v.union(
       v.null(),
       v.object({

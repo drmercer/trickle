@@ -30,6 +30,7 @@ export interface Task {
   readonly instanceOfProject: ProjectId | null
   readonly displayOrder: number | null
   readonly urgent?: TaskTiming
+  readonly doable?: TaskTiming
   readonly complete?: boolean
   readonly special:
   | null

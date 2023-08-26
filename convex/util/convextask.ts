@@ -14,6 +14,7 @@ export function inflateTask(t: Doc<'tasks'>): Task {
     instanceOfProject: t.instanceOfProject ? niceIdFromConvexId(t.instanceOfProject) : null,
     special: inflateSpecial(t.special),
     urgent: t.urgent,
+    doable: t.doable,
   };
 }
 

@@ -1,5 +1,6 @@
 import { isPlanned, isUrgent, Task, TaskUpdate, UrgentTask } from "../../types/task";
 import { isTruthy } from "../../utils/guards";
+import { groupBy } from "../generic/array";
 import { moveTasksToTop } from "./plan";
 
 const UrgentLookAhead = 10 * 60 * 1000; // 10 mins
@@ -29,10 +30,17 @@ export function getNextAutomaticUpdateTime(open: Task[], currentTime: number): n
   return nextUrgentTaskTime;
 }
 
+export function getDueAutomaticUpdates(open: Task[], currentTime: number): TaskUpdate[] {
+  return [
+    ...getDueNondoableUpdates(open, currentTime),
+    ...getDueUrgentUpdates(open, currentTime),
+  ];
+}
+
 /**
  * Question 2 described in docs/urgent.md
  */
-export function getDueAutomaticUpdates(open: Task[], currentTime: number): TaskUpdate[] {
+export function getDueUrgentUpdates(open: Task[], currentTime: number): TaskUpdate[] {
   const isAlreadyUrgent = isUrgentNow(currentTime);
   // move all overdue urgent tasks to the top, but in reverse order - see docs/urgent.md
   const urgentTasks = open
@@ -80,4 +88,22 @@ export function getMostRecentInterruption(open: Task[], currentTime: number): [w
     .sort((a, b) => -sortByUrgentAt(a, b))?.[0];
   // include future schedule types here
   return mostRecent && [mostRecent.urgent.at, mostRecent];
+}
+
+export function getDueNondoableUpdates(open: Task[], currentTime: number): TaskUpdate[] {
+  const byProject = groupBy(
+    open,
+    (t) => t.projectId ?? null,
+  );
+  return [...byProject].flatMap(([_, projectTasks]): TaskUpdate[] => {
+    const planned = projectTasks.filter(isPlanned);
+    const firstDoableTaskIdx = planned.findIndex(t => !t.doable || t.doable.at <= currentTime);
+    if (firstDoableTaskIdx > 0) {
+      const firstDoableTask = planned[firstDoableTaskIdx];
+      return moveTasksToTop(planned, [firstDoableTask]);
+    } else {
+      // no updates for this project
+      return [];
+    }
+  })
 }

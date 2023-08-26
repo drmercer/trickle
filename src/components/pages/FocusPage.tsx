@@ -14,7 +14,7 @@ import { ProjectLink } from "../ProjectLink";
 import { PlanPageContents } from "./plan/PlanPageContents";
 import { SelectedProjectProvider } from "../providers/SelectedProjectProvider";
 import { ProjectId } from "../../types/project";
-import { useTaskAdd } from "../../db/hooks/task";
+import { useTaskAdd, useTaskUpdate } from "../../db/hooks/task";
 import { InitialGap } from "../../fn/task/plan";
 import { NewTask, Task } from "../../types/task";
 import { defaultPlanningText } from "../../fn/task/planning";
@@ -22,10 +22,12 @@ import { classList } from "../../fn/classlist";
 import { usePipMode } from "../../hooks/pip";
 import { Button } from "../ui/Button";
 import { useCompleteTask } from "../../hooks/quickactions";
-import { ReactNode } from "react";
-import { stringifyUserDateTime } from "../../utils/userdate";
+import { ReactNode, useState } from "react";
+import { parseUserDate, stringifyUserDateTime } from "../../utils/userdate";
 import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs2";
 import { createPortal } from "react-dom";
+import { Input } from "../ui/Input";
+import { useShowAlert } from "../providers/AlertsProvider";
 
 interface FocusTaskCardProps {
   headTask: Task
@@ -36,7 +38,30 @@ interface FocusTaskCardProps {
 
 function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCardProps) {
   const now = useNow();
-  const [headTaskText, link] = headTask ? taskLink(headTask.text) : [];
+  const updateTask = useTaskUpdate();
+  const showAlert = useShowAlert();
+  const [headTaskText, link] = taskLink(headTask.text);
+  const [snoozeVisible, setSnoozeVisible] = useState(false);
+  const [snoozeUntil, setSnoozeUntil] = useState('');
+
+  async function submitDoable() {
+    const doable = snoozeUntil && parseUserDate(snoozeUntil);
+    if (!doable) {
+      showAlert(`Invalid time "${snoozeUntil}"`);
+      return;
+    }
+    try {
+      await updateTask({
+        _id: headTask._id,
+        doable: {
+          at: doable.getTime(),
+        },
+      });
+    } catch (err) {
+      console.error('Failed to update activity', err);
+      showAlert(`Failed to update activity: ${err instanceof Error ? err.name : 'unknown'}`);
+    }
+  }
 
   return <Card className={classList(s.card, s.focusTask, !!children && s.planning)} maxWidth={null}>
     <div className={s.focusTaskTitle} >
@@ -49,10 +74,20 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
     </p>}
     <div className={s.focusTaskFooter}>
       <TaskQuickActionsBar t={headTask} />
-      {startPip && (!pipActive ?
-        <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
-        <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
+      <div>
+        {startPip && (!pipActive ?
+          <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
+          <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
+        <Button onClick={() => setSnoozeVisible(v => !v)}>Snooze</Button>
+      </div>
     </div>
+    {snoozeVisible && <div>
+      Doable at:
+      <Input value={snoozeUntil} onChange={(e) => setSnoozeUntil(e.currentTarget.value)} />
+      <div>
+        <Button onClick={submitDoable}>Save</Button>
+      </div>
+    </div>}
     {children && <>
       <hr />
       {children}

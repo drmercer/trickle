@@ -78,7 +78,7 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
         {startPip && (!pipActive ?
           <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
           <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
-        <Button onClick={() => setSnoozeVisible(v => !v)}>Snooze</Button>
+        {headTask.special?.type !== 'planning' && <Button onClick={() => setSnoozeVisible(v => !v)}>Snooze</Button>}
       </div>
     </div>
     {snoozeVisible && <div>

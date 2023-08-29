@@ -26,6 +26,7 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
   const currentTime = useNow();
   const urgentNow = isUrgentNow(currentTime)(task)
   const urgentTimeStr = stringifyUserDateTime(task?.urgent?.at ?? new Date());
+  const notDoableUntil = task.doable && task.doable.at > currentTime ? stringifyUserDateTime(task.doable.at) : '';
   const [text, link] = taskLink(task.text);
 
   return <Card data-task={JSON.stringify(task)}>
@@ -46,6 +47,9 @@ export function TaskListItem({ task, selected, onSelectedChange, dragHandle, tog
         </span>}
         {!urgentNow && task.urgent?.at && <span className={s.urgentSoon}>
           {` (Urgent at ${urgentTimeStr})`}
+        </span>}
+        {notDoableUntil && <span className={s.urgentSoon}>
+          {` (Doable at ${notDoableUntil})`}
         </span>}
       </UnstyledButton>
 

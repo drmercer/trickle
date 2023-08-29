@@ -1,35 +1,16 @@
-import { applyUpdates, applyUpdatesWithoutSorting, isPlanned, PlannedTask, Task, TaskUpdate } from "../../types/task";
-import { arrayEqual, isNotIn } from "../generic/array";
+import { isPlanned, PlannedTask, Task, TaskUpdate } from "../../types/task";
+import { arrayEqual } from "../generic/array";
+import { getSafeUpdates } from "./updates";
 
 /**
  * Moves the given tasks to the top of the given plan, but only if they're not already there
  */
 export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
-  const updates = _moveTasksToTop(plan, moveToTop);
-  if (globalThis.DEBUG) {
-    // Check invariant: calling again should do nothing
-
-    const planTasks: readonly Task[] = plan; // necessary to loosen type
-    // concat moveToTop at end so that we verify they actually move all the way to the top
-    const allTasks = planTasks.filter(isNotIn(moveToTop)).concat(moveToTop);
-
-    const updatedPlan = applyUpdates(allTasks, updates).filter(isPlanned);
-    const updatedMoveToTop = applyUpdatesWithoutSorting(moveToTop, updates);
-    const repeatedCallResult = _moveTasksToTop(updatedPlan, updatedMoveToTop);
-
-    if (repeatedCallResult.length !== 0) {
-      console.error('moveTasksToTop invariant failed', {
-        plan,
-        moveToTop,
-        updates,
-        updatedPlan,
-        updatedMoveToTop,
-        repeatedCallResult,
-      })
-      throw new Error('Failed invariant: moveTasksToTop should produce no updates on a repeat call');
-    }
-  }
-  return updates;
+  return getSafeUpdates(
+    plan,
+    plan => _moveTasksToTop(plan.filter(isPlanned), moveToTop),
+    x => x,
+  );
 }
 
 function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {

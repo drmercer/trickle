@@ -111,7 +111,7 @@ export function sortByDisplayOrder(a: Task, b: Task) {
 }
 
 // Used in optimistic updates and in tests
-export function applyUpdates(currentList: readonly Task[], updates: TaskUpdate[]) {
+export function applyUpdates(currentList: readonly Task[], updates: TaskUpdate[]): readonly Task[] {
   return applyUpdatesWithoutSorting(currentList, updates)
     .sort(sortByDisplayOrder)
 }

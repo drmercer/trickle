@@ -94,8 +94,8 @@ export function usePipMode(text: string | undefined, projectName: string | undef
     const canvas = document.createElement('canvas');
     canvas.style.display = 'none';
     // attempt to improve render quality
-    canvas.style.width = `${Width / window.devicePixelRatio}px`;
-    canvas.style.height = `${Height / window.devicePixelRatio}px`;
+    canvas.style.width = `${Width}px`;
+    canvas.style.height = `${Height}px`;
     canvas.width = Width;
     canvas.height = Height;
     document.body.appendChild(canvas);
@@ -200,6 +200,7 @@ export function usePipMode(text: string | undefined, projectName: string | undef
             const meta = pipWindow.document.createElement('meta');
             pipWindow.document.head.appendChild(meta);
             meta.outerHTML = `<meta name="theme-color" content="#09819f" />`;
+            pipWindow.document.title = 'Trickle pop-out';
 
             setPipWindow(pipWindow);
             setActive(true);

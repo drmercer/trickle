@@ -95,6 +95,16 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
   </Card>
 }
 
+interface DocPipViewProps {
+  headTask?: Task;
+}
+
+function DocPipView({ headTask }: DocPipViewProps) {
+  return <div className={s.DocPipView}>
+    {headTask ? <FocusTaskCard key={headTask._id} headTask={headTask} /> : <p>No task</p>}
+  </div>
+}
+
 export function FocusPage() {
 
   useBumpUrgentTasksWithSoundAndNotification();
@@ -158,8 +168,8 @@ export function FocusPage() {
             </FocusTaskCard>
           </div>}
         </main>
-        {pip.pipWindow && headTask && createPortal(
-          <FocusTaskCard key={headTask._id} headTask={headTask} />,
+        {pip.pipWindow && createPortal(
+          <DocPipView headTask={headTask} />,
           pip.pipWindow.document.body,
         )}
       </StandardLayout>

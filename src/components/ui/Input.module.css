@@ -1,6 +1,7 @@
 .Input {
   /* Note similarities to Button */
-  background-color: var(--color-bg);
+  background-color: var(--color-bg-input);
+  color: var(--color-text-input);
   border: 2px solid var(--color-accent);
   border-radius: 5px;
   padding: 3px; /* + 2px border matches 5px padding for Button */

@@ -27,8 +27,10 @@ a {
   --color-bg-1: hsl(192deg 100% 100%);
   --color-bg-2: hsl(192deg 100% 97.5%);
   --color-bg-3: hsl(192deg 100% 95%);
+  --color-bg-input: var(--color-bg);
   /* other colors: */
   --color-text: #222;
+  --color-text-input: var(--color-text);
   --color-accent: hsl(192deg 89% 33%);
   --color-alert: hsl(0, 100%, 27%);
   /* aliases */

@@ -10,6 +10,7 @@
     --color-bg-1: hsl(192deg 40% 40%);
     --color-bg-2: hsl(192deg 40% 20%);
     --color-bg-3: black;
+    --color-bg-input: var(--color-bg-3);
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);

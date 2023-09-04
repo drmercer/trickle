@@ -196,6 +196,8 @@ export function usePipMode(text: string | undefined, projectName: string | undef
                 pipWindow.document.head.appendChild(link);
               }
             });
+            // copy classes from <html>, e.g. DarkModeProvider
+            pipWindow.document.documentElement.classList.add(...document.documentElement.classList);
 
             const meta = pipWindow.document.createElement('meta');
             pipWindow.document.head.appendChild(meta);

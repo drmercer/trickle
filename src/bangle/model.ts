@@ -135,6 +135,7 @@ export class TrickleModel {
     const now = Date.now();
     const urgentTasks = this.tasks.filter(isUrgent).sort(sortByUrgentAt);
     // display overdue urgent task, or current task if there is none
+    // TODO clean this up to use the proper automatic-updates logic
     const current: Task | undefined = urgentTasks.filter(t => t.urgent.at <= now).pop() ?? this.getActiveTasks().pop();
     // display countdown until the next urgent task
     const nextUrgent: UrgentTask | undefined = urgentTasks.find(t => t.urgent.at > now);
@@ -157,6 +158,7 @@ export class TrickleModel {
     return headTaskAncestry(
       byId,
       byProject,
+      Date.now(),
     );
   }
 

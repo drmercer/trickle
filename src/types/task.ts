@@ -64,6 +64,12 @@ export function isNotUrgent(t: Task): boolean {
   return !isUrgent(t);
 }
 
+export function isDoableAt(now: number): (t: Task) => boolean {
+  return (t: Task) => {
+    return !t.doable || t.doable.at <= now;
+  }
+}
+
 export interface TasksStore {
   open: Task[]
   planned: PlannedTask[]
@@ -111,7 +117,7 @@ export function sortByDisplayOrder(a: Task, b: Task) {
 }
 
 // Used in optimistic updates and in tests
-export function applyUpdates(currentList: readonly Task[], updates: readonly TaskUpdate[]): readonly Task[] {
+export function applyUpdates(currentList: readonly Task[], updates: readonly TaskUpdate[]): Task[] {
   return applyUpdatesWithoutSorting(currentList, updates)
     .sort(sortByDisplayOrder)
 }

@@ -3,6 +3,7 @@ import { TaskStoreContext } from "../../context/taskstore";
 import { headTaskAncestryForStore } from "../../fn/task/parent";
 import { Task, TaskId, TasksStore } from "../../types/task";
 import { Project, ProjectId } from "../../types/project";
+import { useNow } from "../../hooks/datetime";
 
 export function useTaskStore(): TasksStore {
   const store = useContext(TaskStoreContext);
@@ -35,7 +36,9 @@ export function useTaskById(taskId: TaskId | null | undefined): Task | undefined
 }
 
 export function useHeadTask() {
-  return headTaskAncestryForStore(useTaskStore());
+  const taskStore = useTaskStore();
+  const now = useNow();
+  return headTaskAncestryForStore(taskStore, now);
 }
 
 export function useActiveTasks(): Set<TaskId> {

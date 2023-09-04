@@ -2,6 +2,7 @@ import { isPlanned, isUrgent, Task, TaskUpdate, UrgentTask } from "../../types/t
 import { isTruthy } from "../../utils/guards";
 import { groupBy } from "../generic/array";
 import { moveTasksToTop } from "./plan";
+import { getSafeUpdates } from "./updates";
 
 const UrgentLookAhead = 10 * 60 * 1000; // 10 mins
 
@@ -31,9 +32,12 @@ export function getNextAutomaticUpdateTime(open: Task[], currentTime: number): n
 }
 
 export function getDueAutomaticUpdates(open: readonly Task[], currentTime: number): TaskUpdate[] {
+  const { result: urgentUpdates, optimisticTasks } = getSafeUpdates(open, open => getDueUrgentUpdates(open, currentTime));
+  // compute "doable" updates _after_ applying "urgent" updates.
+  const { result: doableUpdates } = getSafeUpdates(optimisticTasks, open => getDueNondoableUpdates(open, currentTime));
   return [
-    ...getDueNondoableUpdates(open, currentTime),
-    ...getDueUrgentUpdates(open, currentTime),
+    ...urgentUpdates,
+    ...doableUpdates,
   ];
 }
 

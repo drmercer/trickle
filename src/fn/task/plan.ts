@@ -9,8 +9,7 @@ export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly
   return getSafeUpdates(
     plan,
     plan => _moveTasksToTop(plan.filter(isPlanned), moveToTop),
-    x => x,
-  );
+  ).result;
 }
 
 function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {

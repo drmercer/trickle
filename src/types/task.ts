@@ -111,7 +111,7 @@ export function sortByDisplayOrder(a: Task, b: Task) {
 }
 
 // Used in optimistic updates and in tests
-export function applyUpdates(currentList: readonly Task[], updates: TaskUpdate[]): readonly Task[] {
+export function applyUpdates(currentList: readonly Task[], updates: readonly TaskUpdate[]): readonly Task[] {
   return applyUpdatesWithoutSorting(currentList, updates)
     .sort(sortByDisplayOrder)
 }
@@ -119,7 +119,7 @@ export function applyUpdates(currentList: readonly Task[], updates: TaskUpdate[]
 /**
  * Do not use this if you want the currentList to stay sorted by display order
  */
-export function applyUpdatesWithoutSorting(currentList: readonly Task[], updates: TaskUpdate[]) {
+export function applyUpdatesWithoutSorting(currentList: readonly Task[], updates: readonly TaskUpdate[]) {
   return currentList
     .map(t => {
       const update = updates.find(u => u._id === t._id);

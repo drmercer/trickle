@@ -3,7 +3,7 @@
 Examples:
 
 * "Urgent at {time}"
-* "Doable after {time}" (not implemented yet)
+* "Doable after {time}" - [documented here](./doable.md)
 * "Ends at {time}" (not implemented yet)
 
 ## Behavior
@@ -29,7 +29,7 @@ What to do when activity(ies) are urgent:
 
 ## Implementation
 
-Not yet implemented as described above, but will be implemented using Convex's scheduled mutations. (See this file's history for previous implementation notes.)
+Implemented [here](../../src/fn/task/urgent.ts).
 
 ## What I didn't do
 

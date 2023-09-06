@@ -1,12 +1,10 @@
 import { Project, ProjectId } from "../../types/project";
-import { isDoableAt, isPlanned, PlannedTask, Task, TaskId, TasksStore } from "../../types/task";
+import { isPlanned, PlannedTask, Task, TaskId, TasksStore } from "../../types/task";
 
 export function headTaskAncestry(
   byId: (tid: TaskId) => Task,
   byProject: (project: ProjectId | null) => Task[],
-  now: number,
 ): Task[] {
-  const isDoable = isDoableAt(now);
   function getFirstDescendants(tid: TaskId | null, seen: Task[] = []): Task[] {
     const task = tid && byId(tid);
     const project = task?.instanceOfProject;
@@ -14,7 +12,7 @@ export function headTaskAncestry(
       // if instanceOfProject is null, there are no kids
       return [];
     }
-    const firstDescendant = byProject(project || null).find(x => isPlanned(x) && isDoable(x));
+    const firstDescendant = byProject(project || null).find(isPlanned);
     // check if we've already seen this, to avoid circular deps (TODO make circular tasks impossible)
     if (!firstDescendant || seen.includes(firstDescendant)) {
       return []
@@ -28,15 +26,11 @@ export function headTaskAncestry(
   return getFirstDescendants(null);
 }
 
-export function headTaskAncestryForStore(
-  store: TasksStore,
-  now: number,
-) {
+export function headTaskAncestryForStore(store: TasksStore) {
   const { byId, byProject } = store;
   const ancestry = headTaskAncestry(
     tid => byId.get(tid)!,
     p => byProject.get(p) ?? [],
-    now,
   );
   const headTask = ancestry.at(-1);
 

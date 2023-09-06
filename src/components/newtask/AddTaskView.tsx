@@ -5,6 +5,7 @@ import { getDisplayOrderForMovingToIdx } from "../../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { useShowAlert } from "../providers/AlertsProvider";
 import { useTaskStore } from "../../db/hooks/taskstore";
+import { Button } from "../ui/Button";
 import ButtonStyles from '../ui/Button.module.css';
 import { stripLink } from "../../fn/task/link";
 import { ProjectId } from "../../types/project";
@@ -19,13 +20,9 @@ enum Priority {
   PrioritizeLater = 'plater',
 }
 
-function getNextIndex(
-  store: TasksStore,
-  projectId: ProjectId | null,
-  now: number,
-) {
+function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
   const { byProject } = store;
-  const { ancestry } = headTaskAncestryForStore(store, now);
+  const { ancestry } = headTaskAncestryForStore(store);
   const activeProjects = new Set<ProjectId | null>([
     ...ancestry.map(t => t.instanceOfProject),
     null, // root project is always active
@@ -37,24 +34,15 @@ function getNextIndex(
 }
 
 
-function getNextDisplayOrder(
-  projectId: ProjectId | null,
-  store: TasksStore,
-  now: number,
-): number {
-  const { siblings, index } = getNextIndex(store, projectId, now);
+function getNextDisplayOrder(projectId: ProjectId | null, store: TasksStore): number {
+  const { siblings, index } = getNextIndex(store, projectId);
   return getDisplayOrderForMovingToIdx(siblings, index);
 }
 
-function priorityToDisplayOrder(
-  p: Priority,
-  projectId: ProjectId | null,
-  store: TasksStore,
-  now: number,
-): number | null {
+function priorityToDisplayOrder(p: Priority, projectId: ProjectId | null, store: TasksStore): number | null {
   switch (p) {
     case Priority.Next:
-      return getNextDisplayOrder(projectId, store, now);
+      return getNextDisplayOrder(projectId, store);
     case Priority.PrioritizeNext:
     case Priority.PrioritizeLater:
       return null;
@@ -63,12 +51,8 @@ function priorityToDisplayOrder(
   }
 }
 
-function isPlanningTaskNeeded(
-  projectId: ProjectId | null,
-  store: TasksStore,
-  now: number,
-): boolean {
-  const { siblings, index } = getNextIndex(store, projectId, now);
+function isPlanningTaskNeeded(projectId: ProjectId | null, store: TasksStore): boolean {
+  const { siblings, index } = getNextIndex(store, projectId);
   const nextTask = siblings[index];
   return nextTask?.special?.type !== 'planning' || nextTask.special.project !== projectId;
 }
@@ -87,11 +71,10 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
   const addTask = useTaskAdd();
 
   async function asyncAddTask(newTask: Omit<NewTask, 'displayOrder' | 'projectId'>): Promise<boolean> {
-    const now = Date.now();
     const project = taskStore.projects.find(p => p.id === projectId);
-    const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore, now);
+    const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
     // Only add a planning task if there's not already one there
-    const planningTaskNeeded = priority === Priority.PrioritizeNext && isPlanningTaskNeeded(projectId, taskStore, now);
+    const planningTaskNeeded = priority === Priority.PrioritizeNext && isPlanningTaskNeeded(projectId, taskStore);
     try {
       await Promise.all([
         addTask({
@@ -101,7 +84,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         }),
         planningTaskNeeded && addTask({
           text: `Plan unprioritized tasks`,
-          displayOrder: getNextDisplayOrder(projectId, taskStore, now),
+          displayOrder: getNextDisplayOrder(projectId, taskStore),
           projectId,
           special: {
             type: 'planning',

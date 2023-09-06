@@ -1,6 +1,5 @@
 import { isPlanned, isUrgent, Task, TaskUpdate, UrgentTask } from "../../types/task";
 import { isTruthy } from "../../utils/guards";
-import { groupBy } from "../generic/array";
 import { moveTasksToTop } from "./plan";
 import { getSafeUpdates } from "./updates";
 
@@ -32,13 +31,8 @@ export function getNextAutomaticUpdateTime(open: Task[], currentTime: number): n
 }
 
 export function getDueAutomaticUpdates(open: readonly Task[], currentTime: number): TaskUpdate[] {
-  const { result: urgentUpdates, optimisticTasks } = getSafeUpdates(open, open => getDueUrgentUpdates(open, currentTime));
-  // compute "doable" updates _after_ applying "urgent" updates.
-  const { result: doableUpdates } = getSafeUpdates(optimisticTasks, open => getDueNondoableUpdates(open, currentTime));
-  return [
-    ...urgentUpdates,
-    ...doableUpdates,
-  ];
+  // add other automatic updates here if needed
+  return getSafeUpdates(open, open => getDueUrgentUpdates(open, currentTime));
 }
 
 /**
@@ -94,20 +88,3 @@ export function getMostRecentInterruption(open: Task[], currentTime: number): [w
   return mostRecent && [mostRecent.urgent.at, mostRecent];
 }
 
-export function getDueNondoableUpdates(open: readonly Task[], currentTime: number): TaskUpdate[] {
-  const byProject = groupBy(
-    open,
-    (t) => t.projectId ?? null,
-  );
-  return [...byProject].flatMap(([_, projectTasks]): TaskUpdate[] => {
-    const planned = projectTasks.filter(isPlanned);
-    const firstDoableTaskIdx = planned.findIndex(t => !t.doable || t.doable.at <= currentTime);
-    if (firstDoableTaskIdx > 0) {
-      const firstDoableTask = planned[firstDoableTaskIdx];
-      return moveTasksToTop(planned, [firstDoableTask]);
-    } else {
-      // no updates for this project
-      return [];
-    }
-  })
-}

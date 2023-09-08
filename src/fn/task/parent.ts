@@ -1,44 +1,6 @@
 import { Project, ProjectId } from "../../types/project";
-import { isPlanned, PlannedTask, Task, TaskId, TasksStore } from "../../types/task";
+import { PlannedTask, Task, TaskId } from "../../types/task";
 
-export function headTaskAncestry(
-  byId: (tid: TaskId) => Task,
-  byProject: (project: ProjectId | null) => Task[],
-): Task[] {
-  function getFirstDescendants(tid: TaskId | null, seen: Task[] = []): Task[] {
-    const task = tid && byId(tid);
-    const project = task?.instanceOfProject;
-    if (task && !project) {
-      // if instanceOfProject is null, there are no kids
-      return [];
-    }
-    const firstDescendant = byProject(project || null).find(isPlanned);
-    // check if we've already seen this, to avoid circular deps (TODO make circular tasks impossible)
-    if (!firstDescendant || seen.includes(firstDescendant)) {
-      return []
-    } else {
-      const rest = getFirstDescendants(firstDescendant._id, [...seen, firstDescendant]);
-      // practically equivalent to [firstDescendant, ...rest]
-      rest.unshift(firstDescendant);
-      return rest;
-    }
-  }
-  return getFirstDescendants(null);
-}
-
-export function headTaskAncestryForStore(store: TasksStore) {
-  const { byId, byProject } = store;
-  const ancestry = headTaskAncestry(
-    tid => byId.get(tid)!,
-    p => byProject.get(p) ?? [],
-  );
-  const headTask = ancestry.at(-1);
-
-  return {
-    headTask,
-    ancestry,
-  }
-}
 
 /**
  * Returns the given task followed by its parent, then grandparent, etc.

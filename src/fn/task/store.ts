@@ -1,15 +1,49 @@
-import { Project } from "../../types/project";
-import { isPlanned, isUnplanned, isUrgent, Task, TasksStore, UrgentTask } from "../../types/task";
+import { Project, ProjectId } from "../../types/project";
+import { isPlanned, isUnplanned, isUrgent, Task, TaskId, TasksStore, UrgentTask } from "../../types/task";
 import { groupBy, partition, toMap } from "../generic/array";
 import { sortByUrgentAt } from "./urgent";
 
-export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
-  const open = allTasks.filter(t => !t.complete);
-  const byId = toMap(open, t => t._id);
-  const byProject = groupBy(
+export function byIdMap(open: Task[]): ReadonlyMap<TaskId, Task> {
+  return toMap(open, t => t._id);
+}
+
+export function byIdFn(open: Task[]): (t: TaskId) => Task {
+  return idMapToFn(byIdMap(open))
+}
+
+export function byIdFnForStore(store: TasksStore): (t: TaskId) => Task {
+  return idMapToFn(store.byId)
+}
+
+function idMapToFn(map: ReadonlyMap<TaskId, Task>): (t: TaskId) => Task {
+  return (tid) => {
+    const t = map.get(tid);
+    if (!t) {
+      throw new Error(`Task with id '${tid}' does not exist!`);
+    }
+    return t;
+  }
+}
+
+export function byProjectMap(open: Task[]): ReadonlyMap<ProjectId | null, Task[]> {
+  return groupBy(
     open,
     (t) => t.projectId ?? null,
   );
+}
+
+export function byProjectFn(open: Task[]): (pid: ProjectId | null) => Task[] {
+  const map = byProjectMap(open);
+  return (pid) => map.get(pid) ?? [];
+}
+
+/**
+ * TODO update TaskStore to use fns instead of maps
+ */
+export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
+  const open = allTasks.filter(t => !t.complete);
+  const byId = byIdMap(open);
+  const byProject = byProjectMap(open);
   const planned = open.filter(isPlanned);
   const unplanned = open.filter(isUnplanned);
   const scheduled = open.filter(isUrgent).sort(sortByUrgentAt);

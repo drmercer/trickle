@@ -5,12 +5,11 @@ import { getDisplayOrderForMovingToIdx } from "../../fn/task/plan";
 import s from './AddTaskView.module.css';
 import { useShowAlert } from "../providers/AlertsProvider";
 import { useTaskStore } from "../../db/hooks/taskstore";
-import { Button } from "../ui/Button";
 import ButtonStyles from '../ui/Button.module.css';
 import { stripLink } from "../../fn/task/link";
 import { ProjectId } from "../../types/project";
 import { assertNever } from "../../utils/assert";
-import { headTaskAncestryForStore } from "../../fn/task/parent";
+import { activeTaskAncestryForStore } from "../../fn/task/active";
 import { NewTaskInput } from "./NewTaskInput";
 import { stringifyUserDateTime } from "../../utils/userdate";
 
@@ -22,7 +21,7 @@ enum Priority {
 
 function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
   const { byProject } = store;
-  const { ancestry } = headTaskAncestryForStore(store);
+  const { ancestry } = activeTaskAncestryForStore(store);
   const activeProjects = new Set<ProjectId | null>([
     ...ancestry.map(t => t.instanceOfProject),
     null, // root project is always active

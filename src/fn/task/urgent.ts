@@ -30,7 +30,7 @@ export function getNextAutomaticUpdateTime(open: Task[], currentTime: number): n
   return nextUrgentTaskTime;
 }
 
-export function getDueAutomaticUpdates(open: readonly Task[], currentTime: number): TaskUpdate[] {
+export function getDueAutomaticUpdates(open: Task[], currentTime: number): TaskUpdate[] {
   // add other automatic updates here if needed
   return getSafeUpdates(open, open => getDueUrgentUpdates(open, currentTime));
 }
@@ -38,7 +38,7 @@ export function getDueAutomaticUpdates(open: readonly Task[], currentTime: numbe
 /**
  * Question 2 described in docs/urgent.md
  */
-export function getDueUrgentUpdates(open: readonly Task[], currentTime: number): TaskUpdate[] {
+export function getDueUrgentUpdates(open: Task[], currentTime: number): TaskUpdate[] {
   const isAlreadyUrgent = isUrgentNow(currentTime);
   // move all overdue urgent tasks to the top, but in reverse order - see docs/urgent.md
   const urgentTasks = open

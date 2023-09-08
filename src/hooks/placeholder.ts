@@ -17,7 +17,7 @@ export interface UseNewTaskPlaceholderParams {
 
 export interface NewTaskPlaceholderData {
   tasksAndPlaceholder: (PlannedTask | NewTaskPlaceholder)[]
-  updateTasksAndPlaceholder: (updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]) => Promise<unknown>
+  updateTasksAndPlaceholder: (updates: HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]) => Promise<unknown>
   addTaskAtPlaceholder: (t: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
   moveTaskToPlaceholder: (tid: TaskId) => Promise<unknown>
 }
@@ -34,7 +34,7 @@ export function useNewTaskPlaceholder({ showPlaceholder, tasks, updateTasks, add
     ? insertPlaceholder(tasks, newTaskDisplayOrder)
     : tasks;
 
-  async function updateTasksAndPlaceholder(updates: readonly HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]): Promise<unknown> {
+  async function updateTasksAndPlaceholder(updates: HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[]): Promise<unknown> {
     const [placeholderUpdates, taskUpdates] = partition<NewTaskPlaceholder, HasIdAndDisplayOrder<TaskId>>(updates, isPlaceholder);
     placeholderUpdates.forEach(update => {
       setNewTaskDisplayOrder(update.displayOrder);

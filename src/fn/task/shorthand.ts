@@ -48,11 +48,11 @@ export interface ParsedOption {
   | { kind: OptionKind.InstanceOfProject, project?: Project }
 }
 
-function matchText<K>(text: string, labels: (readonly [kind: K, label: string])[]): K | undefined {
-  const labelsList: (readonly [kind: K, label: string])[] =
+function matchText<K>(text: string, labels: ([kind: K, label: string])[]): K | undefined {
+  const labelsList: [kind: K, label: string][] =
     labels
       .map(([kind, l]) =>
-        [kind, l.replace(/\W/g, '').toLocaleLowerCase()] as const
+        [kind, l.replace(/\W/g, '').toLocaleLowerCase()]
       );
   const lowerText = text.replace(/\s+/g, '').toLocaleLowerCase();
 

@@ -11,9 +11,9 @@ export function rangeArr(start: number, end: number, step?: number): number[] {
   return Array.from(range(start, end, step));
 }
 
-export const isNotIn = <T>(arr: readonly T[]) => (el: T) => !arr.includes(el);
+export const isNotIn = <T>(arr: T[]) => (el: T) => !arr.includes(el);
 
-export function arrayEqual<T>(a: readonly T[], b: readonly T[]) {
+export function arrayEqual<T>(a: T[], b: T[]) {
   const aLength = a.length;
   if (aLength !== b.length) {
     return false;
@@ -32,14 +32,14 @@ export function arrayEqual<T>(a: readonly T[], b: readonly T[]) {
  * const [...init, last] = a;
  * ```
  */
-export function last<T>(a: readonly T[]): [init: T[], last: T | undefined] {
+export function last<T>(a: T[]): [init: T[], last: T | undefined] {
   const init = a.slice(0, -1);
   const last = a[a.length - 1];
   return [init, last];
 }
 
-export function partition<T, U>(a: readonly (T | U)[], p: (e: T | U) => e is T): [trueEls: T[], falseEls: U[]]
-export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
+export function partition<T, U>(a: (T | U)[], p: (e: T | U) => e is T): [trueEls: T[], falseEls: U[]]
+export function partition<T>(a: T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
   const tru: T[] = [];
   const fals: T[] = [];
   for (const t of a) {
@@ -52,7 +52,7 @@ export function partition<T>(a: readonly T[], p: (t: T) => boolean): [trueEls: T
   return [tru, fals];
 }
 
-export function groupBy<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T[]> {
+export function groupBy<T, K>(a: T[], f: (t: T) => K): Map<K, T[]> {
   const grouped = new Map<K, T[]>();
   for (const t of a) {
     const k = f(t);
@@ -62,7 +62,7 @@ export function groupBy<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T[]> {
   return grouped;
 }
 
-export function toMap<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T> {
+export function toMap<T, K>(a: T[], f: (t: T) => K): Map<K, T> {
   const grouped = new Map<K, T>();
   for (const t of a) {
     const k = f(t);
@@ -71,7 +71,7 @@ export function toMap<T, K>(a: readonly T[], f: (t: T) => K): Map<K, T> {
   return grouped;
 }
 
-export function takeWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
+export function takeWhile<T>(a: T[], p: (t: T) => boolean): T[] {
   const result: T[] = [];
   let i = 0;
   while (i < a.length && p(a[0])) {
@@ -81,11 +81,11 @@ export function takeWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
   return result;
 }
 
-export function dropWhile<T>(a: readonly T[], p: (t: T) => boolean): T[] {
+export function dropWhile<T>(a: T[], p: (t: T) => boolean): T[] {
   return [...dropWhileIter<T>(a, p)];
 }
 
-export function* dropWhileIter<T>(a: readonly T[], p: (t: T) => boolean): Generator<T, void> {
+export function* dropWhileIter<T>(a: T[], p: (t: T) => boolean): Generator<T, void> {
   let found = false;
   for (const t of a) {
     if (found || !p(t)) {

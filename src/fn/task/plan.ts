@@ -5,14 +5,14 @@ import { getSafeUpdates } from "./updates";
 /**
  * Moves the given tasks to the top of the given plan, but only if they're not already there
  */
-export function moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
+export function moveTasksToTop(plan: PlannedTask[], moveToTop: Task[]): TaskUpdate[] {
   return getSafeUpdates(
     plan,
     plan => _moveTasksToTop(plan.filter(isPlanned), moveToTop),
   );
 }
 
-function _moveTasksToTop(plan: readonly PlannedTask[], moveToTop: readonly Task[]): TaskUpdate[] {
+function _moveTasksToTop(plan: PlannedTask[], moveToTop: Task[]): TaskUpdate[] {
   const alreadyAtTop = arrayEqual(
     moveToTop.map(t => t._id),
     plan.slice(0, moveToTop.length).map(t => t._id),

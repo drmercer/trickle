@@ -108,7 +108,7 @@ export function usePipMode(text: string | undefined, projectName: string | undef
     // initialize styles
     const style = getComputedStyle(canvas);
     data.style = {
-      bg: style.getPropertyValue('--color-bg-3'),
+      bg: style.getPropertyValue('--color-bg-2'),
       text: style.getPropertyValue('--color-text'),
     };
     ctx.font = `${FontSize}px ${style.getPropertyValue('font-family')}`;

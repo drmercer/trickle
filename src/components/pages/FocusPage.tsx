@@ -28,6 +28,7 @@ import { ProjectBreadcrumbs } from "../ProjectBreadcrumbs2";
 import { createPortal } from "react-dom";
 import { Input } from "../ui/Input";
 import { useShowAlert } from "../providers/AlertsProvider";
+import { Icon, IconName } from "../ui/Icon";
 
 interface FocusTaskCardProps {
   headTask: Task
@@ -76,8 +77,8 @@ function FocusTaskCard({ headTask, children, startPip, pipActive }: FocusTaskCar
       <TaskQuickActionsBar t={headTask} />
       <div>
         {startPip && (!pipActive ?
-          <Button onClick={() => startPip(true)}>Pop-out mode</Button> :
-          <Button onClick={() => startPip(false)}>Close pop-out</Button>)}
+          <Button onClick={() => startPip(true)}><Icon name={IconName.PictureInPicture} /></Button> :
+          <Button onClick={() => startPip(false)}><Icon name={IconName.PictureInPictureExit} /></Button>)}
         {headTask.special?.type !== 'planning' && <Button onClick={() => setSnoozeVisible(v => !v)}>Snooze</Button>}
       </div>
     </div>

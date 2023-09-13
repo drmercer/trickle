@@ -16,7 +16,7 @@
     "test": "jest",
     "typecheck": "yarn convex codegen && yarn tsc --noEmit",
     "postinstall": "yarn bangle:fetchtypes",
-    "vercel:build": "yarn convex codegen && yarn build && yarn maybe-deploy",
+    "vercel:build": "yarn convex codegen && yarn test && yarn build && yarn maybe-deploy",
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:dev": "yarn webext:build --watch"
   },
@@ -45,7 +45,7 @@
     "@types/react-dom": "^18.0.6",
     "jest": "^29.3.1",
     "patch-package": "^6.5.1",
-    "ts-jest": "^29.0.3",
+    "ts-jest": "^29.1.1",
     "typescript": "^5.1.6"
   }
 }

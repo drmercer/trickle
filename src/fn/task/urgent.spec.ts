@@ -57,7 +57,7 @@ describe("getNextAutomaticUpdateTime", () => {
         displayOrder: 3,
         urgent: {
           at: later,
-        }
+        },
       }),
       util.fakeTask({
         displayOrder: 4,
@@ -86,7 +86,7 @@ describe("getNextAutomaticUpdateTime", () => {
         displayOrder: 3,
         urgent: {
           at: later,
-        }
+        },
       }),
       util.fakeTask({
         displayOrder: 4,
@@ -94,12 +94,12 @@ describe("getNextAutomaticUpdateTime", () => {
       util.fakeTask({
         urgent: {
           at: now,
-        }
+        },
       }),
       util.fakeTask({
         urgent: {
           at: earlier,
-        }
+        },
       }),
     ];
     const time = getNextAutomaticUpdateTime(open, now);
@@ -140,7 +140,7 @@ describe("getDueAutomaticUpdates", () => {
       util.fakeTask({
         urgent: {
           at: later,
-        }
+        },
       }),
       util.fakeTask(),
     ];
@@ -165,7 +165,7 @@ describe("getDueAutomaticUpdates", () => {
       util.fakeTask({
         urgent: {
           at: now,
-        }
+        },
       }),
       util.fakeTask(),
     ];
@@ -177,6 +177,10 @@ describe("getDueAutomaticUpdates", () => {
       {
         _id: urgentId,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
+        urgent: {
+          at: now,
+          appliedAt: now,
+        },
       },
     ]);
   })
@@ -196,7 +200,7 @@ describe("getDueAutomaticUpdates", () => {
         displayOrder: 3,
         urgent: {
           at: now,
-        }
+        },
       }),
       util.fakeTask({
         displayOrder: 4,
@@ -212,6 +216,10 @@ describe("getDueAutomaticUpdates", () => {
       {
         _id: urgentId,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
+        urgent: {
+          at: now,
+          appliedAt: now,
+        },
       },
     ]);
   })
@@ -232,7 +240,7 @@ describe("getDueAutomaticUpdates", () => {
         displayOrder: 3,
         urgent: {
           at: now,
-        }
+        },
       }),
       util.fakeTask({
         displayOrder: 4,
@@ -240,7 +248,7 @@ describe("getDueAutomaticUpdates", () => {
       util.fakeTask({
         urgent: {
           at: earlier,
-        }
+        },
       }),
       util.fakeTask(),
     ];
@@ -253,10 +261,18 @@ describe("getDueAutomaticUpdates", () => {
       {
         _id: urgentId2,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
+        urgent: {
+          at: earlier,
+          appliedAt: now,
+        },
       },
       {
         _id: urgentId1,
         displayOrder: -2047, // should be anything less than the next displayOrder
+        urgent: {
+          at: now,
+          appliedAt: now,
+        },
       },
     ]);
   })
@@ -276,13 +292,15 @@ describe("getMostRecentInterruption", () => {
         displayOrder: 1,
         urgent: {
           at: now,
-        }
+          appliedAt: now,
+        },
       }),
       util.fakeTask({
         displayOrder: 2,
         urgent: {
           at: earlier,
-        }
+          appliedAt: now,
+        },
       }),
       util.fakeTask({
         displayOrder: 3,
@@ -293,7 +311,8 @@ describe("getMostRecentInterruption", () => {
       util.fakeTask({
         urgent: {
           at: earlier,
-        }
+          appliedAt: now,
+        },
       }),
       util.fakeTask(),
     ];

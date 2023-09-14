@@ -11,15 +11,11 @@ export default function PlanPage() {
   return (
     <StandardLayout header={<AppBar />} innerClassName={s.page}>
       <nav>
-        <Link href='/app'>
-          Back to focusing
-        </Link>
+        <Link href="/app">Back to focusing</Link>
         {' | '}
-        <Link href='/app/connections'>
-          Manage connections
-        </Link>
+        <Link href="/app/connections">Manage connections</Link>
       </nav>
       <PlanPageContents />
     </StandardLayout>
-  )
+  );
 }

@@ -1,4 +1,4 @@
-import { GenericId } from "convex/values";
+import { GenericId } from 'convex/values';
 
 export type UserId = GenericId<'users'>;
 

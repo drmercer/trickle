@@ -1,6 +1,6 @@
 import type { User } from '../../src/types/user';
 import { findUserForTokenId } from '../util/auth';
-import { mutation } from "../_generated/server";
+import { mutation } from '../_generated/server';
 
 export default mutation(async ({ db, auth }): Promise<User> => {
   const identity = await auth.getUserIdentity();
@@ -14,7 +14,7 @@ export default mutation(async ({ db, auth }): Promise<User> => {
   } else {
     const user: Omit<User, '_id'> = {
       tokenId: identity.tokenIdentifier,
-    }
+    };
     const _id = await db.insert('users', user);
     return {
       ...user,

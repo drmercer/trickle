@@ -1,24 +1,33 @@
 import { useCallback, useEffect, useRef } from 'react';
 
 export function useDebug(): boolean {
-  return !!globalThis.window && new URL(window.location.href).searchParams.has('debug');
+  return (
+    !!globalThis.window &&
+    new URL(window.location.href).searchParams.has('debug')
+  );
 }
 
 interface SafeEffectInfo {
-  lastCallTimes: number[]
+  lastCallTimes: number[];
 }
 
 const _useSafeEffect: typeof useEffect = function (effect, deps) {
   const ref = useRef<SafeEffectInfo>();
   useEffect(() => {
-    const info: SafeEffectInfo = ref.current = ref.current || {
+    const info: SafeEffectInfo = (ref.current = ref.current || {
       lastCallTimes: [],
-    };
+    });
     const now = Date.now();
-    info.lastCallTimes = info.lastCallTimes.concat([now]).filter(t => t > Date.now() - 5000);
+    info.lastCallTimes = info.lastCallTimes
+      .concat([now])
+      .filter((t) => t > Date.now() - 5000);
     if (info.lastCallTimes.length >= 20) {
-      console.error('Effect is being called suspiciously often! (20 times in 5 seconds)');
-      alert('An effect is being called suspiciously often! (20 times in 5 seconds)');
+      console.error(
+        'Effect is being called suspiciously often! (20 times in 5 seconds)',
+      );
+      alert(
+        'An effect is being called suspiciously often! (20 times in 5 seconds)',
+      );
       debugger;
     }
     return effect();
@@ -27,10 +36,11 @@ const _useSafeEffect: typeof useEffect = function (effect, deps) {
     effect,
     // eslint-disable-next-line react-hooks/exhaustive-deps
     ...(deps || []),
-  ])
-}
+  ]);
+};
 
-export const useSafeEffect: typeof useEffect = import.meta.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
+export const useSafeEffect: typeof useEffect =
+  import.meta.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
 
 export function useLogChanges(tag: string, x: unknown): void {
   useEffect(() => {
@@ -39,10 +49,13 @@ export function useLogChanges(tag: string, x: unknown): void {
 }
 
 export function useLogCalls<F extends Function>(tag: string, f: F): F {
-  return useCallback((...args: any[]): any => {
-    console.log(`${tag} called with`, args);
-    return f(...args);
-  }, [f, tag]) as any;
+  return useCallback(
+    (...args: any[]): any => {
+      console.log(`${tag} called with`, args);
+      return f(...args);
+    },
+    [f, tag],
+  ) as any;
 }
 
 export function useLogValues(...args: unknown[]) {

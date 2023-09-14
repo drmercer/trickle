@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from "react";
-import { isInstanceOf } from "../utils/guards";
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { isInstanceOf } from '../utils/guards';
 
 // In Chrom(ium) for Android, there's a min/max aspect ratio, so don't go too extreme or it'll get distorted
 const Width = 1600;
@@ -7,7 +7,14 @@ const Height = 900;
 const FontSize = 250;
 
 // Thanks, ChatGPT
-function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, maxWidth: number, lineHeight: number) {
+function wrapText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  x: number,
+  y: number,
+  maxWidth: number,
+  lineHeight: number,
+) {
   const words = text.split(' ');
   let line = '';
   let wrappedLines = [];
@@ -28,22 +35,25 @@ function wrapText(ctx: CanvasRenderingContext2D, text: string, x: number, y: num
   wrappedLines.push(line); // Push the last line
 
   // Draw each line of wrapped text
-  const initialY = Math.max(lineHeight, y - (lineHeight * (wrappedLines.length - 1) / 2))
+  const initialY = Math.max(
+    lineHeight,
+    y - (lineHeight * (wrappedLines.length - 1)) / 2,
+  );
   for (let i = 0; i < wrappedLines.length; i++) {
-    ctx.fillText(wrappedLines[i], x, initialY + (lineHeight * i));
+    ctx.fillText(wrappedLines[i], x, initialY + lineHeight * i);
   }
 }
 
 interface PipData {
-  useDomPip: boolean
-  ctx?: CanvasRenderingContext2D
+  useDomPip: boolean;
+  ctx?: CanvasRenderingContext2D;
   style: {
-    bg: string
-    text: string
-  }
-  track?: CanvasCaptureMediaStreamTrack
-  vid?: HTMLVideoElement
-  text?: string
+    bg: string;
+    text: string;
+  };
+  track?: CanvasCaptureMediaStreamTrack;
+  vid?: HTMLVideoElement;
+  text?: string;
 }
 
 function drawText(data: PipData): void {
@@ -73,7 +83,11 @@ function drawText(data: PipData): void {
 
 const documentPictureInPicture = (window as any).documentPictureInPicture;
 
-export function usePipMode(text: string | undefined, projectName: string | undefined, next?: () => void) {
+export function usePipMode(
+  text: string | undefined,
+  projectName: string | undefined,
+  next?: () => void,
+) {
   const ref = useRef<PipData>({
     useDomPip: !!documentPictureInPicture,
     style: {
@@ -122,13 +136,15 @@ export function usePipMode(text: string | undefined, projectName: string | undef
     document.body.appendChild(vid);
     const stream = canvas.captureStream();
     vid.srcObject = stream;
-    data.track = stream.getTracks().find(isInstanceOf(CanvasCaptureMediaStreamTrack)) ?? undefined;
+    data.track =
+      stream.getTracks().find(isInstanceOf(CanvasCaptureMediaStreamTrack)) ??
+      undefined;
     data.vid = vid;
 
     vid.onleavepictureinpicture = () => {
       vid.pause();
       setActive(false);
-    }
+    };
 
     return () => {
       canvas.remove();
@@ -140,22 +156,23 @@ export function usePipMode(text: string | undefined, projectName: string | undef
       navigator.mediaSession.playbackState = 'none';
       if (document.pictureInPictureElement) {
         console.info('usePip unmounting, exiting PIP');
-        document.exitPictureInPicture()
-          .catch(err => console.warn('Failed to exit PIP mode', err));
+        document
+          .exitPictureInPicture()
+          .catch((err) => console.warn('Failed to exit PIP mode', err));
       }
-    }
+    };
   }, []);
 
   useEffect(() => {
     if (next) {
       // https://googlechrome.github.io/samples/media-session/slides.html
       try {
-        navigator.mediaSession.setActionHandler("nextslide" as any, () => {
+        navigator.mediaSession.setActionHandler('nextslide' as any, () => {
           next();
         });
       } catch {
         console.warn('nextslide is not supported, falling back to nexttrack');
-        navigator.mediaSession.setActionHandler("nexttrack", () => {
+        navigator.mediaSession.setActionHandler('nexttrack', () => {
           next();
         });
       }
@@ -166,84 +183,95 @@ export function usePipMode(text: string | undefined, projectName: string | undef
       //   navigator.mediaSession.setActionHandler("nexttrack", null);
       //   navigator.mediaSession.setActionHandler("nextslide" as any, null);
       // } catch { }
-    }
+    };
   }, [next]);
 
-  const startPip = useCallback((enabled: boolean = true) => {
-    // experimental: Document PIP
-    if (documentPictureInPicture) {
-      if (enabled && !pipWindow) {
-        documentPictureInPicture.requestWindow({})
-          .then((pipWindow: Window) => {
-            // Taken from https://developer.chrome.com/docs/web-platform/document-picture-in-picture/#copy-style-sheets-to-the-picture-in-picture-window
+  const startPip = useCallback(
+    (enabled: boolean = true) => {
+      // experimental: Document PIP
+      if (documentPictureInPicture) {
+        if (enabled && !pipWindow) {
+          documentPictureInPicture
+            .requestWindow({})
+            .then((pipWindow: Window) => {
+              // Taken from https://developer.chrome.com/docs/web-platform/document-picture-in-picture/#copy-style-sheets-to-the-picture-in-picture-window
 
-            // Copy style sheets over from the initial document
-            // so that the player looks the same.
-            [...document.styleSheets].forEach((styleSheet) => {
-              try {
-                const cssRules = [...styleSheet.cssRules].map((rule) => rule.cssText).join('');
-                const style = document.createElement('style');
+              // Copy style sheets over from the initial document
+              // so that the player looks the same.
+              [...document.styleSheets].forEach((styleSheet) => {
+                try {
+                  const cssRules = [...styleSheet.cssRules]
+                    .map((rule) => rule.cssText)
+                    .join('');
+                  const style = document.createElement('style');
 
-                style.textContent = cssRules;
-                pipWindow.document.head.appendChild(style);
-              } catch (e) {
-                const link = document.createElement('link');
+                  style.textContent = cssRules;
+                  pipWindow.document.head.appendChild(style);
+                } catch (e) {
+                  const link = document.createElement('link');
 
-                link.rel = 'stylesheet';
-                link.media = String(styleSheet.media);
-                link.type = styleSheet.type;
-                link.href = styleSheet.href as string;
-                pipWindow.document.head.appendChild(link);
-              }
-            });
-            // copy classes from <html>, e.g. DarkModeProvider
-            pipWindow.document.documentElement.classList.add(...document.documentElement.classList);
+                  link.rel = 'stylesheet';
+                  link.media = String(styleSheet.media);
+                  link.type = styleSheet.type;
+                  link.href = styleSheet.href as string;
+                  pipWindow.document.head.appendChild(link);
+                }
+              });
+              // copy classes from <html>, e.g. DarkModeProvider
+              pipWindow.document.documentElement.classList.add(
+                ...document.documentElement.classList,
+              );
 
-            const meta = pipWindow.document.createElement('meta');
-            pipWindow.document.head.appendChild(meta);
-            meta.outerHTML = `<meta name="theme-color" content="#09819f" />`;
-            pipWindow.document.title = 'Trickle pop-out';
+              const meta = pipWindow.document.createElement('meta');
+              pipWindow.document.head.appendChild(meta);
+              meta.outerHTML = '<meta name="theme-color" content="#09819f" />';
+              pipWindow.document.title = 'Trickle pop-out';
 
-            setPipWindow(pipWindow);
-            setActive(true);
+              setPipWindow(pipWindow);
+              setActive(true);
 
-            pipWindow.addEventListener("pagehide", () => {
-              setPipWindow(undefined);
-              setActive(false);
-            });
-          })
-          .catch((err: unknown) => console.warn('Failed to start domPIP mode', err))
-      } else if (!enabled && pipWindow) {
-        setPipWindow(undefined);
+              pipWindow.addEventListener('pagehide', () => {
+                setPipWindow(undefined);
+                setActive(false);
+              });
+            })
+            .catch((err: unknown) =>
+              console.warn('Failed to start domPIP mode', err),
+            );
+        } else if (!enabled && pipWindow) {
+          setPipWindow(undefined);
+          setActive(false);
+        }
+        return;
+      }
+      // normal: video PIP
+      const vid = ref.current.vid;
+      if (!vid) {
+        return;
+      }
+      if (enabled) {
+        drawText(ref.current);
+        navigator.mediaSession.playbackState = 'playing';
+        Promise.resolve()
+          .then(() => ref.current.track?.requestFrame())
+          .then(() => vid.play())
+          .then(() => vid.requestPictureInPicture())
+          .then(() => setActive(true))
+          .catch((err) => console.warn('Failed to start PIP mode', err));
+      } else {
+        vid.pause();
+        navigator.mediaSession.playbackState = 'none';
+        if (document.pictureInPictureElement) {
+          console.info('PIP turned off, exiting PIP');
+          document
+            .exitPictureInPicture()
+            .catch((err) => console.warn('Failed to exit PIP mode', err));
+        }
         setActive(false);
       }
-      return;
-    }
-    // normal: video PIP
-    const vid = ref.current.vid;
-    if (!vid) {
-      return;
-    }
-    if (enabled) {
-      drawText(ref.current);
-      navigator.mediaSession.playbackState = 'playing';
-      Promise.resolve()
-        .then(() => ref.current.track?.requestFrame())
-        .then(() => vid.play())
-        .then(() => vid.requestPictureInPicture())
-        .then(() => setActive(true))
-        .catch(err => console.warn('Failed to start PIP mode', err));
-    } else {
-      vid.pause();
-      navigator.mediaSession.playbackState = 'none';
-      if (document.pictureInPictureElement) {
-        console.info('PIP turned off, exiting PIP');
-        document.exitPictureInPicture()
-          .catch(err => console.warn('Failed to exit PIP mode', err));
-      }
-      setActive(false);
-    }
-  }, [pipWindow]);
+    },
+    [pipWindow],
+  );
 
   useEffect(() => {
     const ctx = ref.current.ctx;
@@ -268,8 +296,7 @@ export function usePipMode(text: string | undefined, projectName: string | undef
     } else {
       startPip(false);
     }
-
-  }, [projectName, startPip, text])
+  }, [projectName, startPip, text]);
 
   return {
     startPip,

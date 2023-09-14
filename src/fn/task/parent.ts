@@ -1,26 +1,33 @@
-import { Project, ProjectId } from "../../types/project";
-import { PlannedTask, Task, TaskId } from "../../types/task";
-
+import { Project, ProjectId } from '../../types/project';
+import { PlannedTask, Task, TaskId } from '../../types/task';
 
 /**
  * Returns the given task followed by its parent, then grandparent, etc.
  */
-export function* ancestry(allPlanned: PlannedTask[], taskId: TaskId): Generator<Task, undefined, void> {
-  let curr = allPlanned.find(t => t._id === taskId) ?? null;
+export function* ancestry(
+  allPlanned: PlannedTask[],
+  taskId: TaskId,
+): Generator<Task, undefined, void> {
+  let curr = allPlanned.find((t) => t._id === taskId) ?? null;
   while (curr !== null) {
     yield curr;
     const projectId = curr.projectId;
-    curr = (projectId && allPlanned.find(t => t.instanceOfProject == projectId)) ?? null;
+    curr =
+      (projectId && allPlanned.find((t) => t.instanceOfProject == projectId)) ??
+      null;
   }
   return;
 }
 
-export function* projectAncestry(projects: Project[], projectId: ProjectId): Generator<Project, undefined, void> {
-  let curr = projects.find(p => p.id === projectId) ?? null;
+export function* projectAncestry(
+  projects: Project[],
+  projectId: ProjectId,
+): Generator<Project, undefined, void> {
+  let curr = projects.find((p) => p.id === projectId) ?? null;
   while (curr !== null) {
     yield curr;
     const projectId = curr.parentProjectId;
-    curr = (projectId && projects.find(p => p.id == projectId)) ?? null;
+    curr = (projectId && projects.find((p) => p.id == projectId)) ?? null;
   }
   return;
 }

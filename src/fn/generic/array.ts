@@ -1,6 +1,10 @@
-import { getOrSetDefault } from "./map";
+import { getOrSetDefault } from './map';
 
-export function* range(start: number, end: number, step?: number): Generator<number, void, unknown> {
+export function* range(
+  start: number,
+  end: number,
+  step?: number,
+): Generator<number, void, unknown> {
   step = step ?? 1; // for Bangle support
   for (let i = start; i < end; i += step) {
     yield i;
@@ -11,7 +15,10 @@ export function rangeArr(start: number, end: number, step?: number): number[] {
   return Array.from(range(start, end, step));
 }
 
-export const isNotIn = <T>(arr: T[]) => (el: T) => !arr.includes(el);
+export const isNotIn =
+  <T>(arr: T[]) =>
+  (el: T) =>
+    !arr.includes(el);
 
 export function arrayEqual<T>(a: T[], b: T[]) {
   const aLength = a.length;
@@ -38,8 +45,14 @@ export function last<T>(a: T[]): [init: T[], last: T | undefined] {
   return [init, last];
 }
 
-export function partition<T, U>(a: (T | U)[], p: (e: T | U) => e is T): [trueEls: T[], falseEls: U[]]
-export function partition<T>(a: T[], p: (t: T) => boolean): [trueEls: T[], falseEls: T[]] {
+export function partition<T, U>(
+  a: (T | U)[],
+  p: (e: T | U) => e is T,
+): [trueEls: T[], falseEls: U[]];
+export function partition<T>(
+  a: T[],
+  p: (t: T) => boolean,
+): [trueEls: T[], falseEls: T[]] {
   const tru: T[] = [];
   const fals: T[] = [];
   for (const t of a) {
@@ -85,7 +98,10 @@ export function dropWhile<T>(a: T[], p: (t: T) => boolean): T[] {
   return [...dropWhileIter<T>(a, p)];
 }
 
-export function* dropWhileIter<T>(a: T[], p: (t: T) => boolean): Generator<T, void> {
+export function* dropWhileIter<T>(
+  a: T[],
+  p: (t: T) => boolean,
+): Generator<T, void> {
   let found = false;
   for (const t of a) {
     if (found || !p(t)) {

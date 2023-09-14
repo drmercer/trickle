@@ -1,5 +1,9 @@
-import { getDueAutomaticUpdates, getMostRecentInterruption, getNextAutomaticUpdateTime } from '../fn/task/urgent';
-import { useTaskUpdates } from "../db/hooks/task";
+import {
+  getDueAutomaticUpdates,
+  getMostRecentInterruption,
+  getNextAutomaticUpdateTime,
+} from '../fn/task/urgent';
+import { useTaskUpdates } from '../db/hooks/task';
 import { useEffect, useRef } from 'react';
 import { Task } from '../types/task';
 import { useSoundEffect } from './sound';
@@ -30,7 +34,7 @@ export function useBumpUrgentTasks(notifyUser?: (topTask: Task) => void): void {
     // Schedule a fn to apply whatever updates are due next
     const nextUpdateTime = getNextAutomaticUpdateTime(tasks, currentTime);
     if (nextUpdateTime) {
-      const millisUntilNextUpdate = nextUpdateTime - currentTime
+      const millisUntilNextUpdate = nextUpdateTime - currentTime;
       const handle = setTimeout(applyOverdueUpdates, millisUntilNextUpdate);
       return () => clearTimeout(handle);
     }
@@ -40,16 +44,22 @@ export function useBumpUrgentTasks(notifyUser?: (topTask: Task) => void): void {
   const lastNotifyTimeRef = useRef(0);
   useEffect(() => {
     const currentTime = Date.now();
-    const mostRecentInterruption = getMostRecentInterruption(tasks, currentTime);
+    const mostRecentInterruption = getMostRecentInterruption(
+      tasks,
+      currentTime,
+    );
     if (mostRecentInterruption) {
-      const cutoffTime = Math.max(currentTime - NotifyBufferTime, lastNotifyTimeRef.current);
+      const cutoffTime = Math.max(
+        currentTime - NotifyBufferTime,
+        lastNotifyTimeRef.current,
+      );
       const [when, task] = mostRecentInterruption;
       if (when > cutoffTime) {
         notifyUser?.(task);
         lastNotifyTimeRef.current = when;
       }
     }
-  })
+  });
 }
 
 export function useBumpUrgentTasksWithSoundAndNotification(): void {
@@ -61,7 +71,7 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
    * https://opengameart.org/content/church-bell
    * https://opengameart.org/content/warning-noise
    * https://opengameart.org/content/alarm-1
-  */
+   */
   const playSoundEffect = useSoundEffect('/alarm2.mp3', 2);
 
   // Keep track of notifications so we can close them when the window is focused
@@ -75,11 +85,13 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
     const shouldNotify =
       !navigator.userAgent.toLowerCase().includes('mobile') &&
       !document.hasFocus() &&
-      (await window.Notification?.requestPermission()) === 'granted'
+      (await window.Notification?.requestPermission()) === 'granted';
     if (shouldNotify) {
       const text = stripLink(topTask.text);
       const n = new Notification('Urgent task: ' + text, {
-        body: 'Urgent as of ' + stringifyUserDateTime(topTask.urgent?.at ?? new Date()),
+        body:
+          'Urgent as of ' +
+          stringifyUserDateTime(topTask.urgent?.at ?? new Date()),
         requireInteraction: true,
         timestamp: topTask.urgent?.at || 0,
         icon: 'https://danmercer.net/api/favicon?bg=09819f&text=fff',
@@ -87,16 +99,16 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
       n.onclick = () => window.focus();
       notificationsRef.current.push(n);
     }
-  })
+  });
 
   useEffect(() => {
     function clearNotifications() {
-      notificationsRef.current.forEach(n => n.close());
+      notificationsRef.current.forEach((n) => n.close());
       notificationsRef.current = [];
     }
     window.addEventListener('focus', clearNotifications);
     return () => {
       window.removeEventListener('focus', clearNotifications);
-    }
+    };
   }, []);
 }

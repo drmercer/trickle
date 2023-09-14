@@ -1,6 +1,10 @@
-import { normalizeOrigin, requestPermissionForOrigin, registerContentScriptsForOrigin } from "../permission.js";
-import { DataStore, WebextAction, WebextActionResult } from "../shared.js";
-import { getCurrentSite } from "./queries.js";
+import {
+  normalizeOrigin,
+  requestPermissionForOrigin,
+  registerContentScriptsForOrigin,
+} from '../permission.js';
+import { DataStore, WebextAction, WebextActionResult } from '../shared.js';
+import { getCurrentSite } from './queries.js';
 
 const defaultStorage: DataStore['storage'] = {
   siteSettings: {},
@@ -13,10 +17,16 @@ async function loadDataStore(): Promise<DataStore> {
     chrome.scripting.getRegisteredContentScripts(),
   ]);
   // load content script statuses
-  const sitesWithContentScripts = Object.keys(storage.siteSettings).filter(origin => {
-    return scripts.find(s => s.id === 'notificationintercept_' + encodeURIComponent(origin)) &&
-      scripts.find(s => s.id === 'content_' + encodeURIComponent(origin))
-  })
+  const sitesWithContentScripts = Object.keys(storage.siteSettings).filter(
+    (origin) => {
+      return (
+        scripts.find(
+          (s) => s.id === 'notificationintercept_' + encodeURIComponent(origin),
+        ) &&
+        scripts.find((s) => s.id === 'content_' + encodeURIComponent(origin))
+      );
+    },
+  );
   return {
     currentSite,
     storage,
@@ -32,12 +42,14 @@ async function getDataStore(): Promise<DataStore> {
   return inMemoryStore;
 }
 
-async function mutateDataStore(mutation: (d: Readonly<DataStore>) => DataStore): Promise<DataStore> {
+async function mutateDataStore(
+  mutation: (d: Readonly<DataStore>) => DataStore,
+): Promise<DataStore> {
   const store = await getDataStore();
   const mutated = mutation(store);
-  const modifiedStorageEntries = Object
-    .entries(mutated.storage)
-    .filter(([k, v]) => v !== store.storage[k as keyof DataStore['storage']]);
+  const modifiedStorageEntries = Object.entries(mutated.storage).filter(
+    ([k, v]) => v !== store.storage[k as keyof DataStore['storage']],
+  );
   if (modifiedStorageEntries.length) {
     const storagePatch = Object.fromEntries(modifiedStorageEntries);
     await chrome.storage.local.set(storagePatch);
@@ -59,10 +71,10 @@ async function addSite(origin: string): Promise<DataStore> {
     await registerContentScriptsForOrigin(normalized);
     console.log(`Registered content scripts: ${normalized}\n`);
   } else {
-    console.warn(`Content scripts already active for site ${normalized}`)
+    console.warn(`Content scripts already active for site ${normalized}`);
   }
   // update store
-  return await mutateDataStore(store => ({
+  return await mutateDataStore((store) => ({
     ...store,
     storage: {
       ...store.storage,
@@ -74,12 +86,14 @@ async function addSite(origin: string): Promise<DataStore> {
       },
     },
     sitesWithContentScripts: store.sitesWithContentScripts
-      .filter(s => s !== origin)
+      .filter((s) => s !== origin)
       .concat([origin]),
-  }))
+  }));
 }
 
-export async function reducerMessageHandler(msg: WebextAction): Promise<WebextActionResult> {
+export async function reducerMessageHandler(
+  msg: WebextAction,
+): Promise<WebextActionResult> {
   if (msg.action === 'AddSite') {
     const origin: string = msg.origin;
     const updatedStore = await addSite(origin);
@@ -88,7 +102,7 @@ export async function reducerMessageHandler(msg: WebextAction): Promise<WebextAc
     return {
       success: true,
       updatedStore: await getDataStore(),
-    }
+    };
   } else {
     throw new Error('Unrecognized action type: ' + (msg as any).action);
   }

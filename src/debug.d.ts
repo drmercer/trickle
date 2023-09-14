@@ -3,4 +3,4 @@ declare global {
 }
 
 // :baguette-bonk-ts:
-export { };
+export {};

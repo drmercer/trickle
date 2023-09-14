@@ -1,13 +1,15 @@
-import { NewProject, Project } from "../../src/types/project";
-import { UserId } from "../../src/types/user";
-import { niceIdFromConvexId, niceIdToConvexId } from "../../src/utils/convex";
-import { Doc } from "../_generated/dataModel";
+import { NewProject, Project } from '../../src/types/project';
+import { UserId } from '../../src/types/user';
+import { niceIdFromConvexId, niceIdToConvexId } from '../../src/utils/convex';
+import { Doc } from '../_generated/dataModel';
 
 export function inflateProject(doc: Doc<'projects'>): Project {
   return {
     id: niceIdFromConvexId(doc._id),
     _creationTime: doc._creationTime,
-    parentProjectId: doc.parentProjectId ? niceIdFromConvexId(doc.parentProjectId) : null,
+    parentProjectId: doc.parentProjectId
+      ? niceIdFromConvexId(doc.parentProjectId)
+      : null,
     title: doc.title,
     archived: doc.archived,
   };
@@ -23,9 +25,13 @@ export function deflateProject(p: Project, ownerId: UserId): Doc<'projects'> {
   };
 }
 
-export function deflateNewProject(p: NewProject): Omit<Doc<'projects'>, '_id' | '_creationTime' | 'ownerId' | 'archived'> {
+export function deflateNewProject(
+  p: NewProject,
+): Omit<Doc<'projects'>, '_id' | '_creationTime' | 'ownerId' | 'archived'> {
   return {
     title: p.title,
-    parentProjectId: p.parentProjectId ? niceIdToConvexId<'projects'>('projects', p.parentProjectId) : null,
+    parentProjectId: p.parentProjectId
+      ? niceIdToConvexId<'projects'>('projects', p.parentProjectId)
+      : null,
   };
 }

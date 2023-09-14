@@ -1,6 +1,6 @@
-import { useShowAlert } from "../providers/AlertsProvider";
-import { Button } from "../ui/Button";
-import { useWebextReducer } from "../../hooks/webext";
+import { useShowAlert } from '../providers/AlertsProvider';
+import { Button } from '../ui/Button';
+import { useWebextReducer } from '../../hooks/webext';
 
 export default function WebextPopupPage() {
   const [store, dispatch] = useWebextReducer();
@@ -22,13 +22,21 @@ export default function WebextPopupPage() {
     }
   }
 
-  return <div>
-    <h1>
-      Webext popup
-    </h1>
-    {currentSite ? <Button onClick={testAction}>Do the thing!</Button>
-      : currentSite === null ? <p>No current site</p>
-        : <p>Loading...</p>}
-    {store ? <pre>{JSON.stringify(store, null, 2)}</pre> : <p>Loading store...</p>}
-  </div>
+  return (
+    <div>
+      <h1>Webext popup</h1>
+      {currentSite ? (
+        <Button onClick={testAction}>Do the thing!</Button>
+      ) : currentSite === null ? (
+        <p>No current site</p>
+      ) : (
+        <p>Loading...</p>
+      )}
+      {store ? (
+        <pre>{JSON.stringify(store, null, 2)}</pre>
+      ) : (
+        <p>Loading store...</p>
+      )}
+    </div>
+  );
 }

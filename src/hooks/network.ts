@@ -1,26 +1,26 @@
-import { useAuth0 } from "@auth0/auth0-react";
-import { ConvexReactClient, useConvex, useConvexAuth } from "convex/react";
-import { useEffect, useState } from "react";
-import { useSavingState } from "../components/providers/SavingStateProvider";
+import { useAuth0 } from '@auth0/auth0-react';
+import { ConvexReactClient, useConvex, useConvexAuth } from 'convex/react';
+import { useEffect, useState } from 'react';
+import { useSavingState } from '../components/providers/SavingStateProvider';
 
 export interface NetworkState {
-  failed: boolean,
-  stuckSaves: boolean,
+  failed: boolean;
+  stuckSaves: boolean;
   auth0: {
-    isLoading: boolean
-    isAuthenticated: boolean
-  }
+    isLoading: boolean;
+    isAuthenticated: boolean;
+  };
   convex: {
-    isLoading: boolean
-    isAuthenticated: boolean
-  }
+    isLoading: boolean;
+    isAuthenticated: boolean;
+  };
   polled: null | {
-    onLine: boolean
+    onLine: boolean;
     connectionState: {
-      hasInflightRequests: boolean
-      isWebSocketConnected: boolean
-    }
-  }
+      hasInflightRequests: boolean;
+      isWebSocketConnected: boolean;
+    };
+  };
 }
 
 function pollNetworkState(convex: ConvexReactClient) {
@@ -37,7 +37,7 @@ export function useNetworkState(): NetworkState {
   const convexAuth = useConvexAuth();
 
   const convex = useConvex();
-  const [networkState, setNetworkState] = useState("null");
+  const [networkState, setNetworkState] = useState('null');
 
   useEffect(() => {
     function poll() {
@@ -45,7 +45,7 @@ export function useNetworkState(): NetworkState {
     }
     const interval = setInterval(poll, 1000);
     return () => clearInterval(interval);
-  })
+  });
 
   // watchdog for pending saves taking too long
   const pendingSaves = useSavingState();
@@ -69,5 +69,5 @@ export function useNetworkState(): NetworkState {
     auth0,
     convex: convexAuth,
     polled,
-  }
+  };
 }

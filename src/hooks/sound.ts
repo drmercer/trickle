@@ -1,9 +1,6 @@
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef } from 'react';
 
-export function useSoundEffect(
-  url: string,
-  loop: number = 1,
-): () => void {
+export function useSoundEffect(url: string, loop: number = 1): () => void {
   const audioRef = useRef<HTMLAudioElement>();
 
   const getAudio = useCallback((): HTMLAudioElement => {
@@ -11,7 +8,6 @@ export function useSoundEffect(
       const audio = new Audio();
       audioRef.current = audio;
       audio.ontimeupdate = () => {
-
         const currentTime = audio.currentTime;
         const previousTime = Number(audio.dataset.tricklePreviousTime) || 0;
         audio.dataset.tricklePreviousTime = String(currentTime);
@@ -20,7 +16,8 @@ export function useSoundEffect(
           const loopCount = 1 + (Number(audio.dataset.trickleLoopCount) || 1);
           audio.dataset.trickleLoopCount = String(loopCount);
 
-          const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
+          const loopMax =
+            Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY;
           if (loopCount >= loopMax) {
             audio.loop = false;
             audio.dataset.trickleLoopCount = String(1);
@@ -29,10 +26,10 @@ export function useSoundEffect(
       };
       audio.onended = () => {
         audio.dataset.tricklePreviousTime = String(0);
-      }
+      };
     }
     return audioRef.current;
-  }, [])
+  }, []);
 
   useEffect(() => {
     const audio = getAudio();
@@ -48,12 +45,13 @@ export function useSoundEffect(
   return useCallback(async () => {
     try {
       const audio = getAudio();
-      const loopMax = (Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY);
+      const loopMax =
+        Number(audio.dataset.trickleLoopMax) || Number.POSITIVE_INFINITY;
       audio.loop = loopMax > 1;
       await audio.play();
     } catch (err) {
       // e.g. if user hasn't interacted with page yet, play() will throw
       console.warn('Failed to play sound', err);
     }
-  }, [getAudio])
+  }, [getAudio]);
 }

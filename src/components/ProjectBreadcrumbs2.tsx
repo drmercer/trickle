@@ -1,22 +1,22 @@
-import { useState } from "react";
-import { useHeadTask, useTaskStore } from "../db/hooks/taskstore";
-import { stripLink } from "../fn/task/link";
-import { Project, ProjectId } from "../types/project";
-import { Task } from "../types/task";
-import { LinkButton } from "./ui/LinkButton";
-import { useTaskUpdate } from "../db/hooks/task";
-import { Button } from "./ui/Button";
-import { useAutoAnimate } from "@formkit/auto-animate/react";
+import { useState } from 'react';
+import { useHeadTask, useTaskStore } from '../db/hooks/taskstore';
+import { stripLink } from '../fn/task/link';
+import { Project, ProjectId } from '../types/project';
+import { Task } from '../types/task';
+import { LinkButton } from './ui/LinkButton';
+import { useTaskUpdate } from '../db/hooks/task';
+import { Button } from './ui/Button';
+import { useAutoAnimate } from '@formkit/auto-animate/react';
 
 export interface ProjectBreadcrumbsProps {
-  editPlan: (pid: ProjectId | null) => void
+  editPlan: (pid: ProjectId | null) => void;
 }
 
 interface Crumb {
-  key: string
-  title: string,
-  task: Task | undefined
-  project: Project | undefined
+  key: string;
+  title: string;
+  task: Task | undefined;
+  project: Project | undefined;
 }
 
 export function ProjectBreadcrumbs({ editPlan }: ProjectBreadcrumbsProps) {
@@ -40,30 +40,47 @@ export function ProjectBreadcrumbs({ editPlan }: ProjectBreadcrumbsProps) {
       task: undefined,
       project: undefined,
     },
-    ...ancestry.filter(t => t !== headTask).map(task => ({
-      key: task._id,
-      title: stripLink(task.text),
-      task,
-      project: projects.find(p => p.id === task.instanceOfProject) ?? undefined,
-    }))
+    ...ancestry
+      .filter((t) => t !== headTask)
+      .map((task) => ({
+        key: task._id,
+        title: stripLink(task.text),
+        task,
+        project:
+          projects.find((p) => p.id === task.instanceOfProject) ?? undefined,
+      })),
   ];
 
-  const selectedCrumb = crumbs.find(c => c.key === selected);
+  const selectedCrumb = crumbs.find((c) => c.key === selected);
   const selectedTask = selectedCrumb?.task;
 
-  return <div>
-    {/* TODO add tab aria roles and interactions? */}
-    {crumbs.map(({ key, title, task }) => (
-      <span key={key}>
-        {task && ` > `}
-        <LinkButton onClick={() => setSelected(s => s === key ? undefined : key)}>{title}</LinkButton>
-      </span>
-    ))}
-    <div ref={selectedCrumbRef}>
-      {selectedCrumb && <div key={selectedCrumb.key}>
-        <Button onClick={() => editPlan(selectedCrumb.project?.id ?? null)}>Edit</Button>
-        {selectedTask && <Button onClick={() => completeTask(selectedTask)}>Done for now</Button>}
-      </div>}
+  return (
+    <div>
+      {/* TODO add tab aria roles and interactions? */}
+      {crumbs.map(({ key, title, task }) => (
+        <span key={key}>
+          {task && ' > '}
+          <LinkButton
+            onClick={() => setSelected((s) => (s === key ? undefined : key))}
+          >
+            {title}
+          </LinkButton>
+        </span>
+      ))}
+      <div ref={selectedCrumbRef}>
+        {selectedCrumb && (
+          <div key={selectedCrumb.key}>
+            <Button onClick={() => editPlan(selectedCrumb.project?.id ?? null)}>
+              Edit
+            </Button>
+            {selectedTask && (
+              <Button onClick={() => completeTask(selectedTask)}>
+                Done for now
+              </Button>
+            )}
+          </div>
+        )}
+      </div>
     </div>
-  </div>
+  );
 }

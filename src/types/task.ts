@@ -15,44 +15,42 @@ export function isTempTaskId(id: TaskId | string) {
 }
 
 export interface TaskTiming {
-  readonly at: number
-  readonly appliedAt?: number
+  readonly at: number;
+  readonly appliedAt?: number;
 }
 
 export interface Task {
-  readonly _id: TaskId
+  readonly _id: TaskId;
   /**
    * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
    */
-  readonly _creationTime: number
-  readonly text: string
-  readonly projectId: ProjectId | null
-  readonly instanceOfProject: ProjectId | null
-  readonly displayOrder: number | null
-  readonly urgent?: TaskTiming
-  readonly doable?: TaskTiming
-  readonly complete?: boolean
-  readonly special:
-  | null
-  | {
-    type: 'planning'
-    project: ProjectId | null
-  }
+  readonly _creationTime: number;
+  readonly text: string;
+  readonly projectId: ProjectId | null;
+  readonly instanceOfProject: ProjectId | null;
+  readonly displayOrder: number | null;
+  readonly urgent?: TaskTiming;
+  readonly doable?: TaskTiming;
+  readonly complete?: boolean;
+  readonly special: null | {
+    type: 'planning';
+    project: ProjectId | null;
+  };
 }
 
 export interface PlannedTask extends Task {
-  readonly displayOrder: number
+  readonly displayOrder: number;
 }
 
 export interface UrgentTask extends Task {
-  readonly urgent: NonNullable<Task['urgent']>
+  readonly urgent: NonNullable<Task['urgent']>;
 }
 
 export function isPlanned(t: Task): t is PlannedTask {
   return t.displayOrder != null;
 }
 
-export function isUnplanned(t: Task): t is (Task & { displayOrder: null }) {
+export function isUnplanned(t: Task): t is Task & { displayOrder: null } {
   return t.displayOrder == null;
 }
 
@@ -65,12 +63,12 @@ export function isNotUrgent(t: Task): boolean {
 }
 
 export interface TasksStore {
-  open: Task[]
-  planned: PlannedTask[]
-  unplanned: Task[]
-  scheduled: UrgentTask[]
-  scheduledUnplanned: UrgentTask[]
-  unscheduledUnplanned: Task[]
+  open: Task[];
+  planned: PlannedTask[];
+  unplanned: Task[];
+  scheduled: UrgentTask[];
+  scheduledUnplanned: UrgentTask[];
+  unscheduledUnplanned: Task[];
   byId: ReadonlyMap<TaskId, Task>;
   byProject: ReadonlyMap<ProjectId | null, Task[]>;
   // TODO replace with more efficient lookups
@@ -89,7 +87,7 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
     instanceOfProject: params.instanceOfProject ?? null,
     displayOrder: params.displayOrder ?? null,
     special: params.special ?? null,
-  }
+  };
 }
 
 export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
@@ -111,21 +109,29 @@ export function sortByDisplayOrder(a: Task, b: Task) {
 }
 
 // Used in optimistic updates and in tests
-export function applyUpdates(currentList: Task[], updates: TaskUpdate[]): Task[] {
-  return applyUpdatesWithoutSorting(currentList, updates)
-    .sort(sortByDisplayOrder)
+export function applyUpdates(
+  currentList: Task[],
+  updates: TaskUpdate[],
+): Task[] {
+  return applyUpdatesWithoutSorting(currentList, updates).sort(
+    sortByDisplayOrder,
+  );
 }
 
 /**
  * Do not use this if you want the currentList to stay sorted by display order
  */
-export function applyUpdatesWithoutSorting(currentList: Task[], updates: TaskUpdate[]) {
-  return currentList
-    .map(t => {
-      const update = updates.find(u => u._id === t._id);
-      return !update ? t : {
-        ...t,
-        ...update,
-      };
-    });
+export function applyUpdatesWithoutSorting(
+  currentList: Task[],
+  updates: TaskUpdate[],
+) {
+  return currentList.map((t) => {
+    const update = updates.find((u) => u._id === t._id);
+    return !update
+      ? t
+      : {
+          ...t,
+          ...update,
+        };
+  });
 }

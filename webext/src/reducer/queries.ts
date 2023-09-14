@@ -1,4 +1,4 @@
-import { normalizeOrigin } from "../permission.js";
+import { normalizeOrigin } from '../permission.js';
 
 export async function getCurrentSite(): Promise<string | null> {
   const [tab] = await chrome.tabs.query({

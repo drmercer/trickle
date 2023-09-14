@@ -1,16 +1,18 @@
-import { ProjectId } from "../../types/project";
-import { Task, TaskUpdate, applyUpdates } from "../../types/task";
-import { isTruthy } from "../../utils/guards";
-import { activeTaskAncestry } from "./active";
-import { byIdFn, byProjectFn } from "./store";
-import { getSafeUpdates } from "./updates";
+import { ProjectId } from '../../types/project';
+import { Task, TaskUpdate, applyUpdates } from '../../types/task';
+import { isTruthy } from '../../utils/guards';
+import { activeTaskAncestry } from './active';
+import { byIdFn, byProjectFn } from './store';
+import { getSafeUpdates } from './updates';
 
 export function getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
 ): TaskUpdate[] {
-  return getSafeUpdates(open, open => _getMutationTriggeredUpdates(open, updates, currentTime),)
+  return getSafeUpdates(open, (open) =>
+    _getMutationTriggeredUpdates(open, updates, currentTime),
+  );
 }
 
 function _getMutationTriggeredUpdates(
@@ -18,16 +20,10 @@ function _getMutationTriggeredUpdates(
   updates: TaskUpdate[],
   currentTime: number,
 ): TaskUpdate[] {
-  const activeBefore = activeTaskAncestry(
-    byIdFn(open),
-    byProjectFn(open),
-  );
-  const updatedOpen = applyUpdates(open, updates).filter(t => !t.complete);
+  const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
+  const updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
   const byProjectAfter = byProjectFn(updatedOpen);
-  const activeAfter = activeTaskAncestry(
-    byIdFn(updatedOpen),
-    byProjectAfter,
-  );
+  const activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
   const dueUpdates = getActiveTaskChangeUpdates(
     activeBefore,
     activeAfter,
@@ -55,7 +51,11 @@ export function getActiveTaskChangeUpdates(
     const projectPlan = byProject(pid);
     return projectPlan
       .map((t): TaskUpdate | undefined => {
-        if (t.doable && t.doable.at <= currentTime && (!t.doable.appliedAt || t.doable.appliedAt < t.doable.at)) {
+        if (
+          t.doable &&
+          t.doable.at <= currentTime &&
+          (!t.doable.appliedAt || t.doable.appliedAt < t.doable.at)
+        ) {
           return {
             _id: t._id,
             doable: {
@@ -97,7 +97,6 @@ function getAffectedProjects(
       affected.add(before.projectId);
       affected.add(after.projectId);
     }
-
   }
   return affected;
 }

@@ -2,10 +2,10 @@
 import * as ICAL from 'ical.js';
 
 interface IcalEvent {
-  uid: string
-  summary: string
-  start: Date
-  end: Date
+  uid: string;
+  summary: string;
+  start: Date;
+  end: Date;
 }
 
 const OneMonthInMillis = 30 * 24 * 60 * 60 * 1000;
@@ -13,7 +13,11 @@ const OneMonthInMillis = 30 * 24 * 60 * 60 * 1000;
 /**
  * Parses the given ical event data and returns the events that START in the given range
  */
-export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[] {
+export function getEvents(
+  icalData: string,
+  start: Date,
+  end: Date,
+): IcalEvent[] {
   function matchesQuery(event: any) {
     const eStart: Date = event.startDate.toJSDate();
     return eStart >= start && eStart <= end;
@@ -27,11 +31,14 @@ export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[]
    */
   function parseEvent(icalEvent: any, overrides?: any): IcalEvent {
     return {
-      uid: `${encodeURIComponent(icalEvent.uid)}/${encodeURIComponent(overrides?.recurrenceId?.toUnixTime() ?? '')}`,
-      summary: overrides?.item?.summary ?? overrides?.summary ?? icalEvent.summary,
+      uid: `${encodeURIComponent(icalEvent.uid)}/${encodeURIComponent(
+        overrides?.recurrenceId?.toUnixTime() ?? '',
+      )}`,
+      summary:
+        overrides?.item?.summary ?? overrides?.summary ?? icalEvent.summary,
       start: overrides?.startDate?.toJSDate() ?? icalEvent.startDate.toJSDate(),
       end: overrides?.endDate?.toJSDate() ?? icalEvent.endDate.toJSDate(),
-    }
+    };
   }
 
   const calendar = new ICAL.Component(ICAL.parse(icalData));
@@ -43,7 +50,7 @@ export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[]
       const event = new ICAL.Event(rawEvent);
 
       if (event.isRecurring()) {
-        const recur = event.iterator()
+        const recur = event.iterator();
         let time;
         const recurrences: IcalEvent[] = [];
         const endPlusBuffer = new Date(end.getTime() + OneMonthInMillis);
@@ -61,5 +68,5 @@ export function getEvents(icalData: string, start: Date, end: Date): IcalEvent[]
         return [];
       }
     })
-    .sort((a, b) => a.start.getTime() - b.start.getTime())
+    .sort((a, b) => a.start.getTime() - b.start.getTime());
 }

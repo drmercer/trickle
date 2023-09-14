@@ -1,9 +1,13 @@
 import { Task } from '../../types/task';
 import { fakeTaskUtils } from '../../types/task.test';
-import { getDueAutomaticUpdates, getMostRecentInterruption, getNextAutomaticUpdateTime } from './urgent';
+import {
+  getDueAutomaticUpdates,
+  getMostRecentInterruption,
+  getNextAutomaticUpdateTime,
+} from './urgent';
 
-describe("getNextAutomaticUpdateTime", () => {
-  it("should work when nothing is urgent", () => {
+describe('getNextAutomaticUpdateTime', () => {
+  it('should work when nothing is urgent', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -15,9 +19,9 @@ describe("getNextAutomaticUpdateTime", () => {
     ];
     const time = getNextAutomaticUpdateTime(open, now);
     expect(time).toBeUndefined();
-  })
+  });
 
-  it("should work when an unplanned task is urgent", () => {
+  it('should work when an unplanned task is urgent', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -39,9 +43,9 @@ describe("getNextAutomaticUpdateTime", () => {
     ];
     const time = getNextAutomaticUpdateTime(open, now);
     expect(time).toBe(later);
-  })
+  });
 
-  it("should work when a planned task is urgent", () => {
+  it('should work when a planned task is urgent', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -67,9 +71,9 @@ describe("getNextAutomaticUpdateTime", () => {
     ];
     const time = getNextAutomaticUpdateTime(open, now);
     expect(time).toBe(later);
-  })
+  });
 
-  it("should ignore already-urgent tasks", () => {
+  it('should ignore already-urgent tasks', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -104,11 +108,11 @@ describe("getNextAutomaticUpdateTime", () => {
     ];
     const time = getNextAutomaticUpdateTime(open, now);
     expect(time).toBe(later);
-  })
-})
+  });
+});
 
-describe("getDueAutomaticUpdates", () => {
-  it("should work when nothing is urgent", () => {
+describe('getDueAutomaticUpdates', () => {
+  it('should work when nothing is urgent', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -122,9 +126,9 @@ describe("getDueAutomaticUpdates", () => {
     const updates = getDueAutomaticUpdates(open, now);
 
     expect(updates).toEqual([]);
-  })
+  });
 
-  it("should work when a task is urgent in the future", () => {
+  it('should work when a task is urgent in the future', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -148,9 +152,9 @@ describe("getDueAutomaticUpdates", () => {
     const updates = getDueAutomaticUpdates(open, now);
 
     expect(updates).toEqual([]);
-  })
+  });
 
-  it("should work when an unplanned task is urgent now", () => {
+  it('should work when an unplanned task is urgent now', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -183,9 +187,9 @@ describe("getDueAutomaticUpdates", () => {
         },
       },
     ]);
-  })
+  });
 
-  it("should work when a planned task is urgent now", () => {
+  it('should work when a planned task is urgent now', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
 
@@ -222,9 +226,9 @@ describe("getDueAutomaticUpdates", () => {
         },
       },
     ]);
-  })
+  });
 
-  it("should put later urgent tasks above earlier ones", () => {
+  it('should put later urgent tasks above earlier ones', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
     const earlier = now - 1000;
@@ -275,11 +279,11 @@ describe("getDueAutomaticUpdates", () => {
         },
       },
     ]);
-  })
-})
+  });
+});
 
-describe("getMostRecentInterruption", () => {
-  it("should return the most recent past-urgent task", () => {
+describe('getMostRecentInterruption', () => {
+  it('should return the most recent past-urgent task', () => {
     const util = fakeTaskUtils();
     const now = Date.now(); // arbitrary
     const earlier = now - 1000;
@@ -320,9 +324,6 @@ describe("getMostRecentInterruption", () => {
 
     const result = getMostRecentInterruption(open, now);
 
-    expect(result).toEqual([
-      now,
-      mostRecentUrgentTask,
-    ]);
-  })
-})
+    expect(result).toEqual([now, mostRecentUrgentTask]);
+  });
+});

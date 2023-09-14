@@ -1,24 +1,31 @@
-import { useState } from "react";
-import { NewTask } from "../../types/task";
-import { Input } from "../ui/Input";
-import { classList } from "../../fn/classlist";
+import { useState } from 'react';
+import { NewTask } from '../../types/task';
+import { Input } from '../ui/Input';
+import { classList } from '../../fn/classlist';
 import s from './NewTaskInput.module.css';
-import { useAutoAnimate } from "@formkit/auto-animate/react";
-import { useTaskStore } from "../../db/hooks/taskstore";
-import { parseUserText, parsedOptionLabel } from "../../fn/task/shorthand";
+import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useTaskStore } from '../../db/hooks/taskstore';
+import { parseUserText, parsedOptionLabel } from '../../fn/task/shorthand';
 
 export interface NewTaskInputProps {
-  addTask: (newTask: Omit<NewTask, 'displayOrder' | 'projectId'>) => Promise<unknown>
-  className?: string
-  showSuggestions?: boolean
+  addTask: (
+    newTask: Omit<NewTask, 'displayOrder' | 'projectId'>,
+  ) => Promise<unknown>;
+  className?: string;
+  showSuggestions?: boolean;
 }
 
-export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInputProps) {
+export function NewTaskInput({
+  addTask,
+  className,
+  showSuggestions,
+}: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const [isFocused, setFocused] = useState(false);
   const taskStore = useTaskStore();
 
-  const { taskText, parsedOptions, instanceOfProject, urgentAt } = parseUserText(newTaskText, taskStore)
+  const { taskText, parsedOptions, instanceOfProject, urgentAt } =
+    parseUserText(newTaskText, taskStore);
 
   const [rootRef] = useAutoAnimate();
   const [optionsRef] = useAutoAnimate();
@@ -39,9 +46,11 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
       setNewTaskText('');
       await addTask({
         text,
-        urgent: urgentAt ? {
-          at: urgentAt,
-        } : undefined,
+        urgent: urgentAt
+          ? {
+              at: urgentAt,
+            }
+          : undefined,
         instanceOfProject: instanceOfProject?.id ?? null,
       });
       return true;
@@ -52,34 +61,38 @@ export function NewTaskInput({ addTask, className, showSuggestions }: NewTaskInp
     }
   }
 
-  return <div className={classList(s.NewTaskInput, className)}>
-    <Input
-      className={s.input}
-      onFocusChange={setFocused}
-      type="text"
-      // These two are intended to disable Brave for Android's password autofill bar
-      name="activityname"
-      autoComplete="off"
-      enterKeyHint="done"
-      value={newTaskText}
-      onInput={e => setNewTaskText(e.currentTarget.value)}
-      onKeyDown={(e) => {
-        if (e.key === "Enter") {
-          e.preventDefault();
-          submit();
-          e.currentTarget.focus();
-        }
-      }}
-    />
-    <div ref={rootRef}>
-      {(showSuggestions || newTaskText || isFocused) && <div>
-        {/* Double div because autoAnimate doesn't like directly-nested containers */}
-        <div ref={optionsRef}>
-          {parsedOptions.map((o, i) =>
-            <div key={o.keyword + i}>{parsedOptionLabel(o)}</div>
-          )}
-        </div>
-      </div>}
+  return (
+    <div className={classList(s.NewTaskInput, className)}>
+      <Input
+        className={s.input}
+        onFocusChange={setFocused}
+        type="text"
+        // These two are intended to disable Brave for Android's password autofill bar
+        name="activityname"
+        autoComplete="off"
+        enterKeyHint="done"
+        value={newTaskText}
+        onInput={(e) => setNewTaskText(e.currentTarget.value)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submit();
+            e.currentTarget.focus();
+          }
+        }}
+      />
+      <div ref={rootRef}>
+        {(showSuggestions || newTaskText || isFocused) && (
+          <div>
+            {/* Double div because autoAnimate doesn't like directly-nested containers */}
+            <div ref={optionsRef}>
+              {parsedOptions.map((o, i) => (
+                <div key={o.keyword + i}>{parsedOptionLabel(o)}</div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
     </div>
-  </div>
+  );
 }

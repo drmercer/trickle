@@ -1,11 +1,11 @@
-import { ReactNode, createContext, useContext } from "react"
-import { ProjectId } from "../../types/project";
+import { ReactNode, createContext, useContext } from 'react';
+import { ProjectId } from '../../types/project';
 
 type SetProjectIdFn = (pid: ProjectId | null) => void;
 
 const SelectedProjectContext = createContext<ProjectId | null>(null);
 const SetSelectedProjectContext = createContext<SetProjectIdFn>(() => {
-  console.error('No SelectedProjectProvider is in use here!')
+  console.error('No SelectedProjectProvider is in use here!');
 });
 const UseRouterForProjectLinksContext = createContext(false);
 
@@ -23,14 +23,18 @@ export function useShouldUseRouterForProjectLinks() {
 }
 
 export interface SelectedProjectProviderProps {
-  children: ReactNode
-  projectId: ProjectId | null
-  setProjectId: SetProjectIdFn
-  useRouterForLinks?: boolean
+  children: ReactNode;
+  projectId: ProjectId | null;
+  setProjectId: SetProjectIdFn;
+  useRouterForLinks?: boolean;
 }
 
-export function SelectedProjectProvider({ children, projectId, setProjectId, useRouterForLinks }: SelectedProjectProviderProps) {
-
+export function SelectedProjectProvider({
+  children,
+  projectId,
+  setProjectId,
+  useRouterForLinks,
+}: SelectedProjectProviderProps) {
   // Similar to the experimental `useEffectEvent` hook: https://react.dev/learn/separating-events-from-effects#declaring-an-effect-event
   // const setProjectRef = useRef<(pid: ProjectId | null) => void>(setProjectId);
   // setProjectRef.current = setProjectId;
@@ -39,13 +43,15 @@ export function SelectedProjectProvider({ children, projectId, setProjectId, use
   // }, []);
   const setProjectIdCallback = setProjectId;
 
-  return <SelectedProjectContext.Provider value={projectId}>
-    <SetSelectedProjectContext.Provider value={setProjectIdCallback}>
-      <UseRouterForProjectLinksContext.Provider value={!!useRouterForLinks}>
-        {children}
-      </UseRouterForProjectLinksContext.Provider>
-    </SetSelectedProjectContext.Provider>
-  </SelectedProjectContext.Provider>
+  return (
+    <SelectedProjectContext.Provider value={projectId}>
+      <SetSelectedProjectContext.Provider value={setProjectIdCallback}>
+        <UseRouterForProjectLinksContext.Provider value={!!useRouterForLinks}>
+          {children}
+        </UseRouterForProjectLinksContext.Provider>
+      </SetSelectedProjectContext.Provider>
+    </SelectedProjectContext.Provider>
+  );
 }
 
 // ============ router implementation ==================

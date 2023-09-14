@@ -1,22 +1,23 @@
 // NO IMPORTS in this file! This file is symlinked in both the main (Next.js) project and the webext project.
 
 // export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
-export const TRICKLE_ORIGIN = 'http://localhost:3000'
+export const TRICKLE_ORIGIN = 'http://localhost:3000';
 
-export const WEBEXT_ORIGIN = 'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbfa';
+export const WEBEXT_ORIGIN =
+  'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbfa';
 
 const kind = 'TricklePopupMessage';
 
 export interface DataStore {
-  currentSite: string | null
+  currentSite: string | null;
   storage: {
     siteSettings: {
       [origin: string]: {
         // TODO nothing here yet
-      }
-    }
-  }
-  sitesWithContentScripts: string[]
+      };
+    };
+  };
+  sitesWithContentScripts: string[];
 }
 
 export async function makeCall(
@@ -31,18 +32,21 @@ export async function makeCall(
         if (e.data.success) {
           res(e.data.answer);
         } else {
-          rej(new Error(e.data.answer))
+          rej(new Error(e.data.answer));
         }
         window.removeEventListener('message', listener);
       }
     };
     window.addEventListener('message', listener);
-  })
-  target.postMessage({
-    kind,
-    messageId,
-    question,
-  }, origin);
+  });
+  target.postMessage(
+    {
+      kind,
+      messageId,
+      question,
+    },
+    origin,
+  );
   return await resultPromise;
 }
 
@@ -56,17 +60,23 @@ export function receiveCalls(
       const messageId: string = e.data.messageId;
       try {
         const answer = await handler(e.data.question);
-        (e.source as Window)?.postMessage({
-          messageId,
-          success: true,
-          answer,
-        }, origin);
+        (e.source as Window)?.postMessage(
+          {
+            messageId,
+            success: true,
+            answer,
+          },
+          origin,
+        );
       } catch (err) {
-        (e.source as Window)?.postMessage({
-          messageId,
-          success: false,
-          answer: String(err),
-        }, origin);
+        (e.source as Window)?.postMessage(
+          {
+            messageId,
+            success: false,
+            answer: String(err),
+          },
+          origin,
+        );
       }
     }
   };
@@ -78,35 +88,27 @@ export async function makeCallAsTrickle(
   question: WebextAction,
 ): Promise<WebextActionResult> {
   try {
-    return await makeCall(
-      window.parent,
-      WEBEXT_ORIGIN,
-      question,
-    );
+    return await makeCall(window.parent, WEBEXT_ORIGIN, question);
   } catch (err) {
     console.error(`Error dispatching ${question.action} action`, err);
     return {
       success: false,
-    }
+    };
   }
 }
 
 export function receiveCallsAsWebext(
   handler: (question: WebextAction) => Promise<WebextActionResult>,
 ) {
-  receiveCalls(
-    TRICKLE_ORIGIN,
-    handler,
-  );
+  receiveCalls(TRICKLE_ORIGIN, handler);
 }
 
 export type WebextAction =
   | { action: 'GetStore' }
-  | { action: 'AddSite', origin: string }
+  | { action: 'AddSite'; origin: string };
 
 export interface WebextActionResult {
-  updatedStore?: DataStore,
-  success: boolean,
+  updatedStore?: DataStore;
+  success: boolean;
   // TODO add failure message
 }
-

@@ -1,1 +1,1 @@
-console.log("Background Trickle script! " + new Date().toLocaleTimeString());
+console.log('Background Trickle script! ' + new Date().toLocaleTimeString());

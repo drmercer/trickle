@@ -1,9 +1,9 @@
-import { setMockAddr } from "./httpmockv2";
-import { Logger } from "./log/logger";
-import { ModelData, TrickleModel } from "./model";
-import { UrgentData } from "./types/data";
-import { MainUi } from "./ui/main";
-import { MenuUi } from "./ui/menu";
+import { setMockAddr } from './httpmockv2';
+import { Logger } from './log/logger';
+import { ModelData, TrickleModel } from './model';
+import { UrgentData } from './types/data';
+import { MainUi } from './ui/main';
+import { MenuUi } from './ui/menu';
 
 /*
 
@@ -24,7 +24,7 @@ require("Storage").write("trickle.data.json", {
 
 */
 
-setMockAddr("9c:30:5b:49:f2:82"); // Dan's desktop
+setMockAddr('9c:30:5b:49:f2:82'); // Dan's desktop
 
 const mainUi = new MainUi();
 const logger: Logger = mainUi;
@@ -44,7 +44,7 @@ function update(data: ModelData) {
     // clean up old urgentData
     clearTimeout(urgentData.timeout);
     urgentData = undefined;
-    logger.log("Cleaned up old urgentData");
+    logger.log('Cleaned up old urgentData');
   }
   if (key && nextChange.at > Date.now() && key !== urgentData?.key) {
     // urgent task changed, schedule handler for urgent task
@@ -65,7 +65,7 @@ function update(data: ModelData) {
 }
 
 function delay(ms: number) {
-  return new Promise(res => setTimeout(res, ms));
+  return new Promise((res) => setTimeout(res, ms));
 }
 
 function urgentBuzz() {
@@ -75,7 +75,7 @@ function urgentBuzz() {
     .then(() => delay(200))
     .then(() => Bangle.buzz(500, 1))
     .then(() => delay(200))
-    .then(() => Bangle.buzz(500, 1))
+    .then(() => Bangle.buzz(500, 1));
 }
 
 // === Init ===
@@ -85,10 +85,10 @@ model.start();
 try {
   mainUi.on('openmenu', () => {
     menuUi.start();
-  })
+  });
   menuUi.on('closemenu', () => {
     mainUi.start();
-  })
+  });
 } catch (err) {
   logger.log('Failed to set event listeners ' + err);
 }

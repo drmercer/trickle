@@ -1,9 +1,19 @@
 import { useState, useCallback, useEffect } from 'react';
-import { DataStore, makeCallAsTrickle, WebextAction, WebextActionResult } from "../webext/shared";
+import {
+  DataStore,
+  makeCallAsTrickle,
+  WebextAction,
+  WebextActionResult,
+} from '../webext/shared';
 
-export type DispatchWebextAction = (action: WebextAction) => Promise<WebextActionResult>;
+export type DispatchWebextAction = (
+  action: WebextAction,
+) => Promise<WebextActionResult>;
 
-export function useWebextReducer(): [DataStore | undefined, DispatchWebextAction] {
+export function useWebextReducer(): [
+  DataStore | undefined,
+  DispatchWebextAction,
+] {
   const [store, setStore] = useState<DataStore | undefined>(undefined);
 
   const needToLoad = !store;

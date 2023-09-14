@@ -12,5 +12,5 @@ export default function FocusRoot() {
         </TaskStoreProvider>
       </LoggedInPage>
     </AppProviders>
-  )
+  );
 }

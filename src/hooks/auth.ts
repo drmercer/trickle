@@ -4,7 +4,13 @@ import { useCallback, useContext } from 'react';
 import { ConvexUserContext } from '../components/providers/AppProviders';
 
 export function useAuthState() {
-  const { user, isLoading: auth0IsLoading, loginWithRedirect, logout, ...rest } = useAuth0();
+  const {
+    user,
+    isLoading: auth0IsLoading,
+    loginWithRedirect,
+    logout,
+    ...rest
+  } = useAuth0();
   const { isAuthenticated, isLoading } = useConvexAuth();
   const convexUser = useContext(ConvexUserContext);
   const tokenIsSet = !!convexUser;
@@ -16,11 +22,17 @@ export function useAuthState() {
       logoutParams: {
         returnTo: window.location.href,
       },
-    })
+    });
   }, [logout]);
   return {
     isAuthed: isAuthenticated && tokenIsSet,
-    isLoading: auth0IsLoading ? 'Auth0 is loading' : isLoading ? 'Convex auth is loading' : (isAuthenticated && !tokenIsSet) ? 'Waiting for token' : false,
+    isLoading: auth0IsLoading
+      ? 'Auth0 is loading'
+      : isLoading
+      ? 'Convex auth is loading'
+      : isAuthenticated && !tokenIsSet
+      ? 'Waiting for token'
+      : false,
     logIn,
     auth0User: user,
     convexUser,
@@ -32,7 +44,9 @@ export function useAuthState() {
 export function useAuthedUser() {
   const { isAuthed, auth0User, convexUser, logOut } = useAuthState();
   if (!isAuthed) {
-    throw new Error('Cannot use useAuthedUser here! Need to ensure the user is logged in before rendering this component. Try wrapping this page in LoggedInPage');
+    throw new Error(
+      'Cannot use useAuthedUser here! Need to ensure the user is logged in before rendering this component. Try wrapping this page in LoggedInPage',
+    );
   }
   if (!auth0User) {
     throw new Error('Missing auth0User - wat');

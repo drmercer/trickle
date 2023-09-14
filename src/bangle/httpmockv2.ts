@@ -4,15 +4,15 @@
 // The "Android integration" Bangle app adds Bangle.http() for making HTTP requests via Gadgetbridge
 declare namespace Bangle {
   interface HttpOpts {
-    timeout?: number
-    id?: string
+    timeout?: number;
+    id?: string;
   }
   interface HttpResult {
-    t: "http"
-    resp: string
-    id: string
+    t: 'http';
+    resp: string;
+    id: string;
   }
-  function http(url: string, opts?: HttpOpts): Promise<HttpResult>
+  function http(url: string, opts?: HttpOpts): Promise<HttpResult>;
 }
 
 // actual module code:
@@ -25,18 +25,24 @@ const mocks: Record<string, string> = Object.create(null);
  */
 export function http(url: string, opts?: Bangle.HttpOpts) {
   if (!Bangle.http) {
-    console.log("WARNING: android integration is not installed! Mocking all http requests.");
+    console.log(
+      'WARNING: android integration is not installed! Mocking all http requests.',
+    );
   }
   if (isMocking()) {
-    const res = mocks[url] || "mocked";
-    return Promise.resolve({ t: "http", resp: res, id: opts && opts.id || "mocked" });
+    const res = mocks[url] || 'mocked';
+    return Promise.resolve({
+      t: 'http',
+      resp: res,
+      id: (opts && opts.id) || 'mocked',
+    });
   } else {
     return Bangle.http(url, opts);
   }
 }
 
 export function isMocking(): boolean {
-  const addr = NRF.getSecurityStatus().connected_addr || "";
+  const addr = NRF.getSecurityStatus().connected_addr || '';
   return !Bangle.http || (mock_addr && addr.includes(mock_addr));
 }
 

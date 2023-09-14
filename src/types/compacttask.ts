@@ -1,10 +1,10 @@
-import { Project, ProjectId } from "./project";
-import type { Task, TaskId } from "./task";
+import { Project, ProjectId } from './project';
+import type { Task, TaskId } from './task';
 
 export type CompactTasksByProject = {
   /** Note: '' is used for the projectId of tasks with no project */
-  [projectId: ProjectId]: CompactTask[]
-}
+  [projectId: ProjectId]: CompactTask[];
+};
 
 /** Excludes the project ID because that's already contained in the key in CompactTasksByProject */
 export type CompactTask = [
@@ -22,19 +22,27 @@ export function uncompactTask(c: CompactTask, projectId?: ProjectId): Task {
     _creationTime: 0, // total lie because we only use _creationTime for sorting, currently
     text: c[1],
     displayOrder: c[2] || null,
-    urgent: c[3] ? {
-      at: c[3],
-    } : undefined,
+    urgent: c[3]
+      ? {
+          at: c[3],
+        }
+      : undefined,
     instanceOfProject: c[4] || null,
     projectId: projectId || null,
     complete: undefined,
     special: null, // also a lie because Bangle doesn't need this info currently
-  }
+  };
 }
 
-export function compactTask(task: Task, displayOrderOverride?: number): CompactTask {
+export function compactTask(
+  task: Task,
+  displayOrderOverride?: number,
+): CompactTask {
   // only apply displayOrderOverride if task actually has a displayOrder
-  const displayOrder = task.displayOrder != null ? (displayOrderOverride ?? task.displayOrder) : null;
+  const displayOrder =
+    task.displayOrder != null
+      ? displayOrderOverride ?? task.displayOrder
+      : null;
   // convert "integer or null" to just "number" for compactness
   const safeDisplayOrder = displayOrder === 0 ? 0.1 : displayOrder;
   return [
@@ -43,7 +51,7 @@ export function compactTask(task: Task, displayOrderOverride?: number): CompactT
     safeDisplayOrder || 0,
     task.urgent?.at || 0,
     task.instanceOfProject || undefined,
-  ]
+  ];
 }
 
 /**
@@ -68,9 +76,9 @@ export function compactTasksByProject(
 
 export function uncompactTasksByProject(c: CompactTasksByProject): Task[] {
   const entries: [ProjectId, CompactTask[]][] = Object.entries(c);
-  const tasks: Task[] = []
+  const tasks: Task[] = [];
   for (const entry of entries) {
-    const uncompacted = entry[1].map(c => uncompactTask(c, entry[0]));
+    const uncompacted = entry[1].map((c) => uncompactTask(c, entry[0]));
     tasks.push.apply(tasks, uncompacted);
   }
   return tasks;
@@ -78,14 +86,11 @@ export function uncompactTasksByProject(c: CompactTasksByProject): Task[] {
 
 export type CompactProjectsByParent = {
   /** Note: '' is used for the parentProject of tasks with no project */
-  [parentProject: ProjectId]: CompactProject[]
-}
+  [parentProject: ProjectId]: CompactProject[];
+};
 
 /** Excludes the parent project ID because that's already contained in the key in CompactProjectsByParent */
-export type CompactProject = [
-  id: ProjectId,
-  title: string,
-]
+export type CompactProject = [id: ProjectId, title: string];
 
 export function compactProjects(projects: Project[]): CompactProjectsByParent {
   const result: CompactProjectsByParent = {};
@@ -93,7 +98,7 @@ export function compactProjects(projects: Project[]): CompactProjectsByParent {
     const key = p.parentProjectId || ('' as ProjectId);
     const deflated = compactProject(p);
     if (!result[key]) {
-      result[key] = []
+      result[key] = [];
     }
     result[key].push(deflated);
   }
@@ -101,23 +106,23 @@ export function compactProjects(projects: Project[]): CompactProjectsByParent {
 }
 
 export function compactProject(p: Project): CompactProject {
-  return [
-    p.id,
-    p.title,
-  ]
+  return [p.id, p.title];
 }
 
 export function uncompactProjects(c: CompactProjectsByParent): Project[] {
   const entries: [ProjectId, CompactProject[]][] = Object.entries(c);
   const result: Project[] = [];
   for (const entry of entries) {
-    const inflated = entry[1].map(p => uncompactProject(p, entry[0] || null));
+    const inflated = entry[1].map((p) => uncompactProject(p, entry[0] || null));
     result.push.apply(result, inflated);
   }
   return result;
 }
 
-export function uncompactProject(p: CompactProject, parent: ProjectId | null): Project {
+export function uncompactProject(
+  p: CompactProject,
+  parent: ProjectId | null,
+): Project {
   return {
     id: p[0],
     _creationTime: 0, // total lie because we probably don't need it

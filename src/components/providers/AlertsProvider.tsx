@@ -1,5 +1,12 @@
-import { createContext, ReactNode, useCallback, useContext, useEffect, useState } from "react";
-import { Alert, Alerts } from "../Alerts";
+import {
+  createContext,
+  ReactNode,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
+import { Alert, Alerts } from '../Alerts';
 
 export type ShowAlert = (message: string, kind?: Alert['kind']) => void;
 
@@ -13,27 +20,34 @@ const AlertLifespan = 3000;
 export const ErrorInfoId = 'errorInfo';
 
 export interface AlertsProviderProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 export function AlertsProvider({ children }: AlertsProviderProps) {
   const [alerts, setAlerts] = useState<Alert[]>([]);
 
-  const showAlert: ShowAlert = useCallback((message: string, kind: Alert['kind'] = 'error') => {
-    const timestamp = Date.now();
-    // Add the alert now
-    setAlerts(as => as.concat([{
-      kind,
-      timestamp,
-      message,
-    }]));
-    // Remove the alert after {AlertLifespan} millis, but not for error alerts
-    if (kind !== 'error') {
-      setTimeout(() => {
-        setAlerts(as => as.filter(a => a.timestamp !== timestamp));
-      }, AlertLifespan)
-    }
-  }, [setAlerts]);
+  const showAlert: ShowAlert = useCallback(
+    (message: string, kind: Alert['kind'] = 'error') => {
+      const timestamp = Date.now();
+      // Add the alert now
+      setAlerts((as) =>
+        as.concat([
+          {
+            kind,
+            timestamp,
+            message,
+          },
+        ]),
+      );
+      // Remove the alert after {AlertLifespan} millis, but not for error alerts
+      if (kind !== 'error') {
+        setTimeout(() => {
+          setAlerts((as) => as.filter((a) => a.timestamp !== timestamp));
+        }, AlertLifespan);
+      }
+    },
+    [setAlerts],
+  );
 
   // TODO move to a child provider?
   useEffect(() => {
@@ -47,18 +61,20 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
     return () => {
       window.removeEventListener('error', listener);
       window.removeEventListener('unhandledrejection', listener);
-    }
-  }, [showAlert])
+    };
+  }, [showAlert]);
 
   useEffect(() => {
     // Remove non-React error ID:
     document.getElementById(ErrorInfoId)?.remove();
   });
 
-  return <AlertsContext.Provider value={showAlert}>
-    {children}
-    <Alerts alerts={alerts} />
-  </AlertsContext.Provider>
+  return (
+    <AlertsContext.Provider value={showAlert}>
+      {children}
+      <Alerts alerts={alerts} />
+    </AlertsContext.Provider>
+  );
 }
 
 export function useShowAlert(): ShowAlert {

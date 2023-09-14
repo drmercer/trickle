@@ -1,18 +1,26 @@
-import { Project, ProjectId } from "../../types/project";
-import { isPlanned, isUnplanned, isUrgent, Task, TaskId, TasksStore, UrgentTask } from "../../types/task";
-import { groupBy, partition, toMap } from "../generic/array";
-import { sortByUrgentAt } from "./urgent";
+import { Project, ProjectId } from '../../types/project';
+import {
+  isPlanned,
+  isUnplanned,
+  isUrgent,
+  Task,
+  TaskId,
+  TasksStore,
+  UrgentTask,
+} from '../../types/task';
+import { groupBy, partition, toMap } from '../generic/array';
+import { sortByUrgentAt } from './urgent';
 
 export function byIdMap(open: Task[]): ReadonlyMap<TaskId, Task> {
-  return toMap(open, t => t._id);
+  return toMap(open, (t) => t._id);
 }
 
 export function byIdFn(open: Task[]): (t: TaskId) => Task {
-  return idMapToFn(byIdMap(open))
+  return idMapToFn(byIdMap(open));
 }
 
 export function byIdFnForStore(store: TasksStore): (t: TaskId) => Task {
-  return idMapToFn(store.byId)
+  return idMapToFn(store.byId);
 }
 
 function idMapToFn(map: ReadonlyMap<TaskId, Task>): (t: TaskId) => Task {
@@ -22,14 +30,13 @@ function idMapToFn(map: ReadonlyMap<TaskId, Task>): (t: TaskId) => Task {
       throw new Error(`Task with id '${tid}' does not exist!`);
     }
     return t;
-  }
+  };
 }
 
-export function byProjectMap(open: Task[]): ReadonlyMap<ProjectId | null, Task[]> {
-  return groupBy(
-    open,
-    (t) => t.projectId ?? null,
-  );
+export function byProjectMap(
+  open: Task[],
+): ReadonlyMap<ProjectId | null, Task[]> {
+  return groupBy(open, (t) => t.projectId ?? null);
 }
 
 export function byProjectFn(open: Task[]): (pid: ProjectId | null) => Task[] {
@@ -41,14 +48,17 @@ export function byProjectFn(open: Task[]): (pid: ProjectId | null) => Task[] {
  * TODO update TaskStore to use fns instead of maps
  */
 export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
-  const open = allTasks.filter(t => !t.complete);
+  const open = allTasks.filter((t) => !t.complete);
   const byId = byIdMap(open);
   const byProject = byProjectMap(open);
   const planned = open.filter(isPlanned);
   const unplanned = open.filter(isUnplanned);
   const scheduled = open.filter(isUrgent).sort(sortByUrgentAt);
 
-  const [scheduledUnplannedUnsorted, unscheduledUnplanned] = partition<UrgentTask, Task>(unplanned, isUrgent);
+  const [scheduledUnplannedUnsorted, unscheduledUnplanned] = partition<
+    UrgentTask,
+    Task
+  >(unplanned, isUrgent);
   const scheduledUnplanned = scheduledUnplannedUnsorted.sort(sortByUrgentAt);
 
   return {

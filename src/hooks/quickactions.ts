@@ -2,7 +2,10 @@ import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
 import { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
 
-export function useCompleteTask(task: Task | undefined | null, newComplete?: boolean) {
+export function useCompleteTask(
+  task: Task | undefined | null,
+  newComplete?: boolean,
+) {
   const updateTask = useTaskUpdateFor(task);
   const canComplete = !!task;
   if (!canComplete) {
@@ -18,7 +21,7 @@ export function useTaskPosition(task: Task, plannedList: Task[]) {
     isNext: plannedList[1] === task,
     isLast: plannedList[plannedList.length - 1] === task,
     isPlanned: plannedList.includes(task),
-  }
+  };
 }
 
 export function useQuickActions(task: Task, plannedList: PlannedTask[]) {
@@ -32,29 +35,38 @@ export function useQuickActions(task: Task, plannedList: PlannedTask[]) {
 
   return {
     doNow() {
-      updateTaskIndex(0)
+      updateTaskIndex(0);
     },
     doNext() {
-      updateTaskIndex(1)
+      updateTaskIndex(1);
     },
     doLater() {
-      updateTaskIndex(plannedList.length)
+      updateTaskIndex(plannedList.length);
     },
     prioritizeLater() {
-      updateTask({ displayOrder: null })
+      updateTask({ displayOrder: null });
     },
-  }
+  };
 }
 
-export function useAvailableQuickActions(task: Task, plannedList: PlannedTask[]) {
-  const { isCurrent, isNext, isLast, isPlanned } = useTaskPosition(task, plannedList);
-  const { doNow, doNext, doLater, prioritizeLater } = useQuickActions(task, plannedList);
+export function useAvailableQuickActions(
+  task: Task,
+  plannedList: PlannedTask[],
+) {
+  const { isCurrent, isNext, isLast, isPlanned } = useTaskPosition(
+    task,
+    plannedList,
+  );
+  const { doNow, doNext, doLater, prioritizeLater } = useQuickActions(
+    task,
+    plannedList,
+  );
 
   return {
     doNow: !isCurrent ? doNow : undefined,
-    doNext: (!isCurrent && !isNext && plannedList.length) ? doNext : undefined,
-    postpone: (isCurrent && plannedList.length > 1) ? doNext : undefined,
+    doNext: !isCurrent && !isNext && plannedList.length ? doNext : undefined,
+    postpone: isCurrent && plannedList.length > 1 ? doNext : undefined,
     doLater: !isPlanned ? doLater : undefined,
-    prioritizeLater: (isPlanned) ? prioritizeLater : undefined,
-  }
+    prioritizeLater: isPlanned ? prioritizeLater : undefined,
+  };
 }

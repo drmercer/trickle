@@ -3,7 +3,12 @@ import { api } from '../../../convex/_generated/api';
 import { apiHandler } from '../../backend/apihandler';
 import { stripLink } from '../../fn/task/link';
 import { tasksStore } from '../../fn/task/store';
-import { compactProjects, CompactProjectsByParent, compactTasksByProject, CompactTasksByProject } from '../../types/compacttask';
+import {
+  compactProjects,
+  CompactProjectsByParent,
+  compactTasksByProject,
+  CompactTasksByProject,
+} from '../../types/compacttask';
 import { isPlanned, isUrgent, TaskId } from '../../types/task';
 import { headIfArray } from '../../fn/generic/array';
 import { isTruthy } from '../../utils/guards';
@@ -19,52 +24,55 @@ curl -i 'http://localhost:3000/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID
 */
 
 export interface BangleData {
-  t: CompactTasksByProject
-  p: CompactProjectsByParent
+  t: CompactTasksByProject;
+  p: CompactProjectsByParent;
 }
 
 export const prerender = false;
 
-export const get: APIRoute = apiHandler<{}, BangleData>(async ({ apiKey, url }) => {
-  const convex = new ConvexHttpClient(import.meta.env.PUBLIC_CONVEX_URL!);
+export const get: APIRoute = apiHandler<{}, BangleData>(
+  async ({ apiKey, url }) => {
+    const convex = new ConvexHttpClient(import.meta.env.PUBLIC_CONVEX_URL!);
 
-  const commands: string[][] | undefined = headIfArray(url.searchParams.get('c'))
-    ?.split(',')
-    .map(s => s.split(':'));
-  if (commands) {
-    const completed: TaskId[] = commands
-      .map(([c, id]) => c === 'd' && id as TaskId)
-      .filter(isTruthy)
+    const commands: string[][] | undefined = headIfArray(
+      url.searchParams.get('c'),
+    )
+      ?.split(',')
+      .map((s) => s.split(':'));
+    if (commands) {
+      const completed: TaskId[] = commands
+        .map(([c, id]) => c === 'd' && (id as TaskId))
+        .filter(isTruthy);
 
-    await convex.mutation(api.task.update.default, {
+      await convex.mutation(api.task.update.default, {
+        apiKey,
+        updates: completed.map((id) => ({
+          _id: id,
+          complete: true,
+        })),
+      });
+    }
+
+    const [tasks, projects] = await convex.query(api.task.list.default, {
       apiKey,
-      updates: completed.map(id => ({
-        _id: id,
-        complete: true,
-      })),
     });
-  }
+    const cleanTasks = tasks
+      .filter((t) => isPlanned(t) || isUrgent(t))
+      .map((t) => ({
+        ...t,
+        // strip links on server, for security and for smaller payload (since Bangle can't use them anyway)
+        text: stripLink(t.text),
+      }));
 
-  const [tasks, projects] = await convex.query(
-    api.task.list.default,
-    { apiKey },
-  );
-  const cleanTasks = tasks
-    .filter(t => isPlanned(t) || isUrgent(t))
-    .map(t => ({
-      ...t,
-      // strip links on server, for security and for smaller payload (since Bangle can't use them anyway)
-      text: stripLink(t.text),
-    }))
-
-  const taskStore = tasksStore(cleanTasks, projects);
-  const t: CompactTasksByProject = compactTasksByProject(taskStore.byProject);
-  const p: CompactProjectsByParent = compactProjects(projects);
-  const data: BangleData = {
-    t,
-    p,
-  };
-  return {
-    data,
-  };
-});
+    const taskStore = tasksStore(cleanTasks, projects);
+    const t: CompactTasksByProject = compactTasksByProject(taskStore.byProject);
+    const p: CompactProjectsByParent = compactProjects(projects);
+    const data: BangleData = {
+      t,
+      p,
+    };
+    return {
+      data,
+    };
+  },
+);

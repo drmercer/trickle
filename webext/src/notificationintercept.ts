@@ -1,4 +1,4 @@
-type NotificationI = typeof window['Notification'];
+type NotificationI = (typeof window)['Notification'];
 
 window.Notification = ((OrigNotification: NotificationI): NotificationI => {
   console.log('[Trickle] Intercepting notifications!');
@@ -34,11 +34,10 @@ window.Notification = ((OrigNotification: NotificationI): NotificationI => {
 
     readonly body: string = this.options?.body ?? '';
     readonly data: any = this.options?.data;
-    readonly dir: NotificationDirection = this.options?.dir ?? "auto";
+    readonly dir: NotificationDirection = this.options?.dir ?? 'auto';
     readonly icon: string = this.options?.icon ?? '';
     readonly lang: string = this.options?.lang ?? '';
     readonly tag: string = this.options?.tag ?? '';
-
 
     public onclick: ((this: Notification, ev: Event) => any) | null = null;
     public onclose: ((this: Notification, ev: Event) => any) | null = null;
@@ -52,15 +51,30 @@ window.Notification = ((OrigNotification: NotificationI): NotificationI => {
       });
     }
 
-    addEventListener<K extends keyof NotificationEventMap>(type: K, listener: (this: Notification, ev: NotificationEventMap[K]) => any, options?: boolean | AddEventListenerOptions): void
-    addEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | AddEventListenerOptions): void {
+    addEventListener<K extends keyof NotificationEventMap>(
+      type: K,
+      listener: (this: Notification, ev: NotificationEventMap[K]) => any,
+      options?: boolean | AddEventListenerOptions,
+    ): void;
+    addEventListener(
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: boolean | AddEventListenerOptions,
+    ): void {
       super.addEventListener(type, listener, options);
     }
 
-    removeEventListener<K extends keyof NotificationEventMap>(type: K, listener: (this: Notification, ev: NotificationEventMap[K]) => any, options?: boolean | EventListenerOptions): void;
-    removeEventListener(type: string, listener: EventListenerOrEventListenerObject, options?: boolean | EventListenerOptions): void {
+    removeEventListener<K extends keyof NotificationEventMap>(
+      type: K,
+      listener: (this: Notification, ev: NotificationEventMap[K]) => any,
+      options?: boolean | EventListenerOptions,
+    ): void;
+    removeEventListener(
+      type: string,
+      listener: EventListenerOrEventListenerObject,
+      options?: boolean | EventListenerOptions,
+    ): void {
       super.addEventListener(type, listener, options);
     }
-  }
-})(window.Notification)
-
+  };
+})(window.Notification);

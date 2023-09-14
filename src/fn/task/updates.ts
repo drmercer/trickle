@@ -1,10 +1,10 @@
-import { Task, TaskUpdate, applyUpdates } from "../../types/task";
+import { Task, TaskUpdate, applyUpdates } from '../../types/task';
 
 export function getSafeUpdates(
   open: Task[],
   f: (open: Task[]) => TaskUpdate[],
 ): TaskUpdate[] {
-  return getSafeUpdatesPlus<TaskUpdate[]>(open, f, x => x);
+  return getSafeUpdatesPlus<TaskUpdate[]>(open, f, (x) => x);
 }
 
 export function getSafeUpdatesPlus<R>(
@@ -24,8 +24,10 @@ export function getSafeUpdatesPlus<R>(
       open,
       updates,
       repeatedCallResultUpdates,
-    })
-    throw new Error('Failed invariant: safe updates should produce no updates on a repeat call');
+    });
+    throw new Error(
+      'Failed invariant: safe updates should produce no updates on a repeat call',
+    );
   }
 
   return result;

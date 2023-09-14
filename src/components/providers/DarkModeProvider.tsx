@@ -2,7 +2,7 @@ import { ReactNode, useEffect } from 'react';
 import s from './DarkModeProvider.module.css';
 
 export interface DarkModeProviderProps {
-  children: ReactNode
+  children: ReactNode;
 }
 
 /**
@@ -13,9 +13,7 @@ export function DarkModeProvider({ children }: DarkModeProviderProps) {
     document.documentElement.classList.add(s.DarkModeProvider);
     return () => {
       document.documentElement.classList.remove(s.DarkModeProvider);
-    }
+    };
   }, []);
-  return <>
-    {children}
-  </>
+  return <>{children}</>;
 }

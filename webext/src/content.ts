@@ -1,10 +1,10 @@
-console.log("Content Trickle script! " + new Date())
+console.log('Content Trickle script! ' + new Date());
 
 window.onmessage = (e) => {
   if (String(e.data.type).startsWith('FakeNotification')) {
-    console.log("INTERCEPTED EVENT:", e.data);
+    console.log('INTERCEPTED EVENT:', e.data);
   }
-}
+};
 
 const iframe = document.createElement('iframe');
 iframe.style.border = 'none';

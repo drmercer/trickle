@@ -1,4 +1,4 @@
-import { useEffect } from "react";
+import { useEffect } from 'react';
 
 export function useHotkey(key: string, f: () => void) {
   useEffect(() => {
@@ -16,5 +16,5 @@ export function useHotkey(key: string, f: () => void) {
     }
     document.body.addEventListener('keydown', listener);
     return () => document.body.removeEventListener('keydown', listener);
-  }, [key, f])
+  }, [key, f]);
 }

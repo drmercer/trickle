@@ -1,6 +1,6 @@
-import { LoggedInPage } from "../layouts/LoggedInPage";
-import { AppProviders } from "../providers/AppProviders";
-import { ConnectionsPage } from "./ConnectionsPage";
+import { LoggedInPage } from '../layouts/LoggedInPage';
+import { AppProviders } from '../providers/AppProviders';
+import { ConnectionsPage } from './ConnectionsPage';
 
 export default function ConnectionsIndex() {
   return (
@@ -9,5 +9,5 @@ export default function ConnectionsIndex() {
         <ConnectionsPage />
       </LoggedInPage>
     </AppProviders>
-  )
+  );
 }

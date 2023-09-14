@@ -1,4 +1,4 @@
-import { HTMLAttributes } from "react";
+import { HTMLAttributes } from 'react';
 import s from './Icon.module.css';
 
 // See base.astro where this font is included
@@ -11,9 +11,16 @@ export enum IconName {
 }
 
 export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
-  name: IconName
+  name: IconName;
 }
 
 export function Icon({ name, className = '', ...props }: IconProps) {
-  return <span {...props} className={s.Icon + " material-symbols-outlined " + className}>{name}</span>
+  return (
+    <span
+      {...props}
+      className={s.Icon + ' material-symbols-outlined ' + className}
+    >
+      {name}
+    </span>
+  );
 }

@@ -1,5 +1,5 @@
-import { ProjectId } from "../../types/project";
-import { isPlanned, Task, TaskId, TasksStore } from "../../types/task";
+import { ProjectId } from '../../types/project';
+import { isPlanned, Task, TaskId, TasksStore } from '../../types/task';
 
 /**
  * See doable.md
@@ -35,9 +35,12 @@ export function activeTaskAncestry(
     const firstDescendant = byProject(project || null).find(canBeActive);
     // check if we've already seen this, to avoid circular deps (TODO make circular tasks impossible)
     if (!firstDescendant || seen.includes(firstDescendant)) {
-      return []
+      return [];
     } else {
-      const rest = getFirstDescendants(firstDescendant._id, [...seen, firstDescendant]);
+      const rest = getFirstDescendants(firstDescendant._id, [
+        ...seen,
+        firstDescendant,
+      ]);
       // practically equivalent to [firstDescendant, ...rest]
       rest.unshift(firstDescendant);
       return rest;
@@ -49,13 +52,13 @@ export function activeTaskAncestry(
 export function activeTaskAncestryForStore(store: TasksStore) {
   const { byId, byProject } = store;
   const ancestry = activeTaskAncestry(
-    tid => byId.get(tid)!,
-    p => byProject.get(p) ?? [],
+    (tid) => byId.get(tid)!,
+    (p) => byProject.get(p) ?? [],
   );
   const headTask = ancestry[ancestry.length - 1];
 
   return {
     headTask,
     ancestry,
-  }
+  };
 }

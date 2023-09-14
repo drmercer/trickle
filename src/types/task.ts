@@ -125,13 +125,10 @@ export function applyUpdatesWithoutSorting(
   currentList: Task[],
   updates: TaskUpdate[],
 ) {
-  return currentList.map((t) => {
-    const update = updates.find((u) => u._id === t._id);
-    return !update
-      ? t
-      : {
-          ...t,
-          ...update,
-        };
+  return currentList.map((t): Task => {
+    // apply all updates (don't assume there's at most one update for each task)
+    return updates
+      .filter((u) => u._id === t._id)
+      .reduce<Task>((t, u) => ({ ...t, ...u }), t);
   });
 }

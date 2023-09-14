@@ -181,6 +181,9 @@ describe('getDueAutomaticUpdates', () => {
       {
         _id: urgentId,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
+      },
+      {
+        _id: urgentId,
         urgent: {
           at: now,
           appliedAt: now,
@@ -220,6 +223,9 @@ describe('getDueAutomaticUpdates', () => {
       {
         _id: urgentId,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
+      },
+      {
+        _id: urgentId,
         urgent: {
           at: now,
           appliedAt: now,
@@ -265,16 +271,22 @@ describe('getDueAutomaticUpdates', () => {
       {
         _id: urgentId2,
         displayOrder: -1023, // should be anything less than 1 (the 0th task's displayOrder)
-        urgent: {
-          at: earlier,
-          appliedAt: now,
-        },
       },
       {
         _id: urgentId1,
         displayOrder: -2047, // should be anything less than the next displayOrder
+      },
+      {
+        _id: urgentId1,
         urgent: {
           at: now,
+          appliedAt: now,
+        },
+      },
+      {
+        _id: urgentId2,
+        urgent: {
+          at: earlier,
           appliedAt: now,
         },
       },

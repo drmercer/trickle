@@ -5,7 +5,6 @@ import {
   TaskUpdate,
   UrgentTask,
 } from '../../types/task';
-import { isTruthy } from '../../utils/guards';
 import { moveTasksToTop } from './plan';
 import { getSafeUpdates } from './updates';
 
@@ -60,7 +59,7 @@ export function getDueUrgentUpdates(
 ): TaskUpdate[] {
   const isAlreadyUrgent = isUrgentNow(currentTime);
   // move all overdue urgent tasks to the top, but in reverse order - see docs/urgent.md
-  const urgentTasks = open
+  const urgentTasks: UrgentTask[] = open
     .filter(isUrgent)
     .filter(isAlreadyUrgent)
     .filter((t) => {
@@ -74,22 +73,17 @@ export function getDueUrgentUpdates(
     return [];
   }
 
-  const updates = moveTasksToTop(open.filter(isPlanned), urgentTasks)
-    .map((u) => {
-      const t = urgentTasks.find((t) => t._id === u._id);
-      if (!t) {
-        // should never happen, but we don't bail out here so that the user still gets reminded in this case
-        console.error('Failed to find task for update!!', u);
-      }
-      return {
-        ...u,
-        urgent: t?.urgent && {
-          ...t.urgent,
-          appliedAt: currentTime,
-        },
-      };
-    })
-    .filter(isTruthy);
+  const moveUpdates = moveTasksToTop(open.filter(isPlanned), urgentTasks);
+  const appliedAtUpdates = urgentTasks.map(
+    (t): TaskUpdate => ({
+      _id: t._id,
+      urgent: {
+        ...t.urgent,
+        appliedAt: currentTime,
+      },
+    }),
+  );
+  const updates = moveUpdates.concat(appliedAtUpdates);
   // include future schedule types here
   return updates;
 }

@@ -27,8 +27,8 @@ export function useCombinedEnableFns(
           console.warn('Caught err calling enableFn', err, enableFn);
         }
       }
-      // eslint-disable-next-line react-hooks/exhaustive-deps
     },
+    // eslint-disable-next-line react-hooks/exhaustive-deps
     [...enableFns],
   );
 }

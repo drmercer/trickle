@@ -4,13 +4,12 @@ import { getSafeUpdates } from './updates';
 
 /**
  * Moves the given tasks to the top of the given plan, but only if they're not already there
+ *
+ * TODO make this fail if any moveToTop task is not in open (or getSafeUpdates will definitely throw)
  */
-export function moveTasksToTop(
-  plan: PlannedTask[],
-  moveToTop: Task[],
-): TaskUpdate[] {
-  return getSafeUpdates(plan, (plan) =>
-    _moveTasksToTop(plan.filter(isPlanned), moveToTop),
+export function moveTasksToTop(open: Task[], moveToTop: Task[]): TaskUpdate[] {
+  return getSafeUpdates(open, (open) =>
+    _moveTasksToTop(open.filter(isPlanned), moveToTop),
   );
 }
 

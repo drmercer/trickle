@@ -73,7 +73,7 @@ export function getDueUrgentUpdates(
     return [];
   }
 
-  const moveUpdates = moveTasksToTop(open.filter(isPlanned), urgentTasks);
+  const moveUpdates = moveTasksToTop(open, urgentTasks);
   const appliedAtUpdates = urgentTasks.map(
     (t): TaskUpdate => ({
       _id: t._id,

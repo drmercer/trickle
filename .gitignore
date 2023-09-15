@@ -5,6 +5,10 @@ dist/
 
 # Bangle esbuild
 bin/
+src/bangle/types/*.d.ts
+
+# Webext
+webext/**/*.js
 
 # Convex
 convex/_generated/

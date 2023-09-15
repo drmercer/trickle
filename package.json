@@ -12,7 +12,7 @@
     "build": "astro build",
     "start": "yarn dev",
     "lint": "eslint --fix \"**/*.{js,ts,jsx,tsx,astro}\"",
-    "lint:check": "eslint --max-warnings=0 \"src/**/*.{js,ts,jsx,tsx,astro}\"",
+    "lint:check": "eslint --ignore-path .gitignore --max-warnings=0 \"src/**/*.{js,ts,jsx,tsx,astro}\"",
     "maybe-deploy": "[ $VERCEL_ENV != 'production' ] || yarn convex deploy",
     "test": "jest",
     "typecheck": "yarn convex codegen && yarn tsc --noEmit",

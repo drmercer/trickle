@@ -13,3 +13,5 @@ fetch_file() {
 
 fetch_file main.d.ts
 fetch_file other.d.ts
+
+echo "Done fetching bangle types"

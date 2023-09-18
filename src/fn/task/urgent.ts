@@ -81,6 +81,11 @@ export function getDueUrgentUpdates(
         ...t.urgent,
         appliedAt: currentTime,
       },
+      // Allow snooze to end
+      doable: t.doable && {
+        ...t.doable,
+        appliedAt: currentTime,
+      },
     }),
   );
   const updates = moveUpdates.concat(appliedAtUpdates);

@@ -40,4 +40,8 @@ a {
   --color-appbar-text: white;
 }
 
+* {
+  accent-color: var(--color-accent);
+}
+
 /* Dark mode colors are in DarkModeProvider.module.css */

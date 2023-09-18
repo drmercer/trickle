@@ -22,7 +22,7 @@ import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
 import { Button } from '../ui/Button';
 import { useCompleteTask } from '../../hooks/quickactions';
-import { ReactNode, useState } from 'react';
+import { ReactNode, useEffect, useState } from 'react';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { createPortal } from 'react-dom';
@@ -49,6 +49,14 @@ function FocusTaskCard({
   const [headTaskText, link] = taskLink(headTask.text);
   const [snoozeVisible, setSnoozeVisible] = useState(false);
   const [snoozeUntil, setSnoozeUntil] = useState('');
+  const [interruptDoable, setInterruptDoable] = useState(false);
+
+  const headTaskIsUrgent = isUrgentNow(now)(headTask);
+
+  // TODO extract snooze UI into a subcomponent that stores the interruptDoable state
+  useEffect(() => {
+    setInterruptDoable(headTaskIsUrgent);
+  }, [headTaskIsUrgent]);
 
   async function submitDoable() {
     const doable = snoozeUntil && parseUserDate(snoozeUntil);
@@ -57,11 +65,13 @@ function FocusTaskCard({
       return;
     }
     try {
+      const doableTiming = {
+        at: doable.getTime(),
+      };
       await updateTask({
         _id: headTask._id,
-        doable: {
-          at: doable.getTime(),
-        },
+        doable: doableTiming,
+        urgent: interruptDoable ? doableTiming : headTask.urgent,
       });
     } catch (err) {
       console.error('Failed to update activity', err);
@@ -83,7 +93,7 @@ function FocusTaskCard({
           <TaskText>{headTaskText}</TaskText>
         </a>
       </div>
-      {isUrgentNow(now)(headTask) && (
+      {headTaskIsUrgent && (
         <p className={s.urgent}>
           Urgent as of{' '}
           {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
@@ -114,6 +124,16 @@ function FocusTaskCard({
             value={snoozeUntil}
             onChange={(e) => setSnoozeUntil(e.currentTarget.value)}
           />
+          <div>
+            <label>
+              <input
+                type="checkbox"
+                checked={interruptDoable}
+                onChange={() => setInterruptDoable((x) => !x)}
+              />{' '}
+              Interrupt me
+            </label>
+          </div>
           <div>
             <Button onClick={submitDoable}>Save</Button>
           </div>

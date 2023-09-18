@@ -13,9 +13,6 @@ export function canBeActive(t: Task) {
   } else if (t.doable.appliedAt && t.doable.at <= t.doable.appliedAt) {
     // means the active task has changed since this task became doable
     return true;
-  } else if (t.urgent?.appliedAt && t.doable.at > t.urgent.appliedAt) {
-    // means the active task is "not doable" but is urgent, so we override the non-doable state
-    return true;
   } else {
     return false;
   }

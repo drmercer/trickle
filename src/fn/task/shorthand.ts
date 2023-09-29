@@ -1,18 +1,19 @@
 import { Project } from '../../types/project';
-import { TasksStore } from '../../types/task';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
 import { findTruthy } from '../generic/array';
-import { recordEntries } from '../generic/object';
 
 export enum OptionKind {
   UrgentAt = 'urgent',
   InstanceOfProject = 'work',
 }
 
-export const OptionLabels: Readonly<Record<OptionKind, string>> = {
-  [OptionKind.UrgentAt]: 'Urgent at...',
-  [OptionKind.InstanceOfProject]: 'Do project...',
-};
+export const OptionLabels: readonly [OptionKind, string][] = [
+  // Add new options at the bottom, so we don't break user's workflows
+  [OptionKind.UrgentAt, 'urgent'],
+  [OptionKind.UrgentAt, 'at'],
+  [OptionKind.InstanceOfProject, 'project'],
+  // Add new options HERE (at the bottom), so we don't break user's workflows
+];
 
 export function parsedOptionLabel(o: ParsedOption): string {
   const p = o.parsed;
@@ -50,8 +51,9 @@ export interface ParsedOption {
 
 function matchText<K>(
   text: string,
-  labels: [kind: K, label: string][],
+  labels: readonly [kind: K, label: string][],
 ): K | undefined {
+  // the labels might be option labels (Trickle-defined), project labels (user-defined), etc. so we need to normalize them
   const labelsList: [kind: K, label: string][] = labels.map(([kind, l]) => [
     kind,
     l.replace(/\W/g, '').toLocaleLowerCase(),
@@ -62,21 +64,11 @@ function matchText<K>(
     return undefined;
   }
 
-  for (const [kind, label] of labelsList) {
-    // exact match
-    if (label === lowerText) {
-      return kind;
-    }
-  }
+  // We used to do an exact match and partial match as well, but now we just rely on prefixes and make sure not to add conflicting labels before existing labels.
+  // This makes it so that shorthands keep the same behavior even when we add new options.
   for (const [kind, label] of labelsList) {
     // prefix match
     if (label.startsWith(lowerText)) {
-      return kind;
-    }
-  }
-  for (const [kind, label] of labelsList) {
-    // partial match
-    if (label.includes(lowerText)) {
       return kind;
     }
   }
@@ -84,10 +76,13 @@ function matchText<K>(
 }
 
 function matchKeyword(keyword: string): OptionKind | undefined {
-  return matchText(keyword, recordEntries(OptionLabels));
+  return matchText(keyword, OptionLabels);
 }
 
-export function parseUserText(text: string, { projects }: TasksStore) {
+export function parseUserText(
+  text: string,
+  { projects }: { projects: Project[] },
+) {
   const [rawTaskText, ...rawOptions] = text.split(/(?: |^)!/);
 
   const parsedOptions: ParsedOption[] = [];

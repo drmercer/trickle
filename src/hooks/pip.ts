@@ -281,6 +281,14 @@ export function usePipMode(
   useEffect(() => {
     const ctx = ref.current.ctx;
     if (!ctx) {
+      // Document PIP
+      if (text) {
+        if (pipWindow) {
+          pipWindow.document.title = text;
+        }
+      } else {
+        startPip(false);
+      }
       return;
     }
 
@@ -289,9 +297,6 @@ export function usePipMode(
     if (text) {
       ref.current.text = text;
       drawText(ref.current);
-      if (pipWindow) {
-        pipWindow.document.title = text;
-      }
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: text,

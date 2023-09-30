@@ -239,6 +239,11 @@ export function usePipMode(
               console.warn('Failed to start domPIP mode', err),
             );
         } else if (!enabled && pipWindow) {
+          try {
+            pipWindow.close();
+          } catch (err) {
+            console.warn('Failed to close domPIP window', err);
+          }
           setPipWindow(undefined);
           setActive(false);
         }
@@ -284,6 +289,9 @@ export function usePipMode(
     if (text) {
       ref.current.text = text;
       drawText(ref.current);
+      if (pipWindow) {
+        pipWindow.document.title = text;
+      }
       try {
         navigator.mediaSession.metadata = new MediaMetadata({
           title: text,
@@ -296,7 +304,7 @@ export function usePipMode(
     } else {
       startPip(false);
     }
-  }, [projectName, startPip, text]);
+  }, [projectName, startPip, text, pipWindow]);
 
   return {
     startPip,

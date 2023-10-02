@@ -15,6 +15,7 @@ import { Project } from '../../types/project';
 import { TrickleAuthParams } from '../../../convex/util/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
+import { getMutationTriggeredUpdates } from '../../fn/task/doable';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
@@ -103,12 +104,19 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
       }
     },
   );
+  const open: Task[] | undefined = useTaskList()?.[0];
   return useWithSavingState(
     useCallback(
       (updates: TaskUpdate[]) => {
-        return mutation({ updates });
+        const dueUpdates = getMutationTriggeredUpdates(
+          open ?? [],
+          updates,
+          Date.now(),
+        );
+        const fullUpdates = updates.concat(dueUpdates);
+        return mutation({ updates: fullUpdates });
       },
-      [mutation],
+      [mutation, open],
     ),
   );
 }

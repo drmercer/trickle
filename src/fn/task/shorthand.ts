@@ -43,6 +43,7 @@ export interface ParsedOption {
   rawText: string;
   keyword: string;
   rest: string;
+  kind?: OptionKind;
   valid: boolean;
   parsed?:
     | { kind: OptionKind.UrgentAt; urgentAt?: number }
@@ -103,6 +104,7 @@ export function parseUserText(
       const time = parseUserDate(rest)?.getTime();
       parsedOptions.push({
         ...deets,
+        kind,
         valid: !!time,
         parsed: {
           kind,
@@ -117,6 +119,7 @@ export function parseUserText(
       );
       parsedOptions.push({
         ...deets,
+        kind,
         valid: !!project,
         parsed: {
           kind,

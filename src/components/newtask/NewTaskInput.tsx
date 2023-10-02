@@ -83,12 +83,19 @@ export function NewTaskInput({
       />
       <div ref={rootRef}>
         {(showSuggestions || newTaskText || isFocused) && (
-          <div>
+          <div className={s.suggestions}>
             {/* Double div because autoAnimate doesn't like directly-nested containers */}
             <div ref={optionsRef}>
-              {parsedOptions.map((o, i) => (
-                <div key={o.keyword + i}>{parsedOptionLabel(o)}</div>
-              ))}
+              {parsedOptions
+                .filter((o) => !!o.kind)
+                .map((o, i) => (
+                  <span
+                    className={classList(s.suggestion, o.valid && s.applied)}
+                    key={(o.kind ?? o.keyword) + i + o.valid}
+                  >
+                    {parsedOptionLabel(o)}
+                  </span>
+                ))}
             </div>
           </div>
         )}

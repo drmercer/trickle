@@ -1,4 +1,4 @@
-// eslint-disable-next-line import/no-anonymous-default-export
+// eslint-dis [disabled lol]  able-next-line import/no-anonymous-default-export
 export default {
   providers: [
     // TODO move application ID to env variables

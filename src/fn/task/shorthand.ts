@@ -15,6 +15,14 @@ export const OptionLabels: readonly [OptionKind, string][] = [
   // Add new options HERE (at the bottom), so we don't break user's workflows
 ];
 
+export const OptionSuggestions = [
+  { kind: OptionKind.UrgentAt, text: '"!urgent" to set a due time' },
+  {
+    kind: OptionKind.InstanceOfProject,
+    text: '"!project" to work on a project',
+  },
+];
+
 export function parsedOptionLabel(o: ParsedOption): string {
   const p = o.parsed;
   if (p) {
@@ -152,9 +160,14 @@ export function parseUserText(
     undefined;
   const allValid = !!taskText && parsedOptions.every((o) => o.valid);
 
+  const suggestions = OptionSuggestions.filter(
+    (s) => !parsedOptions.find((o) => o.kind == s.kind),
+  );
+
   return {
     taskText,
     parsedOptions,
+    suggestions,
     urgentAt,
     instanceOfProject,
     allValid,

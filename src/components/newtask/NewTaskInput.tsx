@@ -24,7 +24,7 @@ export function NewTaskInput({
   const [isFocused, setFocused] = useState(false);
   const taskStore = useTaskStore();
 
-  const { taskText, parsedOptions, instanceOfProject, urgentAt } =
+  const { taskText, parsedOptions, suggestions, instanceOfProject, urgentAt } =
     parseUserText(newTaskText, taskStore);
 
   const [rootRef] = useAutoAnimate();
@@ -96,6 +96,11 @@ export function NewTaskInput({
                     {parsedOptionLabel(o)}
                   </span>
                 ))}
+              {suggestions.map((suggestion) => (
+                <span className={s.suggestion} key={'s_' + suggestion.kind}>
+                  {suggestion.text}
+                </span>
+              ))}
             </div>
           </div>
         )}

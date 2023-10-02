@@ -1,7 +1,15 @@
-import { Project, ProjectId } from '../../types/project';
+import { Project } from '../../types/project';
 import { tempNiceId } from '../../utils/niceid';
 import { parseUserDate } from '../../utils/userdate';
-import { OptionKind, ParsedOption, parseUserText } from './shorthand';
+import {
+  OptionKind,
+  OptionSuggestions,
+  ParsedOption,
+  parseUserText,
+} from './shorthand';
+
+const UrgentSuggestion = OptionSuggestions[0];
+const ProjectSuggestion = OptionSuggestions[1];
 
 describe('parseUserText', () => {
   it('should parse text without any options', () => {
@@ -9,6 +17,7 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Foo',
       parsedOptions: [],
+      suggestions: OptionSuggestions,
       urgentAt: undefined,
       instanceOfProject: undefined,
       allValid: true,
@@ -28,6 +37,7 @@ describe('parseUserText', () => {
         keyword: 'u',
         rawText: 'u 10am',
         rest: '10am',
+        kind: OptionKind.UrgentAt,
         valid: true,
         parsed: {
           kind: OptionKind.UrgentAt,
@@ -38,6 +48,7 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Foo',
       parsedOptions: expectedParsedOptions,
+      suggestions: [ProjectSuggestion],
       urgentAt: urgentAt,
       instanceOfProject: undefined,
       allValid: true,
@@ -62,6 +73,7 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
+        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -72,6 +84,7 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Foo',
       parsedOptions: expectedParsedOptions,
+      suggestions: [UrgentSuggestion],
       urgentAt: undefined,
       instanceOfProject: projects[0],
       allValid: true,
@@ -96,6 +109,7 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
+        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -106,6 +120,7 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Bagels', // should use project title as task text
       parsedOptions: expectedParsedOptions,
+      suggestions: [UrgentSuggestion],
       urgentAt: undefined,
       instanceOfProject: projects[0],
       allValid: true,
@@ -134,6 +149,7 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
+        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -144,6 +160,7 @@ describe('parseUserText', () => {
         keyword: 'u',
         rawText: 'u 10am',
         rest: '10am',
+        kind: OptionKind.UrgentAt,
         valid: true,
         parsed: {
           kind: OptionKind.UrgentAt,
@@ -154,6 +171,7 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Bagels', // should use project title as task text
       parsedOptions: expectedParsedOptions,
+      suggestions: [],
       urgentAt: urgentAt,
       instanceOfProject: projects[0],
       allValid: true,

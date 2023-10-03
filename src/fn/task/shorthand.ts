@@ -1,4 +1,5 @@
 import { Project } from '../../types/project';
+import { assertNever } from '../../utils/assert';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
 import { findTruthy } from '../generic/array';
 
@@ -24,38 +25,40 @@ export const OptionSuggestions = [
 ];
 
 export function parsedOptionLabel(o: ParsedOption): string {
-  const p = o.parsed;
+  const p: ParsedOptionValue | undefined = o.parsed;
   if (p) {
-    if (p.kind === OptionKind.InstanceOfProject) {
-      if (p.project) {
-        return `Do project "${p.project.title}"`;
-      } else {
-        return 'What project are you going to do?';
-      }
-    } else if (p.kind === OptionKind.UrgentAt) {
-      if (p.urgentAt) {
-        return `Urgent at ${stringifyUserDateTime(p.urgentAt)}`;
-      } else {
-        return 'When is this activity urgent?';
-      }
-    } else {
-      console.error('Unrecognized option kind!', p);
-      return 'Unknown :(';
+    switch (p.kind) {
+      case OptionKind.InstanceOfProject:
+        if (p.project) {
+          return `Do project "${p.project.title}"`;
+        } else {
+          return 'What project are you going to do?';
+        }
+      case OptionKind.UrgentAt:
+        if (p.urgentAt) {
+          return `Urgent at ${stringifyUserDateTime(p.urgentAt)}`;
+        } else {
+          return 'When is this activity urgent?';
+        }
+      default:
+        console.error('Unrecognized option kind!', p);
+        assertNever(p);
     }
   } else {
     return `??? "${o.keyword}"`;
   }
 }
 
+export type ParsedOptionValue =
+  | { kind: OptionKind.UrgentAt; urgentAt?: number }
+  | { kind: OptionKind.InstanceOfProject; project?: Project };
+
 export interface ParsedOption {
   rawText: string;
   keyword: string;
   rest: string;
-  kind?: OptionKind;
   valid: boolean;
-  parsed?:
-    | { kind: OptionKind.UrgentAt; urgentAt?: number }
-    | { kind: OptionKind.InstanceOfProject; project?: Project };
+  parsed?: ParsedOptionValue;
 }
 
 function matchText<K>(
@@ -112,7 +115,6 @@ export function parseUserText(
       const time = parseUserDate(rest)?.getTime();
       parsedOptions.push({
         ...deets,
-        kind,
         valid: !!time,
         parsed: {
           kind,
@@ -127,7 +129,6 @@ export function parseUserText(
       );
       parsedOptions.push({
         ...deets,
-        kind,
         valid: !!project,
         parsed: {
           kind,
@@ -161,7 +162,7 @@ export function parseUserText(
   const allValid = !!taskText && parsedOptions.every((o) => o.valid);
 
   const suggestions = OptionSuggestions.filter(
-    (s) => !parsedOptions.find((o) => o.kind == s.kind),
+    (s) => !parsedOptions.find((o) => o.parsed?.kind == s.kind),
   );
 
   return {

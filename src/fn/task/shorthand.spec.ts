@@ -37,7 +37,6 @@ describe('parseUserText', () => {
         keyword: 'u',
         rawText: 'u 10am',
         rest: '10am',
-        kind: OptionKind.UrgentAt,
         valid: true,
         parsed: {
           kind: OptionKind.UrgentAt,
@@ -73,7 +72,6 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
-        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -109,7 +107,6 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
-        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -149,7 +146,6 @@ describe('parseUserText', () => {
         keyword: 'p',
         rawText: 'p Bagel',
         rest: 'Bagel',
-        kind: OptionKind.InstanceOfProject,
         valid: true,
         parsed: {
           kind: OptionKind.InstanceOfProject,
@@ -160,7 +156,6 @@ describe('parseUserText', () => {
         keyword: 'u',
         rawText: 'u 10am',
         rest: '10am',
-        kind: OptionKind.UrgentAt,
         valid: true,
         parsed: {
           kind: OptionKind.UrgentAt,

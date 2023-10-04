@@ -7,6 +7,7 @@ import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { AddTaskView } from './newtask/AddTaskView';
 import { useHotkey } from '../hooks/hotkeys';
+import { usePrefersDarkMode } from '../hooks/darkmode';
 
 export interface AppBarProps {
   // nothing here yet
@@ -17,6 +18,7 @@ export function AppBar({}: AppBarProps) {
   const email = user.email ?? 'unknown user';
   const conn = useNetworkState();
   const [atmVisible, setAtmVisible] = useState(false);
+  const darkMode = usePrefersDarkMode();
 
   useHotkey('Ctrl+.', () => setAtmVisible(true));
 
@@ -31,7 +33,9 @@ export function AppBar({}: AppBarProps) {
         {isDeveloper && (
           <Link
             className={s.link}
-            href="https://todoist.com/add?project_id=2301528574"
+            href={`https://todoist.com/add?project_id=2301528574&theme=${
+              darkMode ? '11' : '7'
+            }`}
             target="_blank"
           >
             💬

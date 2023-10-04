@@ -12,6 +12,11 @@
   overflow-x: auto;
 }
 
+/* Hide scrollbar in Brave, because styling seems broken currently - see https://scrollbar.app */
+*[data-is-brave=true] .suggestions {
+  overflow-x: hidden;
+}
+
 .suggestion {
   display: inline-block;
   border: 1px solid var(--color-button-bg);

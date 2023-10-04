@@ -38,7 +38,6 @@ a {
 *::-webkit-scrollbar-thumb {
   background: var(--sb-thumb-color, #09819f);
   border-radius: 10px;
-
 }
 
 /* Colors */

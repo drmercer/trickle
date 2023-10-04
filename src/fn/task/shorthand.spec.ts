@@ -10,6 +10,7 @@ import {
 
 const UrgentSuggestion = OptionSuggestions[0];
 const ProjectSuggestion = OptionSuggestions[1];
+const DoableSuggestion = OptionSuggestions[2];
 
 describe('parseUserText', () => {
   it('should parse text without any options', () => {
@@ -19,6 +20,7 @@ describe('parseUserText', () => {
       parsedOptions: [],
       suggestions: OptionSuggestions,
       urgentAt: undefined,
+      doableAfter: undefined,
       instanceOfProject: undefined,
       allValid: true,
     });
@@ -47,8 +49,9 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Foo',
       parsedOptions: expectedParsedOptions,
-      suggestions: [ProjectSuggestion],
+      suggestions: [ProjectSuggestion, DoableSuggestion],
       urgentAt: urgentAt,
+      doableAfter: undefined,
       instanceOfProject: undefined,
       allValid: true,
     });
@@ -82,8 +85,9 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Foo',
       parsedOptions: expectedParsedOptions,
-      suggestions: [UrgentSuggestion],
+      suggestions: [UrgentSuggestion, DoableSuggestion],
       urgentAt: undefined,
+      doableAfter: undefined,
       instanceOfProject: projects[0],
       allValid: true,
     });
@@ -117,8 +121,9 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Bagels', // should use project title as task text
       parsedOptions: expectedParsedOptions,
-      suggestions: [UrgentSuggestion],
+      suggestions: [UrgentSuggestion, DoableSuggestion],
       urgentAt: undefined,
+      doableAfter: undefined,
       instanceOfProject: projects[0],
       allValid: true,
     });
@@ -166,9 +171,41 @@ describe('parseUserText', () => {
     expect(result).toEqual({
       taskText: 'Bagels', // should use project title as task text
       parsedOptions: expectedParsedOptions,
-      suggestions: [],
+      suggestions: [DoableSuggestion],
       urgentAt: urgentAt,
+      doableAfter: undefined,
       instanceOfProject: projects[0],
+      allValid: true,
+    });
+  });
+
+  it('should parse text with doable time', () => {
+    const doableAfter = parseUserDate('10am')?.getTime();
+    if (!doableAfter) {
+      throw new Error('Something went really wrong!');
+    }
+
+    const result = parseUserText('Foo !do 10am', { projects: [] });
+
+    const expectedParsedOptions: ParsedOption[] = [
+      {
+        keyword: 'do',
+        rawText: 'do 10am',
+        rest: '10am',
+        valid: true,
+        parsed: {
+          kind: OptionKind.DoableAfter,
+          doableAfter,
+        },
+      },
+    ];
+    expect(result).toEqual({
+      taskText: 'Foo',
+      parsedOptions: expectedParsedOptions,
+      suggestions: [UrgentSuggestion, ProjectSuggestion],
+      urgentAt: undefined,
+      doableAfter: doableAfter,
+      instanceOfProject: undefined,
       allValid: true,
     });
   });

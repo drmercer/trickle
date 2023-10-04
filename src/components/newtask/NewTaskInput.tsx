@@ -20,12 +20,18 @@ export function NewTaskInput({
   className,
   showSuggestions,
 }: NewTaskInputProps) {
-  const [newTaskText, setNewTaskText] = useState('');
+  const [newTaskText, setNewTaskText] = useState('Foo !u 10am');
   const [isFocused, setFocused] = useState(false);
   const taskStore = useTaskStore();
 
-  const { taskText, parsedOptions, suggestions, instanceOfProject, urgentAt } =
-    parseUserText(newTaskText, taskStore);
+  const {
+    taskText,
+    parsedOptions,
+    suggestions,
+    instanceOfProject,
+    doableAfter,
+    urgentAt,
+  } = parseUserText(newTaskText, taskStore);
 
   const [rootRef] = useAutoAnimate();
   const [optionsRef] = useAutoAnimate();
@@ -51,6 +57,7 @@ export function NewTaskInput({
               at: urgentAt,
             }
           : undefined,
+        doable: doableAfter ? { at: doableAfter } : undefined,
         instanceOfProject: instanceOfProject?.id ?? null,
       });
       return true;

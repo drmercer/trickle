@@ -6,6 +6,7 @@ import { findTruthy } from '../generic/array';
 export enum OptionKind {
   UrgentAt = 'urgent',
   InstanceOfProject = 'work',
+  DoableAfter = 'doable',
 }
 
 export const OptionLabels: readonly [OptionKind, string][] = [
@@ -13,6 +14,8 @@ export const OptionLabels: readonly [OptionKind, string][] = [
   [OptionKind.UrgentAt, 'urgent'],
   [OptionKind.UrgentAt, 'at'],
   [OptionKind.InstanceOfProject, 'project'],
+  [OptionKind.DoableAfter, 'doable'],
+  [OptionKind.DoableAfter, 'snooze'],
   // Add new options HERE (at the bottom), so we don't break user's workflows
 ];
 
@@ -21,6 +24,10 @@ export const OptionSuggestions = [
   {
     kind: OptionKind.InstanceOfProject,
     text: '"!project" to work on a project',
+  },
+  {
+    kind: OptionKind.DoableAfter,
+    text: '"!doable" to set a "do after" time',
   },
 ];
 
@@ -40,6 +47,12 @@ export function parsedOptionLabel(o: ParsedOption): string {
         } else {
           return 'When is this activity urgent?';
         }
+      case OptionKind.DoableAfter:
+        if (p.doableAfter) {
+          return `Doable after ${stringifyUserDateTime(p.doableAfter)}`;
+        } else {
+          return 'When is this activity doable?';
+        }
       default:
         console.error('Unrecognized option kind!', p);
         assertNever(p);
@@ -51,7 +64,8 @@ export function parsedOptionLabel(o: ParsedOption): string {
 
 export type ParsedOptionValue =
   | { kind: OptionKind.UrgentAt; urgentAt?: number }
-  | { kind: OptionKind.InstanceOfProject; project?: Project };
+  | { kind: OptionKind.InstanceOfProject; project?: Project }
+  | { kind: OptionKind.DoableAfter; doableAfter?: number };
 
 export interface ParsedOption {
   rawText: string;
@@ -135,6 +149,17 @@ export function parseUserText(
           project,
         },
       });
+    } else if (kind === OptionKind.DoableAfter) {
+      // doable after
+      const time = parseUserDate(rest)?.getTime();
+      parsedOptions.push({
+        ...deets,
+        valid: !!time,
+        parsed: {
+          kind,
+          doableAfter: time || undefined,
+        },
+      });
     } else {
       parsedOptions.push({
         ...deets,
@@ -154,6 +179,11 @@ export function parseUserText(
       (o) =>
         o.parsed?.kind === OptionKind.InstanceOfProject && o.parsed.project,
     ) || undefined;
+  const doableAfter =
+    findTruthy(
+      parsedOptions,
+      (o) => o.parsed?.kind === OptionKind.DoableAfter && o.parsed.doableAfter,
+    ) || undefined;
   const taskText =
     rawTaskText.trim() ||
     instanceOfProject?.title ||
@@ -171,6 +201,7 @@ export function parseUserText(
     suggestions,
     urgentAt,
     instanceOfProject,
+    doableAfter,
     allValid,
   };
 }

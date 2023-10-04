@@ -20,6 +20,29 @@ a {
   box-sizing: border-box;
 }
 
+/* Scrollbars (see https: //scrollbar.app/ )*/
+
+* {
+  --sb-track-color: var(--color-bg-3);
+  --sb-thumb-color: var(--color-accent);
+
+  scrollbar-color: var(--sb-thumb-color) var(--sb-track-color);
+  scrollbar-width: thin;
+}
+
+*::-webkit-scrollbar-track {
+  background: var(--sb-track-color, transparent);
+  border-radius: 10px;
+}
+
+*::-webkit-scrollbar-thumb {
+  background: var(--sb-thumb-color, #09819f);
+  border-radius: 10px;
+
+}
+
+/* Colors */
+
 :root {
   color-scheme: light;
   /* IMPORTANT: number = depth  */

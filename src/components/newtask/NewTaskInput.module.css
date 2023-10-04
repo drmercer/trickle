@@ -8,6 +8,8 @@
 
 .suggestions {
   margin-block: 5px;
+  text-wrap: nowrap;
+  overflow-x: auto;
 }
 
 .suggestion {

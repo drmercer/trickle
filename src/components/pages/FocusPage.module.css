@@ -17,6 +17,10 @@
   align-items: center;
 }
 
+.focusTaskWrapper {
+  max-width: min(100%, 600px);
+}
+
 .focusTaskWrapper .card {
   background-color: var(--color-bg-2);
   min-width: min(var(--focusTask-min-width, 250px), 80vw);

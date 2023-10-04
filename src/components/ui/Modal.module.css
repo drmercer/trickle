@@ -3,3 +3,7 @@ dialog.modal::backdrop {
   background: hsla(192deg 70% 20% / 0.05);
   backdrop-filter: blur(10px);
 }
+
+dialog.modal {
+  max-width: 400px;
+}

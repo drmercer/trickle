@@ -16,6 +16,8 @@
 
 .NewTaskPlaceholderItem .input {
   flex-grow: 1;
+  flex-basis: 0;
+  min-width: 0;
 }
 
 .NewTaskPlaceholderItem .handle {

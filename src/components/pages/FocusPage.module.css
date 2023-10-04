@@ -18,7 +18,8 @@
 }
 
 .focusTaskWrapper {
-  max-width: min(100%, 600px);
+  max-width: min(100%, 500px);
+  /* TODO it'd be nice to expand this, but TaskListItems also have a max-width so it looks weird - fix that */
 }
 
 .focusTaskWrapper .card {

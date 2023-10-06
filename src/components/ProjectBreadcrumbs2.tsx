@@ -69,16 +69,21 @@ export function ProjectBreadcrumbs({ editPlan }: ProjectBreadcrumbsProps) {
       ))}
       <div ref={selectedCrumbRef}>
         {selectedCrumb && (
-          <div key={selectedCrumb.key}>
-            <Button onClick={() => editPlan(selectedCrumb.project?.id ?? null)}>
-              Edit
-            </Button>
-            {selectedTask && (
-              <Button onClick={() => completeTask(selectedTask)}>
-                Done for now
+          <>
+            <div style={{ height: 5 }}></div>
+            <div key={selectedCrumb.key}>
+              <Button
+                onClick={() => editPlan(selectedCrumb.project?.id ?? null)}
+              >
+                Edit
               </Button>
-            )}
-          </div>
+              {selectedTask && (
+                <Button onClick={() => completeTask(selectedTask)}>
+                  Done for now
+                </Button>
+              )}
+            </div>
+          </>
         )}
       </div>
     </div>

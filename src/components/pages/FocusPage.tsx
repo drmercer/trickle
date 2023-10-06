@@ -44,6 +44,7 @@ function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
   const [snoozeVisible, setSnoozeVisible] = useState(false);
   const [snoozeUntil, setSnoozeUntil] = useState('');
   const [interruptDoable, setInterruptDoable] = useState(false);
+  const [subpanelsRef] = useAutoAnimate();
 
   const headTaskIsUrgent = isUrgentNow(now)(headTask);
   const isPlanning = headTask.special?.type === 'planning';
@@ -115,8 +116,15 @@ function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
             )}
           </div>
         </div>
+      </Card>
+      <div ref={subpanelsRef}>
+        {isPlanning && (
+          <div key="planning">
+            <PlanPageContents />
+          </div>
+        )}
         {snoozeVisible && (
-          <div>
+          <div key="snoozing">
             Doable at:
             <Input
               value={snoozeUntil}
@@ -137,8 +145,7 @@ function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
             </div>
           </div>
         )}
-      </Card>
-      {isPlanning && <PlanPageContents />}
+      </div>
     </div>
   );
 }

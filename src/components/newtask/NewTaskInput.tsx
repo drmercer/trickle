@@ -20,7 +20,7 @@ export function NewTaskInput({
   className,
   showSuggestions,
 }: NewTaskInputProps) {
-  const [newTaskText, setNewTaskText] = useState('Foo !u 10am');
+  const [newTaskText, setNewTaskText] = useState('');
   const [isFocused, setFocused] = useState(false);
   const taskStore = useTaskStore();
 

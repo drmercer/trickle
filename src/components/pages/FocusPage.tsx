@@ -32,17 +32,11 @@ import { Icon, IconName } from '../ui/Icon';
 
 interface FocusTaskCardProps {
   headTask: Task;
-  children?: ReactNode;
   startPip?: (pipActive: boolean) => void;
   pipActive?: boolean;
 }
 
-function FocusTaskCard({
-  headTask,
-  children,
-  startPip,
-  pipActive,
-}: FocusTaskCardProps) {
+function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
   const now = useNow();
   const updateTask = useTaskUpdate();
   const showAlert = useShowAlert();
@@ -52,6 +46,7 @@ function FocusTaskCard({
   const [interruptDoable, setInterruptDoable] = useState(false);
 
   const headTaskIsUrgent = isUrgentNow(now)(headTask);
+  const isPlanning = headTask.special?.type === 'planning';
 
   // TODO extract snooze UI into a subcomponent that stores the interruptDoable state
   useEffect(() => {
@@ -84,68 +79,67 @@ function FocusTaskCard({
   }
 
   return (
-    <Card
-      className={classList(s.card, s.focusTask, !!children && s.planning)}
-      maxWidth={null}
-    >
-      <div className={s.focusTaskTitle}>
-        <a href={link} target="_blank" rel="noreferrer">
-          <TaskText>{headTaskText}</TaskText>
-        </a>
-      </div>
-      {headTaskIsUrgent && (
-        <p className={s.urgent}>
-          Urgent as of{' '}
-          {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
-        </p>
-      )}
-      <div className={s.focusTaskFooter}>
-        <TaskQuickActionsBar t={headTask} />
-        <div>
-          {startPip &&
-            (!pipActive ? (
-              <Button onClick={() => startPip(true)}>
-                <Icon name={IconName.PictureInPicture} />
-              </Button>
-            ) : (
-              <Button onClick={() => startPip(false)}>
-                <Icon name={IconName.PictureInPictureExit} />
-              </Button>
-            ))}
-          {headTask.special?.type !== 'planning' && (
-            <Button onClick={() => setSnoozeVisible((v) => !v)}>Snooze</Button>
-          )}
+    <div>
+      <Card
+        className={classList(s.card, s.focusTask, isPlanning && s.planning)}
+        maxWidth={null}
+      >
+        <div className={s.focusTaskTitle}>
+          <a href={link} target="_blank" rel="noreferrer">
+            <TaskText>{headTaskText}</TaskText>
+          </a>
         </div>
-      </div>
-      {snoozeVisible && (
-        <div>
-          Doable at:
-          <Input
-            value={snoozeUntil}
-            onChange={(e) => setSnoozeUntil(e.currentTarget.value)}
-          />
+        {headTaskIsUrgent && (
+          <p className={s.urgent}>
+            Urgent as of{' '}
+            {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
+          </p>
+        )}
+        <div className={s.focusTaskFooter}>
+          <TaskQuickActionsBar t={headTask} />
           <div>
-            <label>
-              <input
-                type="checkbox"
-                checked={interruptDoable}
-                onChange={() => setInterruptDoable((x) => !x)}
-              />{' '}
-              Interrupt me
-            </label>
-          </div>
-          <div>
-            <Button onClick={submitDoable}>Save</Button>
+            {startPip &&
+              (!pipActive ? (
+                <Button onClick={() => startPip(true)}>
+                  <Icon name={IconName.PictureInPicture} />
+                </Button>
+              ) : (
+                <Button onClick={() => startPip(false)}>
+                  <Icon name={IconName.PictureInPictureExit} />
+                </Button>
+              ))}
+            {!isPlanning && (
+              <Button onClick={() => setSnoozeVisible((v) => !v)}>
+                Snooze
+              </Button>
+            )}
           </div>
         </div>
-      )}
-      {children && (
-        <>
-          <hr />
-          {children}
-        </>
-      )}
-    </Card>
+        {snoozeVisible && (
+          <div>
+            Doable at:
+            <Input
+              value={snoozeUntil}
+              onChange={(e) => setSnoozeUntil(e.currentTarget.value)}
+            />
+            <div>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={interruptDoable}
+                  onChange={() => setInterruptDoable((x) => !x)}
+                />{' '}
+                Interrupt me
+              </label>
+            </div>
+            <div>
+              <Button onClick={submitDoable}>Save</Button>
+            </div>
+          </div>
+        )}
+      </Card>
+      {isPlanning && <PlanPageContents />}
+    </div>
   );
 }
 
@@ -173,7 +167,6 @@ export function FocusPage() {
     projects.find((p) => p.id === pid);
   const { headTask } = useHeadTask();
   const addTask = useTaskAdd();
-  const [headTaskCardWrapperRef] = useAutoAnimate();
   const [mainRef] = useAutoAnimate();
 
   const completeHeadTask = useCompleteTask(headTask);
@@ -216,33 +209,16 @@ export function FocusPage() {
     >
       <StandardLayout header={<AppBar />} innerClassName={s.page}>
         <main className={s.main} ref={mainRef}>
-          {/* No tasks */}
           {!headTask && (
             <div>
               Nothing left in your plan -{' '}
               <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
             </div>
           )}
-          {/* Focus mode */}
-          {headTask && !isPlanning && (
-            <div key="focus-cards" className={s.focusTaskWrapper}>
-              {/* Extra div because AutoAnimate doesn't like immediately nested refs */}
-              <div ref={headTaskCardWrapperRef}>
-                <ProjectBreadcrumbs editPlan={planProject} />
-                <FocusTaskCard
-                  key={headTask._id}
-                  headTask={headTask}
-                  {...pip}
-                />
-              </div>
-            </div>
-          )}
-          {/* Planning mode */}
-          {headTask && isPlanning && (
-            <div key="planning-card" className={s.focusTaskWrapper}>
-              <FocusTaskCard headTask={headTask}>
-                {isPlanning && <PlanPageContents key={headTask._id} />}
-              </FocusTaskCard>
+          {headTask && (
+            <div key={headTask._id} className={s.focusTaskWrapper}>
+              <ProjectBreadcrumbs editPlan={planProject} />
+              <FocusTaskCard headTask={headTask} {...pip} />
             </div>
           )}
         </main>

@@ -18,13 +18,13 @@
 }
 
 .focusTaskWrapper {
+  width: 500px;
   max-width: min(100%, 500px);
   /* TODO it'd be nice to expand this, but TaskListItems also have a max-width so it looks weird - fix that */
 }
 
 .focusTaskWrapper .card {
   background-color: var(--color-bg-2);
-  min-width: min(var(--focusTask-min-width, 350px), 80vw);
 }
 
 .projectCard details {
@@ -42,10 +42,6 @@
 
 .projectCard .buttons * + * {
   margin-left: 5px;
-}
-
-.focusTask.planning {
-  --focusTask-min-width: 500px;
 }
 
 .focusTaskTitle {

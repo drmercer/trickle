@@ -1,10 +1,5 @@
-.DarkModeProvider {
-  background-color: var(--color-bg-3);
-  color: var(--color-text);
-}
-
 @media (prefers-color-scheme: dark) {
-  .DarkModeProvider {
+  :root[data-darkmode=true] {
     /* IMPORTANT: number = depth  */
     --color-bg: hsl(192deg 40% 45%);
     --color-bg-1: hsl(192deg 40% 40%);
@@ -15,6 +10,6 @@
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);
   }
-
-  /* NOTE: light mode colors are in globals.css */
 }
+
+/* NOTE: light mode colors are in globals.css */

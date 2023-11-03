@@ -12,9 +12,8 @@
   overflow-x: auto;
 }
 
-/* Hide scrollbar in Brave, because styling seems broken currently - see https://scrollbar.app */
-*[data-is-brave=true] .suggestions {
-  overflow-x: hidden;
+.suggestions {
+  --sb-size: 6px;
 }
 
 .suggestion {

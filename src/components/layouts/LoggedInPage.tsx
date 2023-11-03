@@ -2,7 +2,6 @@ import { ReactNode } from 'react';
 import { useAuthState } from '../../hooks/auth';
 import { LoadingPage } from '../pages/LoadingPage';
 import { LoginPage } from '../pages/LoginPage';
-import { DarkModeProvider } from '../providers/DarkModeProvider';
 
 export interface LoggedInPageProps {
   // TODO add fallback prop
@@ -13,7 +12,7 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
   const { isAuthedOrCached, isLoadingAndNotCached } = useAuthState();
 
   return (
-    <DarkModeProvider>
+    <>
       {isLoadingAndNotCached ? (
         <LoadingPage why={`Waiting for auth: ${isLoadingAndNotCached}`} />
       ) : isAuthedOrCached ? (
@@ -21,6 +20,6 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
       ) : (
         <LoginPage />
       )}
-    </DarkModeProvider>
+    </>
   );
 }

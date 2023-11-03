@@ -155,7 +155,6 @@ export function usePipMode(
       // Exit PIP if needed
       navigator.mediaSession.playbackState = 'none';
       if (document.pictureInPictureElement) {
-        console.info('usePip unmounting, exiting PIP');
         document
           .exitPictureInPicture()
           .catch((err) => console.warn('Failed to exit PIP mode', err));
@@ -267,7 +266,6 @@ export function usePipMode(
         vid.pause();
         navigator.mediaSession.playbackState = 'none';
         if (document.pictureInPictureElement) {
-          console.info('PIP turned off, exiting PIP');
           document
             .exitPictureInPicture()
             .catch((err) => console.warn('Failed to exit PIP mode', err));
@@ -291,8 +289,6 @@ export function usePipMode(
       }
       return;
     }
-
-    console.log(`PIP text changed(?) to '${text}'`, { text });
 
     if (text) {
       ref.current.text = text;

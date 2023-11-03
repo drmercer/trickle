@@ -62,7 +62,6 @@ export function useCachedIfNullish<T>(key: string, value: T): T {
   // Update localStorage whenever value changes (and is not nullish)
   useEffect(() => {
     if (value != null) {
-      console.info(`Writing cache for key ${key}`);
       cache.set(key, value);
       setCached(value);
     }

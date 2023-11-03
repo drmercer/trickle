@@ -18,7 +18,7 @@ export function stringifyUserDateTime(
 ): string {
   const d = new Date(date);
   if (Number.isNaN(d.getTime())) {
-    console.log('Invalid date!', date);
+    console.warn('Invalid date!', date);
     return 'unknown :(';
   }
   const includeDate =

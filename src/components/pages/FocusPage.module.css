@@ -23,10 +23,6 @@
   /* TODO it'd be nice to expand this, but TaskListItems also have a max-width so it looks weird - fix that */
 }
 
-.focusTaskWrapper .card {
-  background-color: var(--color-bg-2);
-}
-
 .projectCard details {
   display: flex;
   align-items: center;

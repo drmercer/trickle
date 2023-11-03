@@ -10,13 +10,7 @@ export interface LoggedInPageProps {
 }
 
 export function LoggedInPage({ children }: LoggedInPageProps) {
-  const { isAuthedOrCached, isLoadingAndNotCached, ...rest } = useAuthState();
-
-  console.warn('LoggedInPage', {
-    isAuthedOrCached,
-    isLoadingAndNotCached,
-    ...rest,
-  });
+  const { isAuthedOrCached, isLoadingAndNotCached } = useAuthState();
 
   return (
     <DarkModeProvider>

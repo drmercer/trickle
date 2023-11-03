@@ -2,20 +2,21 @@ import { ReactNode } from 'react';
 import { TaskStoreContext } from '../../context/taskstore';
 import { useTaskList } from '../../db/hooks/task';
 import { tasksStore } from '../../fn/task/store';
-import { useAuthedUser } from '../../hooks/auth';
 import { LoadingPage } from '../pages/LoadingPage';
+import { useCachedIfNullish } from '../../hooks/localstorage';
 
 export interface TaskStoreProviderProps {
   fallback?: ReactNode;
   children: ReactNode;
 }
 
+const TaskListCacheKey = 'taskList';
+
 export function TaskStoreProvider({
   children,
   fallback = <LoadingPage why="Loading activity store" />,
 }: TaskStoreProviderProps) {
-  useAuthedUser(); // for better errors if I ever put a TaskStoreProvider in the wrong place
-  const taskList = useTaskList();
+  const taskList = useCachedIfNullish(TaskListCacheKey, useTaskList());
   if (!taskList) {
     return <>{fallback}</>;
   } else {

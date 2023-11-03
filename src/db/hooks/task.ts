@@ -21,7 +21,7 @@ import { getMutationTriggeredUpdates } from '../../fn/task/doable';
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
 const TaskIdMapContext = createContext(new Map<TaskId, TaskId>());
 
-export function useTaskList(): [Task[], Project[]] | undefined {
+export function useTaskList(): [Task[], Project[]] | null | undefined {
   return useQuery(api.task.list.default, {});
 }
 
@@ -53,7 +53,11 @@ export function useTaskAdd(): (
         localStore,
         api.task.list.default,
         {},
-        ([currentList, currentProjects]): [Task[], Project[]] => {
+        (data): [Task[], Project[]] => {
+          if (!data) {
+            return [[], []];
+          }
+          const [currentList, currentProjects] = data;
           const tasks = [
             ...currentList,
             {
@@ -96,10 +100,13 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
           localStore,
           api.task.list.default,
           {},
-          ([currentList, currentProjects]): [Task[], Project[]] => [
-            applyUpdates(currentList, updates),
-            currentProjects,
-          ],
+          (data): [Task[], Project[]] => {
+            if (!data) {
+              return [[], []];
+            }
+            const [currentList, currentProjects] = data;
+            return [applyUpdates(currentList, updates), currentProjects];
+          },
         );
       }
     },

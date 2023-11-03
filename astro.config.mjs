@@ -1,8 +1,12 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import react from "@astrojs/react";
+import react from '@astrojs/react';
 
-import vercel from "@astrojs/vercel/serverless";
+import vercel from '@astrojs/vercel/serverless';
+
+import basicSsl from '@vitejs/plugin-basic-ssl';
+
+const isDevMode = process.env.NODE_ENV === 'development';
 
 // https://astro.build/config
 export default defineConfig({
@@ -11,7 +15,9 @@ export default defineConfig({
   adapter: vercel(),
   vite: {
     define: {
-      'globalThis.DEBUG': process.env.NODE_ENV === 'development',
+      'globalThis.DEBUG': isDevMode,
     },
+    // @ts-ignore
+    plugins: isDevMode ? [basicSsl()] : [],
   },
 });

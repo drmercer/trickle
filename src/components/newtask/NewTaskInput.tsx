@@ -21,7 +21,6 @@ export function NewTaskInput({
   showSuggestions,
 }: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
-  const [isFocused, setFocused] = useState(false);
   const taskStore = useTaskStore();
 
   const {
@@ -72,7 +71,6 @@ export function NewTaskInput({
     <div className={classList(s.NewTaskInput, className)}>
       <Input
         className={s.input}
-        onFocusChange={setFocused}
         type="text"
         // These two are intended to disable Brave for Android's password autofill bar
         name="activityname"
@@ -89,7 +87,7 @@ export function NewTaskInput({
         }}
       />
       <div ref={rootRef}>
-        {(showSuggestions || newTaskText || isFocused) && (
+        {(showSuggestions || newTaskText.includes(' ')) && (
           <div className={s.suggestions}>
             {/* Double div because autoAnimate doesn't like directly-nested containers */}
             <div ref={optionsRef}>

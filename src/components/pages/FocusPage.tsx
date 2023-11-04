@@ -215,7 +215,10 @@ export function FocusPage() {
       setProjectId={planProject}
     >
       <StandardLayout header={<AppBar />} innerClassName={s.page}>
-        <main className={s.main} ref={mainRef}>
+        <main
+          className={classList(s.main, isPlanning && s.planning)}
+          ref={mainRef}
+        >
           {!headTask && (
             <div>
               Nothing left in your plan -{' '}

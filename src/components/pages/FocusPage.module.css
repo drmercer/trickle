@@ -9,12 +9,17 @@
 }
 
 .main {
-  padding: 90px 20px 120px;
+  --top-padding: 35svh;
+  padding: max(90px, var(--top-padding)) 20px 120px;
   flex-grow: 1;
   display: flex;
   flex-direction: column;
-  justify-content: center;
+  justify-content: start;
   align-items: center;
+}
+
+.main.planning {
+  --top-padding: 0vh;
 }
 
 .focusTaskWrapper {

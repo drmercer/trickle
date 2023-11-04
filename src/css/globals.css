@@ -75,3 +75,7 @@ a {
   accent-color: var(--color-accent);
 }
 
+html[data-devmode] {
+  background-color: hsl(0deg 100% 95%);
+}
+

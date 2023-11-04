@@ -7,9 +7,11 @@ const color = '09819f';
 const svg = `https://danmercer.net/api/favicon?bg=${color}&text=fff`;
 const image = '';
 const webUrl = 'https://trickle.danmercer.net/';
+
+const devMode = process.env.NODE_ENV === 'development';
 ---
 
-<html lang="en">
+<html lang="en" data-devmode={devMode}>
   <head>
     <meta charset="utf-8" />
     <meta name="generator" content={Astro.generator} />

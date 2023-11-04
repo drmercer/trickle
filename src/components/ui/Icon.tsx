@@ -7,6 +7,7 @@ import s from './Icon.module.css';
 
 export enum IconName {
   PictureInPicture = 'pip',
+  Add = 'add',
   PictureInPictureExit = 'pip_exit',
 }
 

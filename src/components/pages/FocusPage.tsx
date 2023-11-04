@@ -29,14 +29,21 @@ import { createPortal } from 'react-dom';
 import { Input } from '../ui/Input';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Icon, IconName } from '../ui/Icon';
+import { AddTaskView } from '../newtask/AddTaskView';
 
 interface FocusTaskCardProps {
   headTask: Task;
   startPip?: (pipActive: boolean) => void;
   pipActive?: boolean;
+  showAddTaskView?: boolean;
 }
 
-function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
+function FocusTaskCard({
+  headTask,
+  startPip,
+  pipActive,
+  showAddTaskView = false,
+}: FocusTaskCardProps) {
   const now = useNow();
   const updateTask = useTaskUpdate();
   const showAlert = useShowAlert();
@@ -123,6 +130,7 @@ function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
             <PlanPageContents />
           </div>
         )}
+        {showAddTaskView && <AddTaskView />}
         {snoozeVisible && (
           <div key="snoozing">
             Doable at:
@@ -151,19 +159,11 @@ function FocusTaskCard({ headTask, startPip, pipActive }: FocusTaskCardProps) {
 }
 
 interface DocPipViewProps {
-  headTask?: Task;
+  children: ReactNode;
 }
 
-function DocPipView({ headTask }: DocPipViewProps) {
-  return (
-    <div className={s.DocPipView}>
-      {headTask ? (
-        <FocusTaskCard key={headTask._id} headTask={headTask} />
-      ) : (
-        <p>No task</p>
-      )}
-    </div>
-  );
+function DocPipView({ children }: DocPipViewProps) {
+  return <div className={s.DocPipView}>{children}</div>;
 }
 
 export function FocusPage() {
@@ -209,6 +209,9 @@ export function FocusPage() {
 
   const isPlanning = planningProjectId !== undefined;
 
+  const [isAdding, setIsAdding] = useState(false);
+  const canAdd = !isPlanning;
+
   return (
     <SelectedProjectProvider
       projectId={planningProjectId ?? null}
@@ -228,15 +231,47 @@ export function FocusPage() {
           {headTask && (
             <div key={headTask._id} className={s.focusTaskWrapper}>
               <ProjectBreadcrumbs editPlan={planProject} />
-              <FocusTaskCard headTask={headTask} {...pip} />
+              <FocusTaskCard
+                headTask={headTask}
+                {...pip}
+                showAddTaskView={isAdding}
+              />
             </div>
           )}
         </main>
         {pip.pipWindow &&
           createPortal(
-            <DocPipView headTask={headTask} />,
+            <DocPipView>
+              {headTask ? (
+                <FocusTaskCard
+                  key={headTask._id}
+                  headTask={headTask}
+                  showAddTaskView={isAdding}
+                />
+              ) : (
+                <p>No task</p>
+              )}
+              {canAdd && (
+                <Button
+                  className={s.addFab}
+                  data-adding={isAdding}
+                  onClick={() => setIsAdding((is) => !is)}
+                >
+                  <Icon name={IconName.Add} />
+                </Button>
+              )}
+            </DocPipView>,
             pip.pipWindow.document.body,
           )}
+        {canAdd && (
+          <Button
+            className={s.addFab}
+            data-adding={isAdding}
+            onClick={() => setIsAdding((is) => !is)}
+          >
+            <Icon name={IconName.Add} />
+          </Button>
+        )}
       </StandardLayout>
     </SelectedProjectProvider>
   );

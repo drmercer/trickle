@@ -68,7 +68,7 @@
 }
 
 .addFab[data-adding=true] {
-  transform: rotate(45deg);
+  transform: rotate(135deg);
 }
 
 .focusTaskFooter {

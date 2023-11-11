@@ -12,6 +12,7 @@ export function useAuthState() {
     user: auth0User,
     isLoading: auth0IsLoading,
     loginWithRedirect,
+    loginWithPopup,
     logout,
     ...rest
   } = useAuth0();
@@ -22,8 +23,12 @@ export function useAuthState() {
 
   const tokenIsSet = !!convexUser;
   const logIn = useCallback(() => {
-    loginWithRedirect();
-  }, [loginWithRedirect]);
+    if (window.top === window) {
+      loginWithRedirect();
+    } else {
+      loginWithPopup();
+    }
+  }, [loginWithRedirect, loginWithPopup]);
   const logOut = useCallback(() => {
     cache.clear();
     return logout({

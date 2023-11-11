@@ -1,4 +1,4 @@
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../../../deps/autoanimate/react';
 import { useState } from 'react';
 import { useAddProject } from '../../../db/hooks/project';
 import {
@@ -22,7 +22,6 @@ import {
   isUrgent,
   Task,
 } from '../../../types/task';
-import { ProjectBreadcrumbs } from '../../ProjectBreadcrumbs';
 import { TaskList } from '../../tasklist/TaskList';
 import { TaskListItem } from '../../tasklist/TaskListItem';
 import { Button } from '../../ui/Button';

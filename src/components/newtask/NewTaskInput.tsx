@@ -3,7 +3,7 @@ import { NewTask } from '../../types/task';
 import { Input } from '../ui/Input';
 import { classList } from '../../fn/classlist';
 import s from './NewTaskInput.module.css';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import { parseUserText, parsedOptionLabel } from '../../fn/task/shorthand';
 

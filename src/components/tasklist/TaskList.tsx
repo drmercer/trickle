@@ -17,7 +17,7 @@ import {
 } from '@dnd-kit/sortable';
 import { moveTaskToIdx } from '../../fn/task/plan';
 import { SortableTaskListItem } from './SortableTaskListItem';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { usePauseAnimationsWhile } from '../../hooks/animate';
 import { SortableListItem } from './SortableListItem';
 import {

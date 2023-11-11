@@ -9,7 +9,7 @@ import { TaskText } from '../TaskText';
 import s from './FocusPage.module.css';
 import { AppBar } from '../AppBar';
 import { Card } from '../ui/Card';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
 import { PlanPageContents } from './plan/PlanPageContents';
 import { SelectedProjectProvider } from '../providers/SelectedProjectProvider';

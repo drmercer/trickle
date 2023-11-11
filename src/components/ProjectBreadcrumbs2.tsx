@@ -6,7 +6,7 @@ import { Task } from '../types/task';
 import { LinkButton } from './ui/LinkButton';
 import { useTaskUpdate } from '../db/hooks/task';
 import { Button } from './ui/Button';
-import { useAutoAnimate } from '@formkit/auto-animate/react';
+import { useAutoAnimate } from '../deps/autoanimate/react';
 
 export interface ProjectBreadcrumbsProps {
   editPlan: (pid: ProjectId | null) => void;

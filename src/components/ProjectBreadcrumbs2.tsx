@@ -1,15 +1,16 @@
 import { useState } from 'react';
 import { useHeadTask, useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
-import { Project, ProjectId } from '../types/project';
+import { Project } from '../types/project';
 import { Task } from '../types/task';
 import { LinkButton } from './ui/LinkButton';
 import { useTaskUpdate } from '../db/hooks/task';
 import { Button } from './ui/Button';
 import { useAutoAnimate } from '../deps/autoanimate/react';
+import { useSetSelectedProject } from './providers/SelectedProjectProvider';
 
 export interface ProjectBreadcrumbsProps {
-  editPlan: (pid: ProjectId | null) => void;
+  // nothing here yet
 }
 
 interface Crumb {
@@ -19,11 +20,12 @@ interface Crumb {
   project: Project | undefined;
 }
 
-export function ProjectBreadcrumbs({ editPlan }: ProjectBreadcrumbsProps) {
+export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
   const { projects } = useTaskStore();
   const { headTask, ancestry } = useHeadTask();
   const [selected, setSelected] = useState<string | undefined>();
   const [selectedCrumbRef] = useAutoAnimate();
+  const editPlan = useSetSelectedProject();
 
   const taskUpdate = useTaskUpdate();
   function completeTask(t: Task) {

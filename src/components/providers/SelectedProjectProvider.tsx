@@ -1,5 +1,13 @@
 import { ReactNode, createContext, useContext } from 'react';
 import { ProjectId } from '../../types/project';
+import { useHeadTask, useTaskStore } from '../../db/hooks/taskstore';
+import { NewTask } from '../../types/task';
+import {
+  defaultPlanningText,
+  getPlanningProjectId,
+} from '../../fn/task/planning';
+import { InitialGap } from '../../fn/task/plan';
+import { useTaskAdd } from '../../db/hooks/task';
 
 type SetProjectIdFn = (pid: ProjectId | null) => void;
 
@@ -51,6 +59,49 @@ export function SelectedProjectProvider({
         </UseRouterForProjectLinksContext.Provider>
       </SetSelectedProjectContext.Provider>
     </SelectedProjectContext.Provider>
+  );
+}
+
+interface PlanningProjectProviderProps {
+  children: ReactNode;
+}
+
+export function PlanningProjectProvider({
+  children,
+}: PlanningProjectProviderProps) {
+  const { headTask } = useHeadTask();
+  const { byProject, projects } = useTaskStore();
+  const addTask = useTaskAdd();
+  const projectById = (pid: ProjectId | null) =>
+    projects.find((p) => p.id === pid);
+
+  const planningProjectId = headTask && getPlanningProjectId(headTask);
+
+  function planProject(pid: ProjectId | null): void {
+    const project = projectById(pid);
+    const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
+    const displayOrder =
+      (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;
+    const newTask: NewTask = {
+      text: defaultPlanningText(project),
+      projectId: parentProjectId,
+      displayOrder,
+      special: {
+        type: 'planning',
+        project: pid,
+      },
+    };
+    addTask(newTask);
+  }
+
+  return (
+    <SelectedProjectProvider
+      projectId={planningProjectId ?? null}
+      setProjectId={planProject}
+      useRouterForLinks={false}
+    >
+      {children}
+    </SelectedProjectProvider>
   );
 }
 

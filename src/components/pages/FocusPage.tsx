@@ -12,16 +12,10 @@ import { Card } from '../ui/Card';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
 import { PlanPageContents } from './plan/PlanPageContents';
-import { SelectedProjectProvider } from '../providers/SelectedProjectProvider';
+import { PlanningProjectProvider } from '../providers/SelectedProjectProvider';
 import { ProjectId } from '../../types/project';
-import {
-  useStableKeyGetter,
-  useTaskAdd,
-  useTaskUpdate,
-} from '../../db/hooks/task';
-import { InitialGap } from '../../fn/task/plan';
-import { NewTask, Task } from '../../types/task';
-import { defaultPlanningText } from '../../fn/task/planning';
+import { useStableKeyGetter, useTaskUpdate } from '../../db/hooks/task';
+import { Task } from '../../types/task';
 import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
 import { Button } from '../ui/Button';
@@ -34,6 +28,7 @@ import { Input } from '../ui/Input';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Icon, IconName } from '../ui/Icon';
 import { AddTaskView } from '../newtask/AddTaskView';
+import { getPlanningProjectId } from '../../fn/task/planning';
 
 interface FocusTaskCardProps {
   headTask: Task;
@@ -173,12 +168,11 @@ function DocPipView({ children }: DocPipViewProps) {
 export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
 
-  const { byProject, projects } = useTaskStore();
+  const { projects } = useTaskStore();
   const projectById = (pid: ProjectId | null) =>
     projects.find((p) => p.id === pid);
   const { headTask } = useHeadTask();
   const stableKey = useStableKeyGetter();
-  const addTask = useTaskAdd();
   const [mainRef] = useAutoAnimate();
 
   const completeHeadTask = useCompleteTask(headTask);
@@ -190,38 +184,14 @@ export function FocusPage() {
     },
   );
 
-  const planningProjectId =
-    headTask?.special?.type === 'planning'
-      ? headTask.special.project
-      : undefined;
-
-  function planProject(pid: ProjectId | null): void {
-    const project = projectById(pid);
-    const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
-    const displayOrder =
-      (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;
-    const newTask: NewTask = {
-      text: defaultPlanningText(project),
-      projectId: parentProjectId,
-      displayOrder,
-      special: {
-        type: 'planning',
-        project: pid,
-      },
-    };
-    addTask(newTask);
-  }
-
+  const planningProjectId = headTask && getPlanningProjectId(headTask);
   const isPlanning = planningProjectId !== undefined;
 
   const [isAdding, setIsAdding] = useState(false);
   const canAdd = !isPlanning;
 
   return (
-    <SelectedProjectProvider
-      projectId={planningProjectId ?? null}
-      setProjectId={planProject}
-    >
+    <PlanningProjectProvider>
       <StandardLayout header={<AppBar />} innerClassName={s.page}>
         <main
           className={classList(s.main, isPlanning && s.planning)}
@@ -235,7 +205,7 @@ export function FocusPage() {
           )}
           {headTask && (
             <div key={stableKey(headTask._id)} className={s.focusTaskWrapper}>
-              <ProjectBreadcrumbs editPlan={planProject} />
+              <ProjectBreadcrumbs />
               <FocusTaskCard
                 headTask={headTask}
                 {...pip}
@@ -278,6 +248,6 @@ export function FocusPage() {
           </Button>
         )}
       </StandardLayout>
-    </SelectedProjectProvider>
+    </PlanningProjectProvider>
   );
 }

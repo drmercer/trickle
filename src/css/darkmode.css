@@ -1,5 +1,7 @@
 @media (prefers-color-scheme: dark) {
-  :root[data-darkmode=true] {
+  /* the extra "html" makes these take precedence over the light mode selectors */
+
+  html:root {
     /* IMPORTANT: number = depth  */
     --color-bg: hsl(192deg 40% 45%);
     --color-bg-1: hsl(192deg 40% 40%);
@@ -9,6 +11,10 @@
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);
+  }
+
+  html:root[data-devmode] {
+    background-color: hsl(0deg 100% 10%);
   }
 }
 

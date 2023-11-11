@@ -1,3 +1,7 @@
+.focusTask {
+  max-width: 500px
+}
+
 .focusTaskTitle {
   text-align: center;
   font-size: 3em;

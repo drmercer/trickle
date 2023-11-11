@@ -14,18 +14,10 @@ import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
 import { Button } from '../ui/Button';
 import { useCompleteTask } from '../../hooks/quickactions';
-import { ReactNode, useState } from 'react';
+import { useState } from 'react';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { Icon, IconName } from '../ui/Icon';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
-import { createPortal } from 'react-dom';
-
-interface DocPipViewProps {
-  children: ReactNode;
-}
-function DocPipView({ children }: DocPipViewProps) {
-  return <div className={s.DocPipView}>{children}</div>;
-}
 
 export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
@@ -76,30 +68,6 @@ export function FocusPage() {
             </div>
           )}
         </main>
-        {pip.pipWindow &&
-          createPortal(
-            <DocPipView>
-              {headTask ? (
-                <FocusTaskCard
-                  key={stableKey(headTask._id)}
-                  headTask={headTask}
-                  showAddTaskView={isAdding}
-                />
-              ) : (
-                <p>No task</p>
-              )}
-              {canAdd && (
-                <Button
-                  className={s.addFab}
-                  data-adding={isAdding}
-                  onClick={() => setIsAdding((is) => !is)}
-                >
-                  <Icon name={IconName.Add} />
-                </Button>
-              )}
-            </DocPipView>,
-            pip.pipWindow.document.body,
-          )}
         {canAdd && (
           <Button
             className={s.addFab}

@@ -1,0 +1,10 @@
+---
+import '../../../css/darkmode.css';
+
+import Base from '../../../layouts/base.astro';
+import DocPipRoot from '../../../components/pages/DocPipRoot';
+---
+
+<Base>
+  <DocPipRoot client:only="react" />
+</Base>

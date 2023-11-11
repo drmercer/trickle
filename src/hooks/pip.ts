@@ -193,38 +193,25 @@ export function usePipMode(
           documentPictureInPicture
             .requestWindow({})
             .then((pipWindow: Window) => {
-              // Taken from https://developer.chrome.com/docs/web-platform/document-picture-in-picture/#copy-style-sheets-to-the-picture-in-picture-window
-
-              // Copy style sheets over from the initial document
-              // so that the player looks the same.
-              [...document.styleSheets].forEach((styleSheet) => {
-                try {
-                  const cssRules = [...styleSheet.cssRules]
-                    .map((rule) => rule.cssText)
-                    .join('');
-                  const style = document.createElement('style');
-
-                  style.textContent = cssRules;
-                  pipWindow.document.head.appendChild(style);
-                } catch (e) {
-                  const link = document.createElement('link');
-
-                  link.rel = 'stylesheet';
-                  link.media = String(styleSheet.media);
-                  link.type = styleSheet.type;
-                  link.href = styleSheet.href as string;
-                  pipWindow.document.head.appendChild(link);
-                }
-              });
-              // copy classes from <html>, e.g. DarkModeProvider
-              pipWindow.document.documentElement.classList.add(
-                ...document.documentElement.classList,
-              );
-
               const meta = pipWindow.document.createElement('meta');
               pipWindow.document.head.appendChild(meta);
               meta.outerHTML = '<meta name="theme-color" content="#09819f" />';
               pipWindow.document.title = 'Trickle pop-out';
+              pipWindow.document.body.innerHTML = `
+                <style>
+                body, html, iframe {
+                  margin: 0;
+                  padding: 0;
+                  width: 100%;
+                  height: 100%;
+                  border: none;
+                }
+                </style>
+                <iframe src="${new URL(
+                  '/app/embedded/docpip',
+                  window.location.href,
+                )}"></iframe>
+              `;
 
               setPipWindow(pipWindow);
               setActive(true);

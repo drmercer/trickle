@@ -46,15 +46,3 @@
 .footer {
   text-align: end;
 }
-
-.DocPipView {
-  width: 100%;
-  min-height: 100%;
-  padding: 10px;
-  padding-top: 20px;
-}
-
-.DocPipView > p {
-  margin: 0 auto;
-  color: white;
-}

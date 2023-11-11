@@ -28,34 +28,6 @@
   /* TODO it'd be nice to expand this, but TaskListItems also have a max-width so it looks weird - fix that */
 }
 
-.projectCard details {
-  display: flex;
-  align-items: center;
-}
-
-.projectCard summary {
-  flex-grow: 1;
-}
-
-.projectCard .buttons {
-  margin-top: 5px;
-}
-
-.projectCard .buttons * + * {
-  margin-left: 5px;
-}
-
-.focusTaskTitle {
-  text-align: center;
-  font-size: 3em;
-  margin-bottom: 10px;
-  opacity: .8;
-}
-
-.focusTaskTitle a[href] {
-  text-decoration: underline;
-}
-
 .addFab {
   aspect-ratio: 1;
   position: fixed;
@@ -69,25 +41,6 @@
 
 .addFab[data-adding=true] {
   transform: rotate(135deg);
-}
-
-.focusTaskFooter {
-  display: flex;
-  align-items: center;
-}
-
-.focusTaskFooter > *:first-child {
-  flex-grow: 1;
-}
-
-.focusTaskFooter > *:first-child + * {
-  /* matches Button (TODO remove Button's self-directed margin) */
-  margin: 5px;
-}
-
-.urgent {
-  color: var(--color-alert);
-  font-weight: bold;
 }
 
 .footer {

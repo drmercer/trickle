@@ -1,166 +1,28 @@
 import { useHeadTask, useTaskStore } from '../../db/hooks/taskstore';
-import { stripLink, taskLink } from '../../fn/task/link';
-import { isUrgentNow } from '../../fn/task/urgent';
-import { useNow } from '../../hooks/datetime';
+import { stripLink } from '../../fn/task/link';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { StandardLayout } from '../layouts/StandardLayout';
-import { TaskQuickActionsBar } from '../TaskQuickActionsBar';
-import { TaskText } from '../TaskText';
 import s from './FocusPage.module.css';
 import { AppBar } from '../AppBar';
-import { Card } from '../ui/Card';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
-import { PlanPageContents } from './plan/PlanPageContents';
 import { PlanningProjectProvider } from '../providers/SelectedProjectProvider';
 import { ProjectId } from '../../types/project';
-import { useStableKeyGetter, useTaskUpdate } from '../../db/hooks/task';
-import { Task } from '../../types/task';
+import { useStableKeyGetter } from '../../db/hooks/task';
+import { getPlanningProjectId } from '../../fn/task/planning';
 import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
 import { Button } from '../ui/Button';
 import { useCompleteTask } from '../../hooks/quickactions';
-import { ReactNode, useEffect, useState } from 'react';
-import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
+import { ReactNode, useState } from 'react';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
-import { createPortal } from 'react-dom';
-import { Input } from '../ui/Input';
-import { useShowAlert } from '../providers/AlertsProvider';
 import { Icon, IconName } from '../ui/Icon';
-import { AddTaskView } from '../newtask/AddTaskView';
-import { getPlanningProjectId } from '../../fn/task/planning';
-
-interface FocusTaskCardProps {
-  headTask: Task;
-  startPip?: (pipActive: boolean) => void;
-  pipActive?: boolean;
-  showAddTaskView?: boolean;
-}
-
-function FocusTaskCard({
-  headTask,
-  startPip,
-  pipActive,
-  showAddTaskView = false,
-}: FocusTaskCardProps) {
-  const now = useNow();
-  const updateTask = useTaskUpdate();
-  const showAlert = useShowAlert();
-  const [headTaskText, link] = taskLink(headTask.text);
-  const [snoozeVisible, setSnoozeVisible] = useState(false);
-  const [snoozeUntil, setSnoozeUntil] = useState('');
-  const [interruptDoable, setInterruptDoable] = useState(false);
-  const [subpanelsRef] = useAutoAnimate();
-
-  const headTaskIsUrgent = isUrgentNow(now)(headTask);
-  const isPlanning = headTask.special?.type === 'planning';
-
-  // TODO extract snooze UI into a subcomponent that stores the interruptDoable state
-  useEffect(() => {
-    setInterruptDoable(headTaskIsUrgent);
-  }, [headTaskIsUrgent]);
-
-  async function submitDoable() {
-    const doable = snoozeUntil && parseUserDate(snoozeUntil);
-    if (!doable) {
-      showAlert(`Invalid time "${snoozeUntil}"`);
-      return;
-    }
-    try {
-      const doableTiming = {
-        at: doable.getTime(),
-      };
-      await updateTask({
-        _id: headTask._id,
-        doable: doableTiming,
-        urgent: interruptDoable ? doableTiming : headTask.urgent,
-      });
-    } catch (err) {
-      console.error('Failed to update activity', err);
-      showAlert(
-        `Failed to update activity: ${
-          err instanceof Error ? err.name : 'unknown'
-        }`,
-      );
-    }
-  }
-
-  return (
-    <div>
-      <Card
-        className={classList(s.card, s.focusTask, isPlanning && s.planning)}
-        maxWidth={null}
-      >
-        <div className={s.focusTaskTitle}>
-          <a href={link} target="_blank" rel="noreferrer">
-            <TaskText>{headTaskText}</TaskText>
-          </a>
-        </div>
-        {headTaskIsUrgent && (
-          <p className={s.urgent}>
-            Urgent as of{' '}
-            {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
-          </p>
-        )}
-        <div className={s.focusTaskFooter}>
-          <TaskQuickActionsBar t={headTask} />
-          <div>
-            {startPip &&
-              (!pipActive ? (
-                <Button onClick={() => startPip(true)}>
-                  <Icon name={IconName.PictureInPicture} />
-                </Button>
-              ) : (
-                <Button onClick={() => startPip(false)}>
-                  <Icon name={IconName.PictureInPictureExit} />
-                </Button>
-              ))}
-            {!isPlanning && (
-              <Button onClick={() => setSnoozeVisible((v) => !v)}>
-                Snooze
-              </Button>
-            )}
-          </div>
-        </div>
-      </Card>
-      <div ref={subpanelsRef}>
-        {isPlanning && (
-          <div key="planning">
-            <PlanPageContents />
-          </div>
-        )}
-        {showAddTaskView && <AddTaskView />}
-        {snoozeVisible && (
-          <div key="snoozing">
-            Doable at:
-            <Input
-              value={snoozeUntil}
-              onChange={(e) => setSnoozeUntil(e.currentTarget.value)}
-            />
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={interruptDoable}
-                  onChange={() => setInterruptDoable((x) => !x)}
-                />{' '}
-                Interrupt me
-              </label>
-            </div>
-            <div>
-              <Button onClick={submitDoable}>Save</Button>
-            </div>
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+import { FocusTaskCard } from '../focus/FocusTaskCard';
+import { createPortal } from 'react-dom';
 
 interface DocPipViewProps {
   children: ReactNode;
 }
-
 function DocPipView({ children }: DocPipViewProps) {
   return <div className={s.DocPipView}>{children}</div>;
 }

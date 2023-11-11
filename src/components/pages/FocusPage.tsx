@@ -14,7 +14,11 @@ import { ProjectLink } from '../ProjectLink';
 import { PlanPageContents } from './plan/PlanPageContents';
 import { SelectedProjectProvider } from '../providers/SelectedProjectProvider';
 import { ProjectId } from '../../types/project';
-import { useTaskAdd, useTaskUpdate } from '../../db/hooks/task';
+import {
+  useStableKeyGetter,
+  useTaskAdd,
+  useTaskUpdate,
+} from '../../db/hooks/task';
 import { InitialGap } from '../../fn/task/plan';
 import { NewTask, Task } from '../../types/task';
 import { defaultPlanningText } from '../../fn/task/planning';
@@ -173,6 +177,7 @@ export function FocusPage() {
   const projectById = (pid: ProjectId | null) =>
     projects.find((p) => p.id === pid);
   const { headTask } = useHeadTask();
+  const stableKey = useStableKeyGetter();
   const addTask = useTaskAdd();
   const [mainRef] = useAutoAnimate();
 
@@ -229,7 +234,7 @@ export function FocusPage() {
             </div>
           )}
           {headTask && (
-            <div key={headTask._id} className={s.focusTaskWrapper}>
+            <div key={stableKey(headTask._id)} className={s.focusTaskWrapper}>
               <ProjectBreadcrumbs editPlan={planProject} />
               <FocusTaskCard
                 headTask={headTask}
@@ -244,7 +249,7 @@ export function FocusPage() {
             <DocPipView>
               {headTask ? (
                 <FocusTaskCard
-                  key={headTask._id}
+                  key={stableKey(headTask._id)}
                   headTask={headTask}
                   showAddTaskView={isAdding}
                 />

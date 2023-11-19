@@ -1,4 +1,4 @@
-import { RepeatRule, parseUserRecurrence } from './repeat';
+import { RepeatRule, getNextOccurrence, parseUserRecurrence } from './repeat';
 
 describe('parseUserRecurrence', () => {
   const cases: [string, RepeatRule][] = [
@@ -51,4 +51,47 @@ describe('parseUserRecurrence', () => {
   it.each(cases)('should parse "%s"', (text, repeatRule: RepeatRule) => {
     expect(parseUserRecurrence(text)).toEqual(repeatRule);
   });
+});
+
+describe('getNextOccurrence', () => {
+  const cases: [string, string, string][] = [
+    [
+      'Sun Nov 19 2023 00:14:40',
+      'Every Mon,Tue at 9am, 10am, and 2:30pm',
+      'Mon Nov 20 2023 09:00:00',
+    ],
+    [
+      'Sun Nov 19 2023 00:14:40',
+      'Every 9am, 10am, and 2:30pm',
+      'Sun Nov 19 2023 09:00:00',
+    ],
+    [
+      'Sun Nov 19 2023 00:14:40',
+      'Every Wed, Fri, Sunday',
+      'Wed Nov 22 2023 00:00:00',
+    ],
+    [
+      'Sun Nov 19 2023 00:14:40',
+      'Every 2 hours', //
+      'Sun Nov 19 2023 02:14:40',
+    ],
+    [
+      'Sun Nov 19 2023 00:14:40',
+      'Every 2 hours on Mon, Tues',
+      'Mon Nov 20 2023 00:00:00',
+    ],
+  ];
+  it.each(cases)(
+    'at %s, given "%s", increment to %s',
+    (current: string, rule: string, target: string) => {
+      const currentDate = new Date(current);
+      const targetDate = new Date(target);
+      if (Number.isNaN(targetDate.getTime())) {
+        throw new Error('Failed to parse date! ' + target);
+      }
+      const repeatRule = parseUserRecurrence(rule);
+      if (!repeatRule) throw new Error('failed to parse repeat rule! ' + rule);
+      expect(getNextOccurrence(currentDate, repeatRule)).toEqual(targetDate);
+    },
+  );
 });

@@ -1,3 +1,4 @@
+import { assertNever } from '../assert';
 import { parseUserDate } from '../userdate';
 
 export interface RepeatRule {
@@ -137,7 +138,7 @@ function parseDays(days: string): DayOfWeek[] | undefined {
       day,
     });
   }
-  return daysOfWeek;
+  return [...new Set(daysOfWeek)].sort();
 }
 
 function parseDay(rawDay: string): number | undefined {
@@ -157,4 +158,78 @@ function splitListItems(times: string): string[] {
     .split(/,(?:\s*\band\b\s*)?|\s*\band\b\s*/g)
     .map((t) => t.trim())
     .filter((t) => !!t);
+}
+
+export function getNextOccurrence(currentTime: Date, rule: RepeatRule): Date {
+  if (!rule.time) {
+    // just days
+    const advanced = advanceDate(currentTime, 1, true);
+    // (default to daily if no weekdays specified)
+    return rule.days ? getNextDay(advanced, rule.days, true) : advanced;
+  } else if (Array.isArray(rule.time)) {
+    // specific times of day
+    const day = rule.days
+      ? getNextDay(currentTime, rule.days, true)
+      : currentTime;
+    const result = getNextTimeOfDay(day, rule.time);
+    if (result) {
+      return result;
+    } else {
+      return getNextOccurrence(advanceDate(day, 1, true), rule);
+    }
+  } else {
+    const plusInterval = new Date(currentTime);
+    if (rule.time.unit == 'hours') {
+      plusInterval.setHours(plusInterval.getHours() + rule.time.num);
+    } else if (rule.time.unit == 'minutes') {
+      plusInterval.setMinutes(plusInterval.getMinutes() + rule.time.num);
+    } else {
+      assertNever(rule.time.unit);
+    }
+    return rule.days ? getNextDay(plusInterval, rule.days, true) : plusInterval;
+  }
+}
+
+function getNextDay(
+  ref: Date,
+  days: DayOfWeek[],
+  startAtMidnight: boolean,
+): Date {
+  const sorted = days.slice().sort((a, b) => a.day - b.day);
+  const current = ref.getDay();
+  const firstNext = sorted.find(({ day }) => day >= current);
+  if (firstNext) {
+    const diff = firstNext.day - current;
+    return advanceDate(ref, diff, startAtMidnight);
+  }
+  return ref;
+}
+
+function advanceDate(ref: Date, diff: number, startAtMidnight: boolean) {
+  const target = new Date(ref);
+  target.setDate(target.getDate() + diff);
+  if (diff && startAtMidnight) {
+    target.setHours(0);
+    target.setMinutes(0);
+    target.setSeconds(0);
+    target.setMilliseconds(0);
+  }
+  return target;
+}
+
+function getNextTimeOfDay(
+  ref: Date,
+  timesOfDay: TimeOfDayTime[],
+): Date | undefined {
+  for (const timeOfDay of timesOfDay) {
+    const test = new Date(ref);
+    test.setHours(timeOfDay.hours);
+    test.setMinutes(timeOfDay.minutes);
+    test.setSeconds(0);
+    test.setMilliseconds(0);
+    if (test > ref) {
+      return test;
+    }
+  }
+  return undefined;
 }

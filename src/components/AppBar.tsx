@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
 import { useNetworkState } from '../hooks/network';
 import s from './AppBar.module.css';
@@ -8,6 +8,7 @@ import { Modal } from './ui/Modal';
 import { AddTaskView } from './newtask/AddTaskView';
 import { useHotkey } from '../hooks/hotkeys';
 import { usePrefersDarkMode } from '../hooks/darkmode';
+import { UnstyledButton } from './ui/UnstyledButton';
 
 export interface AppBarProps {
   // nothing here yet
@@ -18,9 +19,17 @@ export function AppBar({}: AppBarProps) {
   const email = user.email ?? 'unknown user';
   const conn = useNetworkState();
   const [atmVisible, setAtmVisible] = useState(false);
+  const [showFailureDetails, setShowFailureDetails] = useState(false);
   const darkMode = usePrefersDarkMode();
 
   useHotkey('Ctrl+.', () => setAtmVisible(true));
+
+  useEffect(() => {
+    if (conn.failed) {
+      document.body.classList.add('networkerror');
+      return () => document.body.classList.remove('networkerror');
+    }
+  }, [conn]);
 
   return (
     <header className={s.AppBar}>
@@ -41,11 +50,22 @@ export function AppBar({}: AppBarProps) {
             💬
           </Link>
         )}
+        {conn.failed && (
+          <UnstyledButton
+            title="Connection problem"
+            onClick={() => setShowFailureDetails((show) => !show)}
+          >
+            📵
+          </UnstyledButton>
+        )}
         <Link className={s.link} href="/app/user">
           {email}
         </Link>
       </span>
-      <Modal open={conn.failed}>
+      <Modal
+        open={showFailureDetails}
+        onEscape={() => setShowFailureDetails(false)}
+      >
         <h1>Oops</h1>
         <p>A connection problem happened :(</p>
         <p>Please refresh the page</p>

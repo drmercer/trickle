@@ -19,3 +19,12 @@
 }
 
 /* NOTE: light mode colors are in globals.css */
+
+/* TODO(someday) move this to a more appropriate location. It's just not in global because it's only needed in the app */
+html:has(.networkerror) {
+  filter: grayscale(1);
+}
+
+html {
+  transition: filter 500ms ease-in-out;
+}

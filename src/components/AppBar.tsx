@@ -33,40 +33,42 @@ export function AppBar({}: AppBarProps) {
 
   return (
     <header className={s.AppBar}>
-      <strong className={s.title}>Trickle</strong>
-      <span>
-        <Button compact invert onClick={() => setAtmVisible(true)}>
-          Add for later
-        </Button>
-        &nbsp;
-        {isDeveloper && (
-          <Link
-            className={s.link}
-            href={`https://todoist.com/add?project_id=2301528574&theme=${
-              darkMode ? '11' : '7'
-            }`}
-            target="_blank"
-          >
-            💬
+      {conn.failed && (
+        <UnstyledButton
+          className={s.networkproblembar}
+          onClick={() => setShowFailureDetails((show) => !show)}
+        >
+          Network offline :(
+        </UnstyledButton>
+      )}
+      <div className={s.appbar}>
+        <strong className={s.title}>Trickle</strong>
+        <span>
+          <Button compact invert onClick={() => setAtmVisible(true)}>
+            Add for later
+          </Button>
+          &nbsp;
+          {isDeveloper && (
+            <Link
+              className={s.link}
+              href={`https://todoist.com/add?project_id=2301528574&theme=${
+                darkMode ? '11' : '7'
+              }`}
+              target="_blank"
+            >
+              💬
+            </Link>
+          )}
+          <Link className={s.link} href="/app/user">
+            {email}
           </Link>
-        )}
-        {conn.failed && (
-          <UnstyledButton
-            title="Connection problem"
-            onClick={() => setShowFailureDetails((show) => !show)}
-          >
-            📵
-          </UnstyledButton>
-        )}
-        <Link className={s.link} href="/app/user">
-          {email}
-        </Link>
-      </span>
+        </span>
+      </div>
       <Modal
         open={showFailureDetails}
         onEscape={() => setShowFailureDetails(false)}
       >
-        <h1>Oops</h1>
+        <h1>Network offline</h1>
         <p>A connection problem happened :(</p>
         <p>Please refresh the page</p>
         <details>

@@ -1,9 +1,21 @@
-.AppBar {
+.appbar {
   width: 100%;
   background-color: var(--color-appbar-bg);
   color: var(--color-appbar-text);
   padding: 10px 15px;
   display: flex;
+}
+
+.AppBar .networkproblembar {
+  background-color: white;
+  color: black;
+  font-weight: bold;
+  display: block;
+  text-align: center;
+  padding: 5px;
+  margin: 0;
+  border: 0;
+  width: 100%;
 }
 
 .title {

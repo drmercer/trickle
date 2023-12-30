@@ -2,13 +2,12 @@ import { useEffect, useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
 import { useNetworkState } from '../hooks/network';
 import s from './AppBar.module.css';
-import { Button } from './ui/Button';
 import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
-import { AddTaskView } from './newtask/AddTaskView';
-import { useHotkey } from '../hooks/hotkeys';
 import { usePrefersDarkMode } from '../hooks/darkmode';
 import { UnstyledButton } from './ui/UnstyledButton';
+import SlAvatar from '@shoelace-style/shoelace/dist/react/avatar/index';
+import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
 
 export interface AppBarProps {
   // nothing here yet
@@ -39,23 +38,19 @@ export function AppBar({}: AppBarProps) {
         </UnstyledButton>
       )}
       <div className={s.appbar}>
-        <strong className={s.title}>Trickle</strong>
-        <span>
-          {isDeveloper && (
-            <Link
-              className={s.link}
-              href={`https://todoist.com/add?project_id=2301528574&theme=${
-                darkMode ? '11' : '7'
-              }`}
-              target="_blank"
-            >
-              💬
-            </Link>
-          )}
-          <Link className={s.link} href="/app/user">
-            {email}
-          </Link>
-        </span>
+        {isDeveloper && (
+          <SlIconButton
+            name="chat-right-dots"
+            label="Feedback"
+            href={`https://todoist.com/add?project_id=2301528574&theme=${
+              darkMode ? '11' : '7'
+            }`}
+            target="_blank"
+          />
+        )}
+        <Link className={s.link} href="/app/user">
+          <SlAvatar label="User settings" />
+        </Link>
       </div>
       <Modal
         open={showFailureDetails}

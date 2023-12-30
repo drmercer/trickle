@@ -33,7 +33,7 @@ export function useAuthState() {
     cache.clear();
     return logout({
       logoutParams: {
-        returnTo: window.location.href,
+        returnTo: window.location.origin,
       },
     });
   }, [logout, cache]);

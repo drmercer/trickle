@@ -6,14 +6,14 @@ import { Button } from '../ui/Button';
 import { Link } from '../ui/Link';
 
 export function UserPage() {
-  const { user, isDeveloper } = useAuthedUser();
+  const { user, isDeveloper, logOut } = useAuthedUser();
 
   return (
     <StandardLayout header={<AppBar />}>
       <div>
         You are logged in as <strong>{user.email || 'unknown'}</strong>
       </div>
-      <Button>Log out</Button>
+      <Button onClick={logOut}>Log out</Button>
       {isDeveloper && (
         <div>
           <DebugLinks />

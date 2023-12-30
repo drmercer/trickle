@@ -18,11 +18,8 @@ export function AppBar({}: AppBarProps) {
   const { user, isDeveloper } = useAuthedUser();
   const email = user.email ?? 'unknown user';
   const conn = useNetworkState();
-  const [atmVisible, setAtmVisible] = useState(false);
   const [showFailureDetails, setShowFailureDetails] = useState(false);
   const darkMode = usePrefersDarkMode();
-
-  useHotkey('Ctrl+.', () => setAtmVisible(true));
 
   useEffect(() => {
     if (conn.failed) {
@@ -44,10 +41,6 @@ export function AppBar({}: AppBarProps) {
       <div className={s.appbar}>
         <strong className={s.title}>Trickle</strong>
         <span>
-          <Button compact invert onClick={() => setAtmVisible(true)}>
-            Add for later
-          </Button>
-          &nbsp;
           {isDeveloper && (
             <Link
               className={s.link}
@@ -75,9 +68,6 @@ export function AppBar({}: AppBarProps) {
           <summary>Connection details</summary>
           <pre>{JSON.stringify(conn, null, 2)}</pre>
         </details>
-      </Modal>
-      <Modal open={atmVisible} onEscape={() => setAtmVisible(false)}>
-        <AddTaskView />
       </Modal>
     </header>
   );

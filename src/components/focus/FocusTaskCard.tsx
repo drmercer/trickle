@@ -127,7 +127,7 @@ export function FocusTaskCard({
             <PlanPageContents />
           </div>
         )}
-        {showAddTaskView && <AddTaskView />}
+        {showAddTaskView && !snoozeVisible && <AddTaskView />}
         {snoozeVisible && (
           <div key="snoozing">
             Doable at:

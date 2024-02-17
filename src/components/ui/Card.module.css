@@ -1,8 +1,17 @@
-.Card {
+/* .Card {
   margin: 10px;
   background-color: var(--color-bg-1);
   border-radius: 5px;
   padding: 10px;
   box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.2);
   margin: 10px auto;
+} */
+
+.Card {
+  margin: 10px auto;
+}
+
+.Card > sl-card {
+  --padding: 10px;
+  width: 100%;
 }

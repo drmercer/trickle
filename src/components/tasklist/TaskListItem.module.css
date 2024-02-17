@@ -6,10 +6,8 @@
   margin-left: 5px;
 }
 
-.addOrRemove {
-  width: 1.2em;
-  height: 1.2em;
-  flex-shrink: 0;
+.addOrRemove::part(base) {
+  padding: 0;
 }
 
 .title {

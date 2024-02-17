@@ -1,28 +1,22 @@
-import { ButtonHTMLAttributes } from 'react';
-import s from './Button.module.css';
-import { forwardRef } from 'react';
-import { classList } from '../../fn/classlist';
+import { ReactNode } from 'react';
+import SlButton from '@shoelace-style/shoelace/dist/react/button/index';
 
-export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
+export interface ButtonProps {
+  children?: ReactNode;
+  className?: string;
   compact?: boolean;
-  invert?: boolean;
+  primary?: boolean;
+  onClick?: () => void;
 }
 
-export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
-  function Button({ compact = false, invert = false, ...props }, ref) {
-    return (
-      <button
-        {...props}
-        ref={ref}
-        className={classList(
-          s.Button,
-          props.className,
-          compact && s.compact,
-          invert && s.invert,
-        )}
-      >
-        {props.children}
-      </button>
-    );
-  },
-);
+export function Button({ compact, children, primary, ...props }: ButtonProps) {
+  return (
+    <SlButton
+      variant={primary ? 'primary' : 'default'}
+      size={compact ? 'small' : 'medium'}
+      {...props}
+    >
+      {children}
+    </SlButton>
+  );
+}

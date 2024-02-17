@@ -12,6 +12,7 @@ import { ReactNode } from 'react';
 import { Button } from '../ui/Button';
 import { ProjectLink } from '../ProjectLink';
 import { stringifyUserDateTime } from '../../utils/userdate';
+import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
 
 export interface TaskListItemProps {
   task: Task;
@@ -41,16 +42,21 @@ export function TaskListItem({
   return (
     <Card data-task={JSON.stringify(task)}>
       <div className={s.taskHeader}>
-        {/* TODO make these buttons accessible and more explanatory */}
         {!isPlanned(task) && (
-          <Button compact className={s.addOrRemove} onClick={togglePrioritized}>
-            +
-          </Button>
+          <SlIconButton
+            className={s.addOrRemove}
+            name="plus-circle-dotted"
+            label="Add to plan"
+            onClick={togglePrioritized}
+          />
         )}
         {isPlanned(task) && (
-          <Button compact className={s.addOrRemove} onClick={togglePrioritized}>
-            -
-          </Button>
+          <SlIconButton
+            className={s.addOrRemove}
+            name="dash-circle-dotted"
+            label="Remove from plan"
+            onClick={togglePrioritized}
+          />
         )}
 
         <UnstyledButton

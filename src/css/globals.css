@@ -49,7 +49,7 @@ a {
 
 /* Colors */
 
-:root {
+html:root {
   color-scheme: light;
   /* IMPORTANT: number = depth  */
   --color-bg: white;

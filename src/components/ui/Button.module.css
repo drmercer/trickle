@@ -24,16 +24,7 @@
   padding: 0;
 }
 
-.Button.invert {
-  border: 1px solid currentColor;
-  padding-inline: 5px;
-}
-
 .Button:focus-visible {
   outline: 2px solid var(--color-button-bg);
   outline-offset: 1px;
-}
-
-.Button.invert:focus-visible {
-  outline-color: currentColor;
 }

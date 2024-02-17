@@ -4199,10 +4199,10 @@ convert-source-map@^2.0.0:
   resolved "https://registry.yarnpkg.com/convert-source-map/-/convert-source-map-2.0.0.tgz#4b560f649fc4e918dd0ab75cf4961e8bc882d82a"
   integrity sha512-Kvp459HrV2FEJ1CAsi1Ku+MY3kasH19TFykTz2xWmMeq6bk2NU3XXvfJ+Q61m0xktWwt+1HSYf3JZsTms3aRJg==
 
-convex@^1.5.1:
-  version "1.5.1"
-  resolved "https://registry.yarnpkg.com/convex/-/convex-1.5.1.tgz#8a1d11425d1334d15fa0ed6e88026763d23509fa"
-  integrity sha512-nGCYFCkamjiQddQch6QPDbGY0Qu6V7y+ZB3OWcwZdwUSAehfQmY5v/KwA0AsMeSC1zMeuQY/yX+ZtgxMdFQHJg==
+convex@^1.9.0:
+  version "1.9.0"
+  resolved "https://registry.yarnpkg.com/convex/-/convex-1.9.0.tgz#01bfe4cd29a356546e30201a53a3b213e18ad03a"
+  integrity sha512-ORaiHNmzofLUui6hVnFRVwjFh4fnWU3hpneyru0C49bLYc4s1UVC/+s3fIaXYnpKoWj+snspaHOteRuV6eF5uA==
   dependencies:
     esbuild "^0.17.5"
     jwt-decode "^3.1.2"

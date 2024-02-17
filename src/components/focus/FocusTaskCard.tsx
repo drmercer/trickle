@@ -18,6 +18,7 @@ import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
 import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
 import SlTooltip from '@shoelace-style/shoelace/dist/react/tooltip/index';
+import { preventDefaultAnd } from '../../utils/reactutils';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -129,7 +130,7 @@ export function FocusTaskCard({
         )}
         {showAddTaskView && !snoozeVisible && <AddTaskView />}
         {snoozeVisible && (
-          <div key="snoozing">
+          <form key="snoozing" onSubmit={preventDefaultAnd(submitDoable)}>
             Doable at:
             <Input
               value={snoozeUntil}
@@ -146,9 +147,9 @@ export function FocusTaskCard({
               </label>
             </div>
             <div>
-              <Button onClick={submitDoable}>Save</Button>
+              <Button type="submit">Save</Button>
             </div>
-          </div>
+          </form>
         )}
       </div>
     </div>

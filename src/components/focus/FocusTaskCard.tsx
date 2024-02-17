@@ -17,6 +17,8 @@ import { Icon, IconName } from '../ui/Icon';
 import { Input } from '../ui/Input';
 import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
+import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
+import SlTooltip from '@shoelace-style/shoelace/dist/react/tooltip/index';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -95,18 +97,30 @@ export function FocusTaskCard({
           <div>
             {startPip &&
               (!pipActive ? (
-                <Button onClick={() => startPip(true)}>
-                  <Icon name={IconName.PictureInPicture} />
-                </Button>
+                <SlTooltip content="Enter Picture-in-Picture">
+                  <SlIconButton
+                    name="pip"
+                    label="Enter Picture-in-Picture"
+                    onClick={() => startPip(true)}
+                  />
+                </SlTooltip>
               ) : (
-                <Button onClick={() => startPip(false)}>
-                  <Icon name={IconName.PictureInPictureExit} />
-                </Button>
+                <SlTooltip content="Exit Picture-in-Picture">
+                  <SlIconButton
+                    name="box-arrow-in-up-left"
+                    label="Exit Picture-in-Picture"
+                    onClick={() => startPip(false)}
+                  />
+                </SlTooltip>
               ))}
             {!isPlanning && (
-              <Button onClick={() => setSnoozeVisible((v) => !v)}>
-                Snooze
-              </Button>
+              <SlTooltip content="Snooze...">
+                <SlIconButton
+                  name="clock-history"
+                  label="Snooze..."
+                  onClick={() => setSnoozeVisible((v) => !v)}
+                />
+              </SlTooltip>
             )}
           </div>
         </div>

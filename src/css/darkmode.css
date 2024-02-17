@@ -11,6 +11,18 @@
     --color-text: white;
     --color-accent: hsl(192deg 90% 45%);
     --color-alert: hsl(0, 100%, 60%);
+    /* Shoelace theme generated from --color-accent using https://codepen.io/claviska/full/QWveRgL */
+    --sl-color-primary-50: rgb(242 251 253);
+    --sl-color-primary-100: rgb(212 241 249);
+    --sl-color-primary-200: rgb(179 231 243);
+    --sl-color-primary-300: rgb(140 218 238);
+    --sl-color-primary-400: rgb(84 200 229);
+    --sl-color-primary-500: rgb(11 174 214);
+    --sl-color-primary-600: rgb(9 143 177);
+    --sl-color-primary-700: rgb(7 118 145);
+    --sl-color-primary-800: rgb(6 97 120);
+    --sl-color-primary-900: rgb(4 69 86);
+    --sl-color-primary-950: rgb(3 43 53);
   }
 
   html:root[data-devmode] {

@@ -6,9 +6,7 @@ import s from './Icon.module.css';
 // library here: https://fonts.google.com/icons?icon.set=Material+Symbols&icon.style=Outlined
 
 export enum IconName {
-  PictureInPicture = 'pip',
   Add = 'add',
-  PictureInPictureExit = 'pip_exit',
 }
 
 export interface IconProps extends HTMLAttributes<HTMLSpanElement> {

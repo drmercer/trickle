@@ -67,6 +67,18 @@ a {
   --color-button-text: white;
   --color-appbar-bg: var(--color-accent);
   --color-appbar-text: white;
+  /* Shoelace theme generated from --color-accent using https://codepen.io/claviska/full/QWveRgL */
+  --sl-color-primary-50: rgb(246 250 251);
+  --sl-color-primary-100: rgb(224 239 243);
+  --sl-color-primary-200: rgb(200 227 234);
+  --sl-color-primary-300: rgb(174 213 223);
+  --sl-color-primary-400: rgb(138 195 209);
+  --sl-color-primary-500: rgb(91 171 191);
+  --sl-color-primary-600: rgb(37 143 170);
+  --sl-color-primary-700: rgb(8 118 145);
+  --sl-color-primary-800: rgb(7 97 120);
+  --sl-color-primary-900: rgb(5 69 86);
+  --sl-color-primary-950: rgb(3 43 53);
 }
 
 /* Dark mode colors are in darkmode.css */

@@ -1,11 +1,12 @@
-.link:not([aria-current]) {
-  color: var(--color-accent);
-  text-decoration: underline;
+/* ugh, double class needed to override the default style on the UnstyledButton */
+.link.link {
   font-weight: bold;
 }
 
-.link[aria-current] {
-  font-weight: bold;
+.link:not([aria-current]) {
+  color: var(--color-accent);
+  text-decoration: underline;
+  cursor: pointer;
 }
 
 .link:hover {

@@ -1,0 +1,39 @@
+---
+import Base from '../../layouts/base.astro';
+import AutoAnimate from '../../components/AutoAnimate.astro';
+---
+
+<style>
+  .page {
+    padding: 20px;
+  }
+
+  .container {
+    background: salmon;
+    padding: 10px;
+    min-height: 200px;
+  }
+
+  .container > * {
+    margin-bottom: 10px;
+    margin-trim: block;
+    background-color: rgba(255, 255, 255, 50%);
+  }
+</style>
+<Base>
+  <section class="page">
+    <h1>Top aligned</h1>
+    <AutoAnimate class="container">
+      <div>One</div>
+      <div>One</div>
+      <div>One</div>
+    </AutoAnimate>
+  </section>
+</Base>
+<script type="module">
+  document.querySelectorAll('.container > *').forEach((el) => {
+    el.onclick = () => {
+      el.remove();
+    };
+  });
+</script>

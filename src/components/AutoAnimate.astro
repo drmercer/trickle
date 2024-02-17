@@ -1,0 +1,14 @@
+---
+const { class: className } = Astro.props;
+---
+
+<div data-animate-me class={className}>
+  <slot />
+</div>
+<script>
+  import autoAnimate from '../deps/autoanimate/index';
+
+  document.querySelectorAll('[data-animate-me]').forEach((el) => {
+    autoAnimate(el);
+  });
+</script>

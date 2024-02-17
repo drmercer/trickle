@@ -1,5 +1,5 @@
 import { ReactNode } from 'react';
-import SlButton from '@shoelace-style/shoelace/dist/react/button/index';
+import { SlButton } from '../../deps/shoelace';
 
 export interface ButtonProps {
   compact?: boolean;

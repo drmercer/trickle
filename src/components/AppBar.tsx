@@ -6,8 +6,7 @@ import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { usePrefersDarkMode } from '../hooks/darkmode';
 import { UnstyledButton } from './ui/UnstyledButton';
-import SlAvatar from '@shoelace-style/shoelace/dist/react/avatar/index';
-import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
+import { SlAvatar, SlIconButton } from '../deps/shoelace';
 
 export interface AppBarProps {
   // nothing here yet

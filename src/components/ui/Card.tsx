@@ -1,7 +1,7 @@
 import { HTMLAttributes } from 'react';
 import s from './Card.module.css';
 import { forwardRef } from 'react';
-import SlCard from '@shoelace-style/shoelace/dist/react/card/index';
+import { SlCard } from '../../deps/shoelace';
 
 export interface CardProps extends HTMLAttributes<HTMLDivElement> {
   // nothing here

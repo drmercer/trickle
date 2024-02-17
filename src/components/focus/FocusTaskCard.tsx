@@ -16,10 +16,8 @@ import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
-import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
-import SlTooltip from '@shoelace-style/shoelace/dist/react/tooltip/index';
 import { preventDefaultAnd } from '../../utils/reactutils';
-import SlIcon from '@shoelace-style/shoelace/dist/react/icon/index';
+import { SlIcon, SlIconButton, SlTooltip } from '../../deps/shoelace';
 
 export interface FocusTaskCardProps {
   headTask: Task;

@@ -9,10 +9,9 @@ import { taskLink } from '../../fn/task/link';
 import { UnstyledButton } from '../ui/UnstyledButton';
 import { Card } from '../ui/Card';
 import { ReactNode } from 'react';
-import { Button } from '../ui/Button';
 import { ProjectLink } from '../ProjectLink';
 import { stringifyUserDateTime } from '../../utils/userdate';
-import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
+import { SlIconButton } from '../../deps/shoelace';
 
 export interface TaskListItemProps {
   task: Task;

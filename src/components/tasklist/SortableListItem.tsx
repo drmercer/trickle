@@ -4,7 +4,7 @@ import { UnstyledButton } from '../ui/UnstyledButton';
 import s from './SortableListItem.module.css';
 import { ReactNode } from 'react';
 import { UniqueIdentifier } from '@dnd-kit/core';
-import SlIcon from '@shoelace-style/shoelace/dist/react/icon/index';
+import { SlIcon } from '../../deps/shoelace';
 
 export interface SortableListItemProps {
   id: UniqueIdentifier;

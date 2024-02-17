@@ -12,11 +12,8 @@ import { useStableKeyGetter } from '../../db/hooks/task';
 import { getPlanningProjectId } from '../../fn/task/planning';
 import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
-import { Button } from '../ui/Button';
 import { useCompleteTask } from '../../hooks/quickactions';
-import { useState } from 'react';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
-import { Icon, IconName } from '../ui/Icon';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
 
 export function FocusPage() {
@@ -49,9 +46,9 @@ export function FocusPage() {
           ref={mainRef}
         >
           {!headTask && (
-            <div>
-              Nothing left in your plan -{' '}
-              <ProjectLink projectId={null}>Plan more activities</ProjectLink>.
+            <div className={s.empty}>
+              <p>Nothing left in your plan.</p>
+              <ProjectLink projectId={null}>Plan more activities</ProjectLink>
             </div>
           )}
           {headTask && (

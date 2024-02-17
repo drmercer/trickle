@@ -41,9 +41,6 @@ export function FocusPage() {
   const planningProjectId = headTask && getPlanningProjectId(headTask);
   const isPlanning = planningProjectId !== undefined;
 
-  const [isAdding, setIsAdding] = useState(false);
-  const canAdd = !isPlanning;
-
   return (
     <PlanningProjectProvider>
       <StandardLayout header={<AppBar />} innerClassName={s.page}>
@@ -60,23 +57,10 @@ export function FocusPage() {
           {headTask && (
             <div key={stableKey(headTask._id)} className={s.focusTaskWrapper}>
               <ProjectBreadcrumbs />
-              <FocusTaskCard
-                headTask={headTask}
-                {...pip}
-                showAddTaskView={isAdding}
-              />
+              <FocusTaskCard headTask={headTask} {...pip} />
             </div>
           )}
         </main>
-        {canAdd && (
-          <Button
-            className={s.addFab}
-            data-adding={isAdding}
-            onClick={() => setIsAdding((is) => !is)}
-          >
-            <Icon name={IconName.Add} />
-          </Button>
-        )}
       </StandardLayout>
     </PlanningProjectProvider>
   );

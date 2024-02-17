@@ -22,21 +22,6 @@
   max-width: min(100%, 600px);
 }
 
-.addFab {
-  aspect-ratio: 1;
-  position: fixed;
-  --fab-pos: clamp(10px, 10vmin, 30px);
-  bottom: var(--fab-pos);
-  right: var(--fab-pos);
-  border-radius: 50%;
-  transition: transform ease-in-out 300ms;
-  box-shadow: 0 2px 3px 0px rgba(0, 0, 0, 0.2);
-}
-
-.addFab[data-adding=true] {
-  transform: rotate(135deg);
-}
-
 .footer {
   text-align: end;
 }

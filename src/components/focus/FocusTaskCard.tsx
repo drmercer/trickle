@@ -13,7 +13,6 @@ import { PlanPageContents } from '../pages/plan/PlanPageContents';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
-import { Icon, IconName } from '../ui/Icon';
 import { Input } from '../ui/Input';
 import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
@@ -77,10 +76,7 @@ export function FocusTaskCard({
 
   return (
     <div>
-      <Card
-        className={classList(s.focusTask, isPlanning && s.planning)}
-        maxWidth={null}
-      >
+      <Card className={classList(s.focusTask, isPlanning && s.planning)}>
         <div className={s.focusTaskTitle}>
           <a href={link} target="_blank" rel="noreferrer">
             <TaskText>{headTaskText}</TaskText>

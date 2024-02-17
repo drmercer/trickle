@@ -10,7 +10,7 @@ export interface ModalProps extends BareModalProps {
 export function Modal({ children, onEscape, ...rest }: ModalProps) {
   return (
     <BareModal {...rest} className={s.modal} onEscape={onEscape}>
-      <Card maxWidth={null}>{children}</Card>
+      <Card>{children}</Card>
     </BareModal>
   );
 }

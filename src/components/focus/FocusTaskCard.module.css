@@ -31,3 +31,8 @@
   color: var(--color-alert);
   font-weight: bold;
 }
+
+.addBtnRow {
+  display: flex;
+  justify-content: end;
+}

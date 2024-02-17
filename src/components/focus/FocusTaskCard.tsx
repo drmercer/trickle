@@ -19,19 +19,18 @@ import s from './FocusTaskCard.module.css';
 import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
 import SlTooltip from '@shoelace-style/shoelace/dist/react/tooltip/index';
 import { preventDefaultAnd } from '../../utils/reactutils';
+import SlIcon from '@shoelace-style/shoelace/dist/react/icon/index';
 
 export interface FocusTaskCardProps {
   headTask: Task;
   startPip?: (pipActive: boolean) => void;
   pipActive?: boolean;
-  showAddTaskView?: boolean;
 }
 
 export function FocusTaskCard({
   headTask,
   startPip,
   pipActive,
-  showAddTaskView = false,
 }: FocusTaskCardProps) {
   const now = useNow();
   const updateTask = useTaskUpdate();
@@ -44,6 +43,10 @@ export function FocusTaskCard({
 
   const headTaskIsUrgent = isUrgentNow(now)(headTask);
   const isPlanning = headTask.special?.type === 'planning';
+
+  const [add, setAdd] = useState(false);
+  const canAdd = !isPlanning;
+  const showAddTaskView = add && canAdd;
 
   // TODO extract snooze UI into a subcomponent that stores the interruptDoable state
   useEffect(() => {
@@ -152,6 +155,15 @@ export function FocusTaskCard({
           </form>
         )}
       </div>
+      {canAdd && (
+        <div className={s.addBtnRow}>
+          <SlTooltip content="Add for later...">
+            <Button circle onClick={() => setAdd((v) => !v)}>
+              <SlIcon name="plus" label="Add for later..." />
+            </Button>
+          </SlTooltip>
+        </div>
+      )}
     </div>
   );
 }

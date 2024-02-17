@@ -4,6 +4,7 @@ import SlButton from '@shoelace-style/shoelace/dist/react/button/index';
 export interface ButtonProps {
   compact?: boolean;
   primary?: boolean;
+  circle?: boolean;
   onClick?: () => void;
   // native button attributes:
   className?: string;
@@ -11,10 +12,17 @@ export interface ButtonProps {
   children?: ReactNode;
 }
 
-export function Button({ compact, children, primary, ...props }: ButtonProps) {
+export function Button({
+  compact,
+  children,
+  primary,
+  circle,
+  ...props
+}: ButtonProps) {
   return (
     <SlButton
       variant={primary ? 'primary' : 'default'}
+      circle={circle}
       size={compact ? 'small' : 'medium'}
       {...props}
     >

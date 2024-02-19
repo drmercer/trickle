@@ -85,6 +85,8 @@ html:root {
 
 * {
   accent-color: var(--color-accent);
+  /* Remove tap color in mobile Chromium browsers */
+  -webkit-tap-highlight-color: transparent;
 }
 
 html[data-devmode] {

@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import { useAuthState } from '../../hooks/auth';
 import { LoadingPage } from '../pages/LoadingPage';
 import { LoginPage } from '../pages/LoginPage';
+import { AuthPromiseContext } from '../../db/hooks/waitforauth';
 
 export interface LoggedInPageProps {
   // TODO add fallback prop
@@ -9,10 +10,11 @@ export interface LoggedInPageProps {
 }
 
 export function LoggedInPage({ children }: LoggedInPageProps) {
-  const { isAuthedOrCached, isLoadingAndNotCached } = useAuthState();
+  const { isAuthedOrCached, isLoadingAndNotCached, authPromise } =
+    useAuthState();
 
   return (
-    <>
+    <AuthPromiseContext.Provider value={authPromise}>
       {isLoadingAndNotCached ? (
         <LoadingPage why={`Waiting for auth: ${isLoadingAndNotCached}`} />
       ) : isAuthedOrCached ? (
@@ -20,6 +22,6 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
       ) : (
         <LoginPage />
       )}
-    </>
+    </AuthPromiseContext.Provider>
   );
 }

@@ -1,8 +1,9 @@
 import { useAuth0 } from '@auth0/auth0-react';
 import { useConvexAuth } from 'convex/react';
-import { useCallback, useContext } from 'react';
+import { useCallback, useContext, useEffect, useMemo } from 'react';
 import { ConvexUserContext } from '../components/providers/AppProviders';
 import { LocalCacheContext, useCachedIfNullish } from './localstorage';
+import { defer } from '../utils/async';
 
 const ConvexUserCacheKey = 'convexUser';
 const Auth0UserCacheKey = 'auth0User';
@@ -55,6 +56,22 @@ export function useAuthState() {
   const isAuthedOrCached =
     isAuthed || (!!cachedConvexUser && !!cachedAuth0User && !!isLoading);
 
+  const { resolve: resolveAuth, promise: authPromise } = useMemo(() => {
+    const deferred = defer<void>();
+    const promise = deferred.promise.then(() =>
+      console.log('authPromise resolved!'),
+    );
+    return {
+      ...deferred,
+      promise,
+    };
+  }, []);
+  useEffect(() => {
+    if (isAuthed) {
+      resolveAuth();
+    }
+  }, [isAuthed, resolveAuth]);
+
   return {
     isAuthedOrCached,
     isLoadingAndNotCached: !isAuthedOrCached && isLoading,
@@ -64,6 +81,7 @@ export function useAuthState() {
     auth0User: cachedAuth0User,
     convexUser: cachedConvexUser,
     logOut,
+    authPromise,
     ...rest,
   };
 }

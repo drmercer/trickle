@@ -16,6 +16,7 @@ import { TrickleAuthParams } from '../../../convex/util/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';
+import { useWithWaitForAuth } from './waitforauth';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
@@ -71,22 +72,24 @@ export function useTaskAdd(): (
       );
     },
   );
-  return useWithSavingState(
-    useCallback(
-      async (t: NewTask, authParams?: TrickleAuthParams) => {
-        const realId = await f({ t, ...authParams });
-        // track the
-        const tempId = tempIds.current.shift();
-        if (tempId && realId) {
-          taskIdMap.set(realId, tempId);
-        } else {
-          console.warn('An ID is missing after adding a task', {
-            realId,
-            tempId,
-          });
-        }
-      },
-      [f, taskIdMap],
+  return useWithWaitForAuth(
+    useWithSavingState(
+      useCallback(
+        async (t: NewTask, authParams?: TrickleAuthParams) => {
+          const realId = await f({ t, ...authParams });
+          // track the
+          const tempId = tempIds.current.shift();
+          if (tempId && realId) {
+            taskIdMap.set(realId, tempId);
+          } else {
+            console.warn('An ID is missing after adding a task', {
+              realId,
+              tempId,
+            });
+          }
+        },
+        [f, taskIdMap],
+      ),
     ),
   );
 }
@@ -112,18 +115,20 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
     },
   );
   const open: Task[] | undefined = useTaskList()?.[0];
-  return useWithSavingState(
-    useCallback(
-      (updates: TaskUpdate[]) => {
-        const dueUpdates = getMutationTriggeredUpdates(
-          open ?? [],
-          updates,
-          Date.now(),
-        );
-        const fullUpdates = updates.concat(dueUpdates);
-        return mutation({ updates: fullUpdates });
-      },
-      [mutation, open],
+  return useWithWaitForAuth(
+    useWithSavingState(
+      useCallback(
+        (updates: TaskUpdate[]) => {
+          const dueUpdates = getMutationTriggeredUpdates(
+            open ?? [],
+            updates,
+            Date.now(),
+          );
+          const fullUpdates = updates.concat(dueUpdates);
+          return mutation({ updates: fullUpdates });
+        },
+        [mutation, open],
+      ),
     ),
   );
 }

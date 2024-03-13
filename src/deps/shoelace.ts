@@ -1,8 +1,4 @@
-import SlAvatar from '@shoelace-style/shoelace/dist/react/avatar/index';
-import SlButton from '@shoelace-style/shoelace/dist/react/button/index';
-import SlCard from '@shoelace-style/shoelace/dist/react/card/index';
-import SlIcon from '@shoelace-style/shoelace/dist/react/icon/index';
-import SlIconButton from '@shoelace-style/shoelace/dist/react/icon-button/index';
-import SlTooltip from '@shoelace-style/shoelace/dist/react/tooltip/index';
+// This makes it easier to import Shoelace components the right way
+export * from '@shoelace-style/shoelace/dist/react/index';
 
-export { SlAvatar, SlButton, SlCard, SlIcon, SlIconButton, SlTooltip };
+export { SlInput as SlInputElement } from '@shoelace-style/shoelace';

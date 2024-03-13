@@ -17,7 +17,7 @@ import { Input } from '../ui/Input';
 import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
 import { preventDefaultAnd } from '../../utils/reactutils';
-import { SlIcon, SlIconButton, SlTooltip } from '../../deps/shoelace';
+import { SlSwitch, SlIcon, SlIconButton, SlTooltip } from '../../deps/shoelace';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -135,18 +135,18 @@ export function FocusTaskCard({
             Doable at:
             <Input
               value={snoozeUntil}
-              onChange={(e) => setSnoozeUntil(e.currentTarget.value)}
+              onInput={(newValue) => (
+                console.log(newValue), setSnoozeUntil(newValue)
+              )}
             />
-            <div>
-              <label>
-                <input
-                  type="checkbox"
-                  checked={interruptDoable}
-                  onChange={() => setInterruptDoable((x) => !x)}
-                />{' '}
+            <p>
+              <SlSwitch
+                checked={interruptDoable}
+                onSlChange={() => setInterruptDoable((x) => !x)}
+              >
                 Interrupt me
-              </label>
-            </div>
+              </SlSwitch>
+            </p>
             <div>
               <Button type="submit">Save</Button>
             </div>

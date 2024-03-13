@@ -6,6 +6,7 @@ import s from './NewTaskInput.module.css';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import { parseUserText, parsedOptionLabel } from '../../fn/task/shorthand';
+import { preventDefaultAnd } from '../../utils/reactutils';
 
 export interface NewTaskInputProps {
   addTask: (
@@ -68,23 +69,16 @@ export function NewTaskInput({
   }
 
   return (
-    <div className={classList(s.NewTaskInput, className)}>
+    <form
+      className={classList(s.NewTaskInput, className)}
+      onSubmit={preventDefaultAnd(submit)}
+    >
       <Input
         className={s.input}
-        type="text"
-        // These two are intended to disable Brave for Android's password autofill bar
-        name="activityname"
-        autoComplete="off"
+        disableAutofill
         enterKeyHint="done"
         value={newTaskText}
-        onInput={(e) => setNewTaskText(e.currentTarget.value)}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            submit();
-            e.currentTarget.focus();
-          }
-        }}
+        onInput={setNewTaskText}
       />
       <div ref={rootRef}>
         {(showSuggestions || newTaskText.includes(' ')) && (
@@ -110,6 +104,6 @@ export function NewTaskInput({
           </div>
         )}
       </div>
-    </div>
+    </form>
   );
 }

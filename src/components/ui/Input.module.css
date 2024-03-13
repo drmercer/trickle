@@ -1,18 +1,12 @@
 .Input {
-  /* Note similarities to Button */
-  background-color: var(--color-bg-input);
-  color: var(--color-text-input);
-  border: 2px solid var(--color-accent);
-  border-radius: 5px;
-  padding: 3px; /* + 2px border matches 5px padding for Button */
-  font-weight: bold;
-  font-size: 1em;
+  /* nothing here, yay shoelace */
 }
 
+/* TODO hack this into Shoelace, maybe?
 .Input:focus {
   outline: none;
 }
 .Input:focus-visible {
   outline: 1px solid var(--color-button-bg);
   outline-offset: -5px;
-}
+} */

@@ -1,5 +1,6 @@
 .taskHeader {
   display: flex;
+  align-items: center;
 }
 
 .taskHeader > * + * {

@@ -11,7 +11,7 @@
   margin: 10px auto;
 }
 
-.Card > sl-card {
+.Card {
   --padding: 10px;
   width: 100%;
 }

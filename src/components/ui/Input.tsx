@@ -11,6 +11,8 @@ export interface InputProps {
   onKeyDown?: () => void;
   disableAutofill?: boolean;
   enterKeyHint?: HTMLInputElement['enterKeyHint'];
+  filled?: boolean;
+  placeholder?: string;
 }
 
 export const Input = forwardRef<SlInputElement, InputProps>(function Input(

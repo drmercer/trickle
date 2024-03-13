@@ -14,12 +14,14 @@ export interface NewTaskInputProps {
   ) => Promise<unknown>;
   className?: string;
   showSuggestions?: boolean;
+  filled?: boolean;
 }
 
 export function NewTaskInput({
   addTask,
   className,
   showSuggestions,
+  filled,
 }: NewTaskInputProps) {
   const [newTaskText, setNewTaskText] = useState('');
   const taskStore = useTaskStore();
@@ -79,6 +81,8 @@ export function NewTaskInput({
         enterKeyHint="done"
         value={newTaskText}
         onInput={setNewTaskText}
+        filled={filled}
+        placeholder="Add an activity..."
       />
       <div ref={rootRef}>
         {(showSuggestions || newTaskText.includes(' ')) && (

@@ -1,19 +1,21 @@
-import { HTMLAttributes } from 'react';
+import { ReactNode } from 'react';
 import s from './Card.module.css';
 import { forwardRef } from 'react';
-import { SlCard } from '../../deps/shoelace';
+import { SlCard, SlCardElement } from '../../deps/shoelace';
+import { classList } from '../../fn/classlist';
 
-export interface CardProps extends HTMLAttributes<HTMLDivElement> {
-  // nothing here
+export interface CardProps {
+  className?: string;
+  children?: ReactNode;
 }
 
-export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
+export const Card = forwardRef<SlCardElement, CardProps>(function Card(
   { ...props },
   ref,
 ) {
   return (
-    <div {...props} ref={ref} className={`${s.Card} ${props.className}`}>
-      <SlCard>{props.children}</SlCard>
-    </div>
+    <SlCard {...props} ref={ref} className={classList(s.Card, props.className)}>
+      {props.children}
+    </SlCard>
   );
 });

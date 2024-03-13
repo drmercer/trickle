@@ -1,9 +1,6 @@
 .NewTaskPlaceholderItem {
   display: flex;
   align-items: center;
-  border: 2px dashed var(--color-accent);
-  border-radius: 5px;
-  padding: 5px;
 }
 
 .NewTaskPlaceholderItem > * {
@@ -21,6 +18,5 @@
 }
 
 .NewTaskPlaceholderItem .handle {
-  /* Align with other tasks */
-  padding-right: 3px;
+  /* Nothing here */
 }

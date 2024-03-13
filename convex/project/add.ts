@@ -1,3 +1,4 @@
+import { ConvexError } from 'convex/values';
 import { NewProject } from '../../src/types/project';
 import { Doc } from '../_generated/dataModel';
 import { MutationCtx, mutation } from '../_generated/server';
@@ -10,11 +11,11 @@ export default mutation(
   withAuth<void, MutationCtx, P>(async ({ db, user, connection }, { p }) => {
     if (!p) {
       // TODO use schema validation to not need this
-      throw new Error('No NewProject provided');
+      throw new ConvexError('No NewProject provided');
     }
     const ownerId = connection?.ownerId ?? user?._id;
     if (!ownerId) {
-      throw new Error('Not authenticated');
+      throw new ConvexError('Not authenticated');
     }
     const message: Omit<Doc<'projects'>, '_id' | '_creationTime'> = {
       ownerId,

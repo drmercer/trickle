@@ -3,6 +3,7 @@ import { niceIdToConvexId } from '../../src/utils/convex';
 import { withAuth } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
 import { MutationCtx, mutation } from '../_generated/server';
+import { ConvexError } from 'convex/values';
 
 type P = { updates?: TaskUpdate[] };
 
@@ -10,11 +11,11 @@ export default mutation(
   withAuth<void, MutationCtx, P>(
     async ({ db, user, connection }, { updates }) => {
       if (!updates) {
-        throw new Error('Invalid args');
+        throw new ConvexError('Invalid args');
       }
       const ownerId = connection?.ownerId ?? user?._id;
       if (!ownerId) {
-        throw new Error('Not authenticated');
+        throw new ConvexError('Not authenticated');
       }
 
       // Note: any due updates should be computed before calling this mutation
@@ -23,7 +24,7 @@ export default mutation(
         const tid = niceIdToConvexId('tasks', _id);
         const t = await db.get(tid);
         if (!t || t.ownerId !== ownerId) {
-          throw new Error('Task not found ' + tid);
+          throw new ConvexError('Task not found ' + tid);
         }
         const orig: Task = inflateTask(t);
         const updated: Task = {

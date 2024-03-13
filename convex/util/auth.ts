@@ -2,6 +2,7 @@ import { FunctionArgs } from 'convex/server';
 import { User } from '../../src/types/user';
 import { DatabaseReader, MutationCtx, QueryCtx } from './../_generated/server';
 import { Doc } from '../_generated/dataModel';
+import { ConvexError } from 'convex/values';
 
 export async function maybeGetAuthUser({
   db,
@@ -13,7 +14,7 @@ export async function maybeGetAuthUser({
   }
   const user = await findUserForTokenId(db, identity.tokenIdentifier);
   if (!user) {
-    throw new Error('Cannot find user data for identity');
+    throw new ConvexError('Cannot find user data for identity');
   }
   return user;
 }
@@ -80,7 +81,7 @@ export function withAuthUser<
   const fn = withAuth<T, C, P>(async (ctx, args) => {
     const { user } = ctx;
     if (!user) {
-      throw new Error('Not authenticated - user required');
+      throw new ConvexError('Not authenticated - user required');
     }
     return await f({ ...ctx, user }, (args || {}) as any);
   });

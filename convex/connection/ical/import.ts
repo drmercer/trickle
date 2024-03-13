@@ -1,5 +1,5 @@
 'use node';
-import { v } from 'convex/values';
+import { ConvexError, v } from 'convex/values';
 import { isIcalConnection } from '../../../src/types/connection';
 import { api } from '../../_generated/api';
 import { action } from '../../_generated/server';
@@ -16,7 +16,7 @@ export default action({
     const connections = await runQuery(api.connection.list.default, {});
     const c = connections.find((c) => c.id === connectionId);
     if (!c || !isIcalConnection(c)) {
-      throw new Error(`Ical connection '${connectionId}' not found`);
+      throw new ConvexError(`Ical connection '${connectionId}' not found`);
     }
 
     const icalData: string = await fetch(c.typeDetails.url).then((r) =>

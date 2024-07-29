@@ -1,4 +1,4 @@
-// NO IMPORTS in this file! This file is symlinked in both the main (Next.js) project and the webext project.
+// NO IMPORTS in this file! This file is symlinked in both the main project and the webext project.
 
 // export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
 export const TRICKLE_ORIGIN = 'http://localhost:3000';

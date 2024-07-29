@@ -2,7 +2,7 @@
   "manifest_version": 3,
   "name": "Trickle",
   "version": "0.0.1",
-  "description": "Intercept notifications and send to Trickle",
+  "description": "Extra magic powers for Trickle",
   "background": {
     "service_worker": "src/background.js",
     "type": "module"
@@ -10,25 +10,24 @@
   "action": {
     "default_popup": "src/popup.html"
   },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://trickle.danmercer.net/*",
+        "http://localhost:3000/*",
+        "https://localhost:3000/*"
+      ],
+      "js": ["src/content/tricklescript.js"]
+    }
+  ],
   "web_accessible_resources": [
     {
-      "resources": [
-        "src/screenedsite.html"
-      ],
-      "matches": [
-        "https://*/*"
-      ],
+      "resources": ["src/screenedsite.html"],
+      "matches": ["https://*/*"],
       "use_dynamic_url": true
     }
   ],
-  "permissions": [
-    "storage",
-    "activeTab"
-  ],
-  "optional_permissions": [
-    "scripting"
-  ],
-  "host_permissions": [
-    "https://*/"
-  ]
+  "permissions": ["storage", "activeTab"],
+  "optional_permissions": ["scripting"],
+  "host_permissions": ["https://*/"]
 }

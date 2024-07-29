@@ -15,6 +15,7 @@ import { usePipMode } from '../../hooks/pip';
 import { useCompleteTask } from '../../hooks/quickactions';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
+import { useEffect } from 'react';
 
 export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
@@ -34,6 +35,17 @@ export function FocusPage() {
       completeHeadTask?.();
     },
   );
+
+  // whenever head task changes, emit a postMessage.
+  useEffect(() => {
+    if (headTask) {
+      window.postMessage({
+        type: '_CurrentTask',
+        task: headTask,
+      });
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [headTask?._id]);
 
   const planningProjectId = headTask && getPlanningProjectId(headTask);
   const isPlanning = planningProjectId !== undefined;

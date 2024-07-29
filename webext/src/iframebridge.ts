@@ -3,9 +3,12 @@ import { reducerMessageHandler } from './reducer/reducer.js';
 
 receiveCallsAsWebext({
   ReducerAction: reducerMessageHandler,
-  HelloWorld: async ({ message }) => {
-    console.log('Received test message: ' + message);
-    return message.length;
+  async Init({}) {
+    console.log('Received init call');
+    return {
+      version: chrome.runtime.getManifest().version,
+      supportedQuestionTypes: Object.keys(this),
+    };
   },
 });
 

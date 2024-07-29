@@ -121,7 +121,10 @@ export function receiveCallsAsWebext(handlers: {
 }
 
 export type QuestionTypes = {
-  HelloWorld: (q: { message: string }) => number;
+  Init: (q: {}) => {
+    version: string;
+    supportedQuestionTypes: string[];
+  };
   // TODO(someday) rip out reducer and just use bare question-answer calls
   ReducerAction: (q: WebextAction) => WebextActionResult;
 };

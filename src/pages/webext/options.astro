@@ -6,4 +6,9 @@ import WebextPopupPage from '../../components/pages/WebextPopupPage';
 <Base>
   <WebextPopupPage client:only="react" />
   <!-- TODO add a new settings page component -->
+   <script>
+    import { makeCallAsTrickle } from '../../webext/shared';
+
+    makeCallAsTrickle('Init', {}).then(console.log);
+   </script>
 </Base>

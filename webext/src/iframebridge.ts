@@ -1,7 +1,13 @@
 import { TRICKLE_ORIGIN, receiveCallsAsWebext } from './shared.js';
 import { reducerMessageHandler } from './reducer/reducer.js';
 
-receiveCallsAsWebext(reducerMessageHandler);
+receiveCallsAsWebext({
+  ReducerAction: reducerMessageHandler,
+  HelloWorld: async ({ message }) => {
+    console.log('Received test message: ' + message);
+    return message.length;
+  },
+});
 
 const trickleUrl = document.querySelector('input')!.value;
 const iframe = document.querySelector('iframe')!;

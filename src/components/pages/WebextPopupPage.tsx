@@ -5,7 +5,8 @@ import { useWebextReducer } from '../../hooks/webext';
 export default function WebextPopupPage() {
   const [store, dispatch] = useWebextReducer();
   const currentSite = store?.currentSite;
-  const showAlert = useShowAlert();
+  // TODO(someday) fix this
+  const showAlert = (...args: any[]) => window.alert(JSON.stringify(args)); // useShowAlert();
 
   async function testAction() {
     if (!currentSite) {

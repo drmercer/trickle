@@ -1,13 +1,14 @@
 // NO IMPORTS in this file! This file is symlinked in both the main project and the webext project.
 
 // export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
-export const TRICKLE_ORIGIN = 'http://localhost:3000';
+export const TRICKLE_ORIGIN = 'https://localhost:3000';
 
 export const WEBEXT_ORIGIN =
   'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbfa';
 
-const kind = 'TricklePopupMessage';
+const kind = 'TrickleWebextMessage';
 
+// TODO(someday) rip out reducer and move the "store" into the webpage instead of the extension
 export interface DataStore {
   currentSite: string | null;
   storage: {
@@ -23,6 +24,7 @@ export interface DataStore {
 export async function makeCall(
   target: Window,
   origin: string,
+  type: string,
   question: unknown,
 ): Promise<any> {
   const messageId = Math.random().toString(36).slice(2);
@@ -42,6 +44,7 @@ export async function makeCall(
   target.postMessage(
     {
       kind,
+      type,
       messageId,
       question,
     },
@@ -52,14 +55,14 @@ export async function makeCall(
 
 export function receiveCalls(
   origin: string,
-  handler: (question: any) => Promise<any>,
+  handler: (type: string, question: any) => Promise<any>,
 ): () => void {
   const listener = async (e: MessageEvent) => {
     console.log('Recieved message from ' + e.origin, e.data);
     if (e.origin === origin && e.data?.kind === kind) {
       const messageId: string = e.data.messageId;
       try {
-        const answer = await handler(e.data.question);
+        const answer = await handler(e.data.type, e.data.question);
         (e.source as Window)?.postMessage(
           {
             messageId,
@@ -84,24 +87,44 @@ export function receiveCalls(
   return () => window.removeEventListener('message', listener);
 }
 
-export async function makeCallAsTrickle(
-  question: WebextAction,
-): Promise<WebextActionResult> {
+export async function makeCallAsTrickle<Q extends keyof QuestionTypes>(
+  questionType: Q,
+  question: Parameters<QuestionTypes[Q]>[0],
+): Promise<ReturnType<QuestionTypes[Q]>> {
   try {
-    return await makeCall(window.parent, WEBEXT_ORIGIN, question);
+    return await makeCall(window.parent, WEBEXT_ORIGIN, questionType, question);
   } catch (err) {
-    console.error(`Error dispatching ${question.action} action`, err);
-    return {
-      success: false,
-    };
+    console.error(`Error dispatching ${questionType} action`, err);
+    if (questionType == 'ReducerAction') {
+      // Legacy behavior for reducer calls
+      // TODO(someday) rip out reducer and move the "store" into the webpage instead of the extension
+      return { success: false } as any;
+    } else {
+      throw err;
+    }
   }
 }
 
-export function receiveCallsAsWebext(
-  handler: (question: WebextAction) => Promise<WebextActionResult>,
-) {
-  receiveCalls(TRICKLE_ORIGIN, handler);
+export function receiveCallsAsWebext(handlers: {
+  [questionType in keyof QuestionTypes]: (
+    ...q: Parameters<QuestionTypes[questionType]>
+  ) => Promise<ReturnType<QuestionTypes[questionType]>>;
+}) {
+  const prototypeLessHandlers = Object.assign(Object.create(null), handlers);
+  receiveCalls(TRICKLE_ORIGIN, async (type, question) => {
+    if (type in prototypeLessHandlers) {
+      return await prototypeLessHandlers[type](question);
+    } else {
+      throw new Error(`Unknown question type: ${type}`);
+    }
+  });
 }
+
+export type QuestionTypes = {
+  HelloWorld: (q: { message: string }) => number;
+  // TODO(someday) rip out reducer and just use bare question-answer calls
+  ReducerAction: (q: WebextAction) => WebextActionResult;
+};
 
 export type WebextAction =
   | { action: 'GetStore' }

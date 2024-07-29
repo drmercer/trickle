@@ -20,7 +20,7 @@ export function useWebextReducer(): [
 
   const dispatch: DispatchWebextAction = useCallback(async (action) => {
     // (If needed) set loading flag?
-    const result = await makeCallAsTrickle(action);
+    const result = await makeCallAsTrickle('ReducerAction', action);
     if (result.updatedStore) {
       setStore(result.updatedStore);
     }

@@ -9,7 +9,7 @@ receiveCallsAsWebext({
   },
 });
 
-const trickleUrl = document.querySelector('input')!.value;
+const trickleUrl = new URL(import.meta.url).searchParams.get('url');
 const iframe = document.querySelector('iframe')!;
 iframe.src = `${TRICKLE_ORIGIN}/webext${trickleUrl}`;
 iframe.onload = () => console.log('iframe loaded!');

@@ -37,7 +37,7 @@
       "use_dynamic_url": true
     }
   ],
-  "permissions": ["storage", "activeTab", "scripting"],
+  "permissions": ["storage", "activeTab", "scripting", "tabs"],
   "optional_permissions": [],
   "host_permissions": ["https://*/"]
 }

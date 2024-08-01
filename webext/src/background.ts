@@ -1,1 +1,53 @@
+import { appendHistoryEntry } from './history.js';
+import { setValue, CurrentTask, getValue } from './storage.js';
+import './debug.js';
+import { TRICKLE_ORIGIN } from './shared.js';
+
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
+
+chrome.runtime.onMessage.addListener(async (msg) => {
+  await handleTaskMaybeChanged(msg.task);
+});
+
+async function handleTaskMaybeChanged(task: any) {
+  const oldTask: any = await getValue(CurrentTask);
+  if (task._id !== oldTask?._id) {
+    await setValue(CurrentTask, task);
+    console.log('Current task changed:', task.text);
+    const oldTaskTabs = oldTask
+      ? (await chrome.tabs.query({ pinned: false })).filter(
+          (t) =>
+            !!t.id &&
+            t.id !== chrome.tabs.TAB_ID_NONE &&
+            !!t.url &&
+            !t.url.startsWith(TRICKLE_ORIGIN),
+        )
+      : [];
+    if (oldTaskTabs.length > 0) {
+      await chrome.tabs.remove(oldTaskTabs.map((t) => t.id!));
+    }
+    // store old task with tab URLs
+    const history = await appendHistoryEntry({
+      taskId: oldTask._id,
+      taskTitle: oldTask.text,
+      tabs: oldTaskTabs.map((t) => ({
+        title: t.title!,
+        url: t.url!,
+      })),
+    });
+    // restore most recent tab URLs for the new task
+    const newTaskTabUrls: string[] =
+      history
+        .findLast((entry) => entry.taskId === task._id)
+        ?.tabs?.map((t) => t.url) ?? [];
+    // TODO if task includes a URL, and it's not already in the list, add it.
+    await Promise.all(
+      newTaskTabUrls.map((url) => {
+        return chrome.tabs.create({
+          url,
+          active: false,
+        });
+      }),
+    );
+  }
+}

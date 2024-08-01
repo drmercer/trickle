@@ -16,10 +16,10 @@ import(chrome.runtime.getURL('src/shared.js'))
     console.error('tricklescript.js failed to load!', err);
   });
 
-window.addEventListener('message', (e) => {
+window.addEventListener('message', async (e) => {
   if (e.source === window && e.origin == trickleOrigin) {
     if (e.data?.type === '_CurrentTask') {
-      console.log('Current task:', e.data?.task?.text);
+      await chrome.runtime.sendMessage(e.data);
     }
   }
 });

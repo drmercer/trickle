@@ -26,6 +26,15 @@
       "resources": ["src/screenedsite.html"],
       "matches": ["https://*/*"],
       "use_dynamic_url": true
+    },
+    {
+      "resources": ["src/shared.js"],
+      "matches": [
+        "https://trickle.danmercer.net/*",
+        "http://localhost:3000/*",
+        "https://localhost:3000/*"
+      ],
+      "use_dynamic_url": true
     }
   ],
   "permissions": ["storage", "activeTab", "scripting"],

@@ -19,6 +19,9 @@ export async function appendHistoryEntry(
   return history;
 }
 
+/**
+ * IMPORTANT: if this data is ever shared (with Trickle web), consider stripping out the URLs first (and use the extension to open them).
+ */
 export async function getHistory(): Promise<HistoryEntry[]> {
   return (await getValue(TaskHistory, [])) as HistoryEntry[];
 }

@@ -9,11 +9,11 @@ chrome.runtime.onMessage.addListener(async (msg) => {
   await handleTaskMaybeChanged(msg.task);
 });
 
-async function handleTaskMaybeChanged(task: any) {
+async function handleTaskMaybeChanged(newTask: any) {
   const oldTask: any = await getValue(CurrentTask);
-  if (task._id !== oldTask?._id) {
-    await setValue(CurrentTask, task);
-    console.log('Current task changed:', task.text);
+  if (newTask._id !== oldTask?._id) {
+    await setValue(CurrentTask, newTask);
+    console.log('Current task changed:', newTask.text);
     const oldTaskTabs = oldTask
       ? (await chrome.tabs.query({ pinned: false })).filter(
           (t) =>
@@ -38,9 +38,15 @@ async function handleTaskMaybeChanged(task: any) {
     // restore most recent tab URLs for the new task
     const newTaskTabUrls: string[] =
       history
-        .findLast((entry) => entry.taskId === task._id)
+        .findLast((entry) => entry.taskId === newTask._id)
         ?.tabs?.map((t) => t.url) ?? [];
-    // TODO if task includes a URL, and it's not already in the list, add it.
+    // - if task includes a URL, and it's not already in the list, add it.
+    const taskUrls = newTask.text.match(/https?:\/\/\S+/g) ?? [];
+    for (const taskUrl of taskUrls) {
+      if (!newTaskTabUrls.includes(taskUrl)) {
+        newTaskTabUrls.push(taskUrl);
+      }
+    }
     await Promise.all(
       newTaskTabUrls.map((url) => {
         return chrome.tabs.create({

@@ -1,4 +1,4 @@
-import { appendHistoryEntry } from './history.js';
+import { appendHistoryEntry, getHistory } from './history.js';
 import { setValue, CurrentTask, getValue } from './storage.js';
 import './debug.js';
 import { TRICKLE_ORIGIN } from './shared.js';
@@ -10,31 +10,33 @@ chrome.runtime.onMessage.addListener(async (msg) => {
 });
 
 async function handleTaskMaybeChanged(newTask: any) {
+  console.log('Task changed to ', newTask.text);
   const oldTask: any = await getValue(CurrentTask);
   if (newTask._id !== oldTask?._id) {
     await setValue(CurrentTask, newTask);
     console.log('Current task changed:', newTask.text);
-    const oldTaskTabs = oldTask
-      ? (await chrome.tabs.query({ pinned: false })).filter(
-          (t) =>
-            !!t.id &&
-            t.id !== chrome.tabs.TAB_ID_NONE &&
-            !!t.url &&
-            !t.url.startsWith(TRICKLE_ORIGIN),
-        )
-      : [];
-    if (oldTaskTabs.length > 0) {
-      await chrome.tabs.remove(oldTaskTabs.map((t) => t.id!));
+    if (oldTask) {
+      const oldTaskTabs = (await chrome.tabs.query({ pinned: false })).filter(
+        (t) =>
+          !!t.id &&
+          t.id !== chrome.tabs.TAB_ID_NONE &&
+          !!t.url &&
+          !t.url.startsWith(TRICKLE_ORIGIN),
+      );
+      if (oldTaskTabs.length > 0) {
+        await chrome.tabs.remove(oldTaskTabs.map((t) => t.id!));
+      }
+      // store old task with tab URLs
+      await appendHistoryEntry({
+        taskId: oldTask._id,
+        taskTitle: oldTask.text,
+        tabs: oldTaskTabs.map((t) => ({
+          title: t.title!,
+          url: t.url!,
+        })),
+      });
     }
-    // store old task with tab URLs
-    const history = await appendHistoryEntry({
-      taskId: oldTask._id,
-      taskTitle: oldTask.text,
-      tabs: oldTaskTabs.map((t) => ({
-        title: t.title!,
-        url: t.url!,
-      })),
-    });
+    const history = await getHistory();
     // restore most recent tab URLs for the new task
     const newTaskTabUrls: string[] =
       history

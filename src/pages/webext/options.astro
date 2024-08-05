@@ -1,14 +1,19 @@
 ---
 import Base from '../../layouts/base.astro';
-import WebextPopupPage from '../../components/pages/WebextPopupPage';
 ---
 
 <Base>
-  <WebextPopupPage client:only="react" />
+  <pre id="output"></pre>
   <!-- TODO add a new settings page component -->
    <script>
-    import { makeCallAsTrickle } from '../../webext/shared';
+  import { makeCallAsTrickle } from '../../webext/shared';
 
-    makeCallAsTrickle('Init', {}).then(console.log);
-   </script>
+  makeCallAsTrickle('Init', {}).then((initResult) => {
+    document.querySelector<HTMLElement>('#output')!.innerText = JSON.stringify(
+      initResult,
+      null,
+      2,
+  );
+  });
+  </script>
 </Base>

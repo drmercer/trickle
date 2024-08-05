@@ -8,19 +8,6 @@ export const WEBEXT_ORIGIN =
 
 const kind = 'TrickleWebextMessage';
 
-// TODO(someday) rip out reducer and move the "store" into the webpage instead of the extension
-export interface DataStore {
-  currentSite: string | null;
-  storage: {
-    siteSettings: {
-      [origin: string]: {
-        // TODO nothing here yet
-      };
-    };
-  };
-  sitesWithContentScripts: string[];
-}
-
 export async function makeCall(
   target: Window,
   origin: string,
@@ -95,13 +82,7 @@ export async function makeCallAsTrickle<Q extends keyof QuestionTypes>(
     return await makeCall(window.parent, WEBEXT_ORIGIN, questionType, question);
   } catch (err) {
     console.error(`Error dispatching ${questionType} action`, err);
-    if (questionType == 'ReducerAction') {
-      // Legacy behavior for reducer calls
-      // TODO(someday) rip out reducer and move the "store" into the webpage instead of the extension
-      return { success: false } as any;
-    } else {
-      throw err;
-    }
+    throw err;
   }
 }
 
@@ -125,16 +106,4 @@ export type QuestionTypes = {
     version: string;
     supportedQuestionTypes: string[];
   };
-  // TODO(someday) rip out reducer and just use bare question-answer calls
-  ReducerAction: (q: WebextAction) => WebextActionResult;
 };
-
-export type WebextAction =
-  | { action: 'GetStore' }
-  | { action: 'AddSite'; origin: string };
-
-export interface WebextActionResult {
-  updatedStore?: DataStore;
-  success: boolean;
-  // TODO add failure message
-}

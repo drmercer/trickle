@@ -1,8 +1,6 @@
 import { TRICKLE_ORIGIN, receiveCallsAsWebext } from './shared.js';
-import { reducerMessageHandler } from './reducer/reducer.js';
 
 receiveCallsAsWebext({
-  ReducerAction: reducerMessageHandler,
   async Init({}) {
     console.log('Received init call');
     return {

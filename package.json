@@ -9,7 +9,7 @@
     "dev": "convex dev & astro dev",
     "bangle:build": "./scripts/banglebuild.sh",
     "bangle:fetchtypes": "./src/bangle/types/fetchbangletypes.sh",
-    "build": "astro build",
+    "build": "yarn webext:bundle && astro build",
     "start": "yarn dev",
     "lint": "eslint --fix \"**/*.{js,ts,jsx,tsx}\"",
     "lint:check": "eslint --ignore-path .gitignore --max-warnings=0 \"src/**/*.{js,ts,jsx,tsx}\"",
@@ -19,7 +19,11 @@
     "postinstall": "yarn bangle:fetchtypes",
     "vercel:build": "yarn convex codegen && yarn lint:check && yarn test && yarn build && yarn maybe-deploy",
     "webext:build": "tsc -p webext/tsconfig.json",
+    "webext:bundle": "node webext/build.mjs",
     "webext:dev": "yarn webext:build --watch"
+  },
+  "resolutions": {
+    "wrap-ansi": "7.0.0"
   },
   "dependencies": {
     "@astrojs/react": "^2.3.2",
@@ -31,6 +35,7 @@
     "@reach/alert": "^0.18.0",
     "@shoelace-style/shoelace": "^2.12.0",
     "@vitejs/plugin-basic-ssl": "^1.0.1",
+    "archiver": "^7.0.1",
     "astro": "^2.10.12",
     "chrono-node": "^2.4.2",
     "convex": "^1.9.0",

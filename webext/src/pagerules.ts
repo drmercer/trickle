@@ -5,23 +5,25 @@ export interface PageRules {
   allowedUrls: string[];
 }
 
+// TODO allow user to customize these
+export const HardcodedPageRules: PageRules[] = [
+  { tag: 'chat', allowedUrls: ['https://chat.mercerfamily.page'] },
+];
+
 export function isPageAllowed(
   task: Task,
   pageRules: PageRules[],
   url: string,
 ): boolean {
-  const applicableRulesForUrl = findApplicableRules(pageRules, url);
-  if (applicableRulesForUrl.length === 0) {
-    // url is not blocked by anything
+  // check rules
+  const requiredTags: string[] = findRequiredTags(pageRules, url);
+  if (requiredTags.length === 0) {
+    // no tags are required, so page is allowed
     return true;
   }
-  console.log('Some rules apply', { url, applicableRulesForUrl });
-
-  // check rules
-  const allowedTags: string[] = applicableRulesForUrl.map((r) => r.tag);
   const presentTags: string[] = task.text.match(/(?<=#)\w+/g) ?? [];
   const allowingTag: string | undefined = presentTags.find((t) =>
-    allowedTags.includes(t),
+    requiredTags.includes(t),
   );
   // TODO always allow if URL is in task?
 
@@ -30,10 +32,24 @@ export function isPageAllowed(
     console.log(`Page allowed due to tag #${allowingTag}`);
   } else {
     console.log(
-      `Page blocked, need one of these tags: ${allowedTags.join(', ')}`,
+      `Page blocked, need one of these tags: ${requiredTags.join(', ')}`,
     );
   }
   return allowed;
+}
+
+export function findRequiredTags(
+  pageRules: PageRules[],
+  url: string,
+): string[] {
+  const applicableRulesForUrl = findApplicableRules(pageRules, url);
+  if (applicableRulesForUrl.length === 0) {
+    // url is not blocked by anything
+    return [];
+  }
+  console.log('Some rules apply', { url, applicableRulesForUrl });
+
+  return applicableRulesForUrl.map((r) => r.tag);
 }
 
 /**

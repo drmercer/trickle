@@ -4,11 +4,24 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Distracted?</title>
+  <title>Blocked by Trickle</title>
+  <style>
+    html,
+    body,
+    iframe {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      border: none;
+      overflow: hidden;
+    }
+  </style>
 </head>
 
 <body>
-  <p>This page is not relevant to your current Trickle task.</p>
+  <iframe></iframe>
+  <script type="module" src="../iframebridge.js?url=/blockedpage"></script>
 </body>
 
 </html>

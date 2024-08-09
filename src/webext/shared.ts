@@ -94,11 +94,24 @@ export function receiveCallsAsWebext(handlers: {
   const prototypeLessHandlers = Object.assign(Object.create(null), handlers);
   receiveCalls(TRICKLE_ORIGIN, async (type, question) => {
     if (type in prototypeLessHandlers) {
+      console.log('Handling question', type, question);
       return await prototypeLessHandlers[type](question);
     } else {
+      console.error('Unknown question', type, question);
       throw new Error(`Unknown question type: ${type}`);
     }
   });
+}
+
+export interface BlockedPageData {
+  url: string;
+  task:
+    | {
+        text: string;
+        _id: string;
+      }
+    | undefined;
+  requiredTags: string[];
 }
 
 export type QuestionTypes = {
@@ -106,4 +119,5 @@ export type QuestionTypes = {
     version: string;
     supportedQuestionTypes: string[];
   };
+  GetBlockedPage: (q: {}) => BlockedPageData;
 };

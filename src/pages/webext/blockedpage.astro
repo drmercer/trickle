@@ -1,0 +1,8 @@
+---
+import Base from '../../layouts/base.astro';
+import {BlockedPage} from '../../webext/BlockedPage';
+---
+
+<Base>
+  <BlockedPage client:only="react"></BlockedPage>
+</Base>

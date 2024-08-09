@@ -1,11 +1,22 @@
+import { findRequiredTags, HardcodedPageRules } from './pagerules.js';
 import { TRICKLE_ORIGIN, receiveCallsAsWebext } from './shared.js';
+import { getCurrentTask } from './task.js';
 
 receiveCallsAsWebext({
-  async Init({}) {
+  async Init() {
     console.log('Received init call');
     return {
       version: chrome.runtime.getManifest().version,
       supportedQuestionTypes: Object.keys(this),
+    };
+  },
+  async GetBlockedPage() {
+    const url = new URL(location.href).searchParams.get('url') ?? '';
+    const requiredTags = findRequiredTags(HardcodedPageRules, url);
+    return {
+      url,
+      requiredTags,
+      task: await getCurrentTask(),
     };
   },
 });

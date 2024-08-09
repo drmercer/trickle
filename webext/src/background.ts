@@ -1,13 +1,20 @@
 import { appendHistoryEntry, getHistory } from './history.js';
-import { setValue, CurrentTask, getValue } from './storage.js';
+import { setValue, CurrentTask } from './storage.js';
 import './debug.js';
 import { TRICKLE_ORIGIN } from './shared.js';
+import { isPageAllowed, PageRules } from './pagerules.js';
 import { getCurrentTask, Task } from './task.js';
 
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
 
 chrome.runtime.onMessage.addListener(async (msg) => {
   await handleTaskMaybeChanged(msg.task);
+});
+
+chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
+  if (changeInfo.url) {
+    await handlePageVisited(tabId, changeInfo.url);
+  }
 });
 
 async function handleTaskMaybeChanged(newTask: Task) {
@@ -59,5 +66,29 @@ async function handleTaskMaybeChanged(newTask: Task) {
         });
       }),
     );
+  }
+}
+
+const pageRules: PageRules[] = [
+  { tag: 'chat', allowedUrls: ['https://chat.mercerfamily.page'] },
+];
+
+async function handlePageVisited(tabId: number, url: string) {
+  // if the page is only allowed for certain task "tags", and the current task doesn't have that tag, replace the page with a "blocked site" page
+  const task = await getCurrentTask();
+  if (!task) {
+    console.warn('No current task, cannot enforce page rules');
+    return;
+  }
+  const isAllowed = isPageAllowed(task, pageRules, url);
+
+  if (!isAllowed) {
+    const blockPageUrl = new URL(
+      chrome.runtime.getURL('src/pages/blockedpage.html'),
+    );
+    blockPageUrl.searchParams.set('url', url);
+    await chrome.tabs.update(tabId, {
+      url: blockPageUrl.href,
+    });
   }
 }

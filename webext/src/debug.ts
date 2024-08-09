@@ -1,10 +1,12 @@
 import * as history from './history.js';
+import * as pagerules from './pagerules.js';
 import { TRICKLE_ORIGIN } from './shared.js';
 
 Object.assign(self, {
   trickle: Object.assign((self as any)['trickle'] ?? {}, {
     history,
     origin: TRICKLE_ORIGIN,
+    pagerules,
   }),
 });
 console.log('Trickle extension debug tools loaded');

@@ -21,7 +21,8 @@ async function handleTaskMaybeChanged(newTask: any) {
           !!t.id &&
           t.id !== chrome.tabs.TAB_ID_NONE &&
           !!t.url &&
-          !t.url.startsWith(TRICKLE_ORIGIN),
+          !t.url.startsWith(TRICKLE_ORIGIN) &&
+          t.url !== 'about:blank', // Trickle doc-PIP windows have this URL
       );
       if (oldTaskTabs.length > 0) {
         await chrome.tabs.remove(oldTaskTabs.map((t) => t.id!));

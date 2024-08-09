@@ -2,6 +2,7 @@ import { appendHistoryEntry, getHistory } from './history.js';
 import { setValue, CurrentTask, getValue } from './storage.js';
 import './debug.js';
 import { TRICKLE_ORIGIN } from './shared.js';
+import { getCurrentTask, Task } from './task.js';
 
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
 
@@ -9,9 +10,9 @@ chrome.runtime.onMessage.addListener(async (msg) => {
   await handleTaskMaybeChanged(msg.task);
 });
 
-async function handleTaskMaybeChanged(newTask: any) {
+async function handleTaskMaybeChanged(newTask: Task) {
   console.log('Task changed to ', newTask.text);
-  const oldTask: any = await getValue(CurrentTask);
+  const oldTask: Task | undefined = await getCurrentTask();
   if (newTask._id !== oldTask?._id) {
     await setValue(CurrentTask, newTask);
     console.log('Current task changed:', newTask.text);

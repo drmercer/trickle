@@ -31,5 +31,6 @@
   ],
   "permissions": ["storage", "tabs"],
   "optional_permissions": [],
-  "host_permissions": ["https://*/"]
+  "host_permissions": ["https://*/"],
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA05ObqpP8yR6Hl43Bnltn2UZsEMqV6Ur9cYlz27aSigFClkIedG86tvFYAoXfho7rZ2e0c+rcI3303LJ6K4cIMOmqe6nLEyGI3YQE68lsKqkLHF2Oq6Lx3m4MGrSb4e1onrszkJI9iJlDMlK95IT89xJ5I6KFZTOrHitvnhLjfsRC7lge8+JSXEYC14c14MdU8mN2jkETCfB58TnP2OMrDYv4K5kPExIsHjms5/U3IQt/n+2ncUTGT9FnJVyNcklOg1QKrSdL48NzBzPL1nsuMaZJM/duvae0wtxBIw+1q4/CYOpfaEwJ8LVw4y0CKX06lGz1kLzoEEX5vkTLCBjviQIDAQAB"
 }

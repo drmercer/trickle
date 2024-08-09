@@ -4,7 +4,7 @@
 export const TRICKLE_ORIGIN = 'https://localhost:3000';
 
 export const WEBEXT_ORIGIN =
-  'chrome-extension://cllecnkeahciifeolbdbnhjiffocpbfa';
+  'chrome-extension://bcdemhnkaemmkgegkhiahghbogecpiij';
 
 const kind = 'TrickleWebextMessage';
 

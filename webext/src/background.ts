@@ -2,7 +2,7 @@ import { appendHistoryEntry, getHistory } from './history.js';
 import { setValue, CurrentTask } from './storage.js';
 import './debug.js';
 import { TRICKLE_ORIGIN } from './shared.js';
-import { HardcodedPageRules, isPageAllowed } from './pagerules.js';
+import { getPageRules, isPageAllowed } from './pagerules.js';
 import { getCurrentTask, Task } from './task.js';
 
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
@@ -76,7 +76,8 @@ async function handlePageVisited(tabId: number, url: string) {
     console.warn('No current task, cannot enforce page rules');
     return;
   }
-  const isAllowed = isPageAllowed(task, HardcodedPageRules, url);
+  const rules = await getPageRules();
+  const isAllowed = isPageAllowed(task, rules, url);
 
   if (!isAllowed) {
     const blockPageUrl = new URL(

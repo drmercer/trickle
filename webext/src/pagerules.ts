@@ -1,13 +1,18 @@
 import { Task } from './task.js';
+import { PageRules } from './shared.js';
+import { getValue, PageRulesKey, setValue } from './storage.js';
 
-export interface PageRules {
-  tag: string;
-  allowedUrls: string[];
+export async function getPageRules(): Promise<PageRules[]> {
+  const savedRules = await getValue(PageRulesKey);
+  return (savedRules ?? DefaultPageRules) as PageRules[];
 }
 
-// TODO allow user to customize these
-export const HardcodedPageRules: PageRules[] = [
-  { tag: 'chat', allowedUrls: ['https://chat.mercerfamily.page'] },
+export async function setPageRules(newPageRules: PageRules[]): Promise<void> {
+  await setValue(PageRulesKey, newPageRules);
+}
+
+const DefaultPageRules: PageRules[] = [
+  { tag: 'chat', allowedUrls: ['https://app.slack.com'] },
 ];
 
 export function isPageAllowed(

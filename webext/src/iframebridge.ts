@@ -1,4 +1,4 @@
-import { findRequiredTags, HardcodedPageRules } from './pagerules.js';
+import { findRequiredTags, getPageRules, setPageRules } from './pagerules.js';
 import { TRICKLE_ORIGIN, receiveCallsAsWebext } from './shared.js';
 import { getCurrentTask } from './task.js';
 
@@ -12,12 +12,21 @@ receiveCallsAsWebext({
   },
   async GetBlockedPage() {
     const url = new URL(location.href).searchParams.get('url') ?? '';
-    const requiredTags = findRequiredTags(HardcodedPageRules, url);
+    const pageRules = await getPageRules();
+    const requiredTags = findRequiredTags(pageRules, url);
     return {
       url,
       requiredTags,
       task: await getCurrentTask(),
     };
+  },
+  async GetSettings() {
+    return {
+      rules: await getPageRules(),
+    };
+  },
+  async SetPageRules({ rules }) {
+    await setPageRules(rules);
   },
 });
 

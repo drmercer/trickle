@@ -114,10 +114,21 @@ export interface BlockedPageData {
   requiredTags: string[];
 }
 
+export interface PageRules {
+  tag: string;
+  allowedUrls: string[];
+}
+
+export interface ExtensionSettings {
+  rules: PageRules[];
+}
+
 export type QuestionTypes = {
   Init: (q: {}) => {
     version: string;
     supportedQuestionTypes: string[];
   };
   GetBlockedPage: (q: {}) => BlockedPageData;
+  GetSettings: (q: {}) => ExtensionSettings;
+  SetPageRules: (q: { rules: PageRules[] }) => void;
 };

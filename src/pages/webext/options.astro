@@ -1,19 +1,8 @@
 ---
 import Base from '../../layouts/base.astro';
+import {OptionsPage} from '../../webext/OptionsPage';
 ---
 
 <Base>
-  <pre id="output"></pre>
-  <!-- TODO add a new settings page component -->
-   <script>
-  import { makeCallAsTrickle } from '../../webext/shared';
-
-  makeCallAsTrickle('Init', {}).then((initResult) => {
-    document.querySelector<HTMLElement>('#output')!.innerText = JSON.stringify(
-      initResult,
-      null,
-      2,
-  );
-  });
-  </script>
+  <OptionsPage client:only="react"></OptionsPage>
 </Base>

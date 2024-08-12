@@ -1,8 +1,5 @@
-export function sharedKey(key: string) {
-  return `shared:${key}`;
-}
-
-export const CurrentTask = sharedKey('currentTask');
+export const CurrentTask = 'currentTask';
+export const PageRulesKey = 'pageRules';
 
 /**
  * Not shared because the history includes URLs, which are sensitive

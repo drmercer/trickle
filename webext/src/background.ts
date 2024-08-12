@@ -1,10 +1,11 @@
-import { appendHistoryEntry, getHistory } from './history.js';
 import { setValue, CurrentTask } from './storage.js';
 import './debug.js';
-import { TRICKLE_ORIGIN } from './shared.js';
 import { getPageRules, isPageAllowed } from './pagerules.js';
 import { getCurrentTask, Task } from './task.js';
-import { updateTabsForTaskChange } from './tasktabs.js';
+import {
+  markNewTabForCurrentTask,
+  updateTabsForTaskChange,
+} from './tasktabs.js';
 
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
 
@@ -16,6 +17,10 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
   if (changeInfo.url) {
     await handlePageVisited(tabId, changeInfo.url);
   }
+});
+
+chrome.tabs.onCreated.addListener(async (tab) => {
+  await markNewTabForCurrentTask(tab);
 });
 
 async function handleTaskMaybeChanged(newTask: Task) {

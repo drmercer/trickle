@@ -1,5 +1,6 @@
 export const CurrentTask = 'currentTask';
 export const PageRulesKey = 'pageRules';
+export const GroupIdKey = 'currentTaskGroupId';
 
 /**
  * Not shared because the history includes URLs, which are sensitive

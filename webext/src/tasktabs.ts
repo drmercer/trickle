@@ -7,25 +7,30 @@ export async function updateTabsForTaskChange(
   newTask: Task,
 ) {
   if (oldTask) {
-    const oldTaskTabs = (await chrome.tabs.query({ pinned: false })).filter(
-      (t) =>
-        !!t.id &&
-        t.id !== chrome.tabs.TAB_ID_NONE &&
-        !!t.url &&
-        !t.url.startsWith(TRICKLE_ORIGIN) &&
-        t.url !== 'about:blank',
-    );
+    const oldTaskTabs = (await chrome.tabs.query({ pinned: false }))
+      .map((t) => ({
+        id: t.id!,
+        title: t.title!,
+        // if a navigation is pending, we want to save that URL instead of the pre-navigation URL
+        url: t.pendingUrl ?? t.url ?? 'about:blank',
+      }))
+      .filter(
+        (t) =>
+          !!t.id &&
+          t.id !== chrome.tabs.TAB_ID_NONE &&
+          !t.url.startsWith(TRICKLE_ORIGIN) &&
+          // trickle doc PIP window shows up as about:blank, so we have to filter this out
+          t.url !== 'about:blank',
+      );
     if (oldTaskTabs.length > 0) {
-      await chrome.tabs.remove(oldTaskTabs.map((t) => t.id!));
+      await chrome.tabs.remove(oldTaskTabs.map((t) => t.id));
     }
     // store old task with tab URLs
     await appendHistoryEntry({
       taskId: oldTask._id,
       taskTitle: oldTask.text,
-      tabs: oldTaskTabs.map((t) => ({
-        title: t.title!,
-        url: t.url!,
-      })),
+      // store tabs without id (just title and url)
+      tabs: oldTaskTabs.map(({ id, ...t }) => t),
     });
   }
   const history = await getHistory();

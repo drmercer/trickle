@@ -90,7 +90,10 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   };
 }
 
-export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
+export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> &
+  Pick<Task, '_id'> & {
+    taskParent?: TaskId; // a pseudo-field for specifying the parent task
+  };
 
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (!isPlanned(b)) {

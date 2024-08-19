@@ -29,9 +29,9 @@ export function ProjectBreadcrumbs({
         </span>
       )}
       {breadcrumbs.map((p) => (
-        <span key={p.id}>
+        <span key={p._id}>
           {' > '}
-          <ProjectLink projectId={p.id}>{stripLink(p.title)}</ProjectLink>
+          <ProjectLink projectId={p._id}>{stripLink(p.title)}</ProjectLink>
         </span>
       ))}
     </div>

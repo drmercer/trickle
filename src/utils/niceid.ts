@@ -1,19 +1,18 @@
 /**
- * This file should not have any dependencies on Convex!
+ * This file should not have any runtime dependencies on Convex!
+ *
+ * (Convex used to use an actual Id class, so I translated it to and
+ * from my own branded string types. Nowadays this is just a type alias.)
  */
 
-import { BrandedString } from './typeutils';
+import type { Id, TableNames } from '../../convex/_generated/dataModel';
 
-export type NiceId<Kind extends string> = BrandedString<`document:${Kind}`>;
+export type NiceId<Kind extends TableNames> = Id<Kind>;
 
-export function unsafeNiceId<Kind extends string>(s: string): NiceId<Kind> {
-  return s as NiceId<Kind>;
+export function tempId<Kind extends TableNames>(): NiceId<Kind> {
+  return (Math.random().toString(36) + '_temp') as NiceId<Kind>;
 }
 
-export function tempNiceId<Kind extends string>(): NiceId<Kind> {
-  return unsafeNiceId<Kind>(Math.random().toString(36) + '_temp');
-}
-
-export function isTempNiceId(id: NiceId<string> | string): boolean {
-  return String(id).endsWith('_temp');
+export function isTempId(id: NiceId<TableNames>): boolean {
+  return id.endsWith('_temp');
 }

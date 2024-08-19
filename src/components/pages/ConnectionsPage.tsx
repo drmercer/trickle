@@ -49,7 +49,7 @@ export function ConnectionsPage() {
   }
 
   async function importTasks(c: IcalConnection) {
-    const number = await importIcal({ connectionId: c.id });
+    const number = await importIcal({ connectionId: c._id });
     showAlert(`Imported ${number} tasks`, 'success');
   }
 
@@ -62,8 +62,8 @@ export function ConnectionsPage() {
       {connections && !connections.length && <p>No connections yet!</p>}
       <ul>
         {connections?.map((c) => (
-          <li key={c.id}>
-            <Button onClick={() => revokeConnection(c.id)}>Revoke</Button>
+          <li key={c._id}>
+            <Button onClick={() => revokeConnection(c._id)}>Revoke</Button>
             {` "${c.name}" `}
             {isApiConnection(c) ? (
               <>

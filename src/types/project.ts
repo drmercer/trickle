@@ -1,4 +1,4 @@
-import { NiceId, tempNiceId } from '../utils/niceid';
+import { NiceId, tempId } from '../utils/niceid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
@@ -6,7 +6,7 @@ import { NiceId, tempNiceId } from '../utils/niceid';
 export type ProjectId = NiceId<'projects'>;
 
 export function randomTaskId(): ProjectId {
-  return tempNiceId<'projects'>();
+  return tempId<'projects'>();
 }
 
 export function isTempId(id: ProjectId) {
@@ -14,7 +14,7 @@ export function isTempId(id: ProjectId) {
 }
 
 export interface Project {
-  readonly id: ProjectId;
+  readonly _id: ProjectId;
   /**
    * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
    */
@@ -24,4 +24,4 @@ export interface Project {
   readonly archived: boolean;
 }
 
-export type NewProject = Omit<Project, 'id' | '_creationTime' | 'archived'>;
+export type NewProject = Omit<Project, '_id' | '_creationTime' | 'archived'>;

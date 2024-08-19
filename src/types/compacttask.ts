@@ -106,7 +106,7 @@ export function compactProjects(projects: Project[]): CompactProjectsByParent {
 }
 
 export function compactProject(p: Project): CompactProject {
-  return [p.id, p.title];
+  return [p._id, p.title];
 }
 
 export function uncompactProjects(c: CompactProjectsByParent): Project[] {
@@ -124,7 +124,7 @@ export function uncompactProject(
   parent: ProjectId | null,
 ): Project {
   return {
-    id: p[0],
+    _id: p[0],
     _creationTime: 0, // total lie because we probably don't need it
     title: p[1],
     parentProjectId: parent,

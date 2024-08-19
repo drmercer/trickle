@@ -22,7 +22,7 @@ export function FocusPage() {
 
   const { projects } = useTaskStore();
   const projectById = (pid: ProjectId | null) =>
-    projects.find((p) => p.id === pid);
+    projects.find((p) => p._id === pid);
   const { headTask } = useHeadTask();
   const stableKey = useStableKeyGetter();
   const [mainRef] = useAutoAnimate();

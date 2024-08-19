@@ -1,4 +1,4 @@
-import { NiceId, isTempNiceId, tempNiceId } from '../utils/niceid';
+import { NiceId, isTempId, tempId } from '../utils/niceid';
 import { Project, ProjectId } from './project';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
@@ -7,11 +7,11 @@ import { Project, ProjectId } from './project';
 export type TaskId = NiceId<'tasks'>;
 
 export function newTempTaskId(): TaskId {
-  return tempNiceId<'tasks'>();
+  return tempId<'tasks'>();
 }
 
-export function isTempTaskId(id: TaskId | string) {
-  return isTempNiceId(id);
+export function isTempTaskId(id: TaskId) {
+  return isTempId(id);
 }
 
 export interface TaskTiming {

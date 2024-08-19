@@ -1,9 +1,9 @@
-import { NiceId } from '../utils/niceid';
+import type { NiceId } from '../utils/niceid';
 
 export type ConnectionId = NiceId<'connections'>;
 
 export interface Connection {
-  readonly id: ConnectionId;
+  readonly _id: ConnectionId;
   readonly name: string;
   readonly typeDetails:
     | {

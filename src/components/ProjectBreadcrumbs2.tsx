@@ -49,7 +49,7 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
         title: stripLink(task.text),
         task,
         project:
-          projects.find((p) => p.id === task.instanceOfProject) ?? undefined,
+          projects.find((p) => p._id === task.instanceOfProject) ?? undefined,
       })),
   ];
 
@@ -75,7 +75,7 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
             <div style={{ height: 5 }}></div>
             <div key={selectedCrumb.key}>
               <Button
-                onClick={() => editPlan(selectedCrumb.project?.id ?? null)}
+                onClick={() => editPlan(selectedCrumb.project?._id ?? null)}
               >
                 Edit
               </Button>

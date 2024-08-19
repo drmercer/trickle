@@ -73,7 +73,7 @@ export function PlanningProjectProvider({
   const { byProject, projects } = useTaskStore();
   const addTask = useTaskAdd();
   const projectById = (pid: ProjectId | null) =>
-    projects.find((p) => p.id === pid);
+    projects.find((p) => p._id === pid);
 
   const planningProjectId = headTask && getPlanningProjectId(headTask);
 

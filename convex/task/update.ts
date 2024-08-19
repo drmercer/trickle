@@ -1,5 +1,4 @@
 import { TaskId, type Task, type TaskUpdate } from '../../src/types/task';
-import { niceIdFromConvexId, niceIdToConvexId } from '../../src/utils/convex';
 import { withAuth } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
 import { MutationCtx, mutation } from '../_generated/server';
@@ -23,10 +22,9 @@ export default mutation(
       // Note: any due updates should be computed before calling this mutation
 
       async function getTaskByNiceId(taskId: TaskId): Promise<Doc<'tasks'>> {
-        const tid = niceIdToConvexId('tasks', taskId);
-        const t = await db.get(tid);
+        const t = await db.get(taskId);
         if (!t || t.ownerId !== ownerId) {
-          throw new ConvexError('Task not found ' + tid);
+          throw new ConvexError('Task not found ' + taskId);
         }
         return t;
       }
@@ -47,8 +45,7 @@ export default mutation(
           const newProjectId = await db.insert('projects', {
             ownerId: task.ownerId,
             ...deflateNewProject({
-              parentProjectId:
-                (task.projectId && niceIdFromConvexId(task.projectId)) ?? null,
+              parentProjectId: task.projectId ?? null,
               title: task.text,
             }),
             archived: false,
@@ -73,7 +70,7 @@ export default mutation(
           ...orig,
           // TODO(someday) prevent arbitrary properties from being included here
           ...update,
-          projectId: (project?._id && niceIdFromConvexId(project?._id)) ?? null,
+          projectId: project?._id ?? null,
         };
         await db.replace(t._id, deflateTask(updated, ownerId));
       }

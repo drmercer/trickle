@@ -1,5 +1,5 @@
 import { Project } from '../../types/project';
-import { tempNiceId } from '../../utils/niceid';
+import { tempId } from '../../utils/niceid';
 import { parseUserDate } from '../../utils/userdate';
 import {
   OptionKind,
@@ -60,7 +60,7 @@ describe('parseUserText', () => {
   it('should parse text with project', () => {
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        _id: tempId<'projects'>(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -96,7 +96,7 @@ describe('parseUserText', () => {
   it('should parse text with ONLY project', () => {
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        _id: tempId<'projects'>(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -136,7 +136,7 @@ describe('parseUserText', () => {
     }
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        _id: tempId<'projects'>(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,

@@ -14,7 +14,7 @@ export default action({
   },
   async handler({ runQuery, runMutation }, { connectionId }) {
     const connections = await runQuery(api.connection.list.default, {});
-    const c = connections.find((c) => c.id === connectionId);
+    const c = connections.find((c) => c._id === connectionId);
     if (!c || !isIcalConnection(c)) {
       throw new ConvexError(`Ical connection '${connectionId}' not found`);
     }

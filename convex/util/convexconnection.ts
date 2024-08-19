@@ -1,16 +1,10 @@
 import { WithoutSystemFields } from 'convex/server';
 import { Connection, NewConnection } from '../../src/types/connection';
-import { niceIdFromConvexId } from '../../src/utils/convex';
 import { Doc } from '../_generated/dataModel';
 import { UserId } from '../../src/types/user';
 
 export function inflateConnection(doc: Doc<'connections'>): Connection {
-  const id = niceIdFromConvexId(doc._id);
-  return {
-    id,
-    name: doc.name,
-    typeDetails: doc.typeDetails,
-  };
+  return doc;
 }
 
 function newApiKey(): string {

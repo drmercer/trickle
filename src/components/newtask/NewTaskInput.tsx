@@ -80,7 +80,7 @@ export function NewTaskInput({
         disableAutofill
         enterKeyHint="done"
         value={newTaskText}
-        onInput={setNewTaskText}
+        onInputText={setNewTaskText}
         filled={filled}
         placeholder="Add an activity..."
       />

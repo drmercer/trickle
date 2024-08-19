@@ -1,7 +1,7 @@
-import { ReactNode } from 'react';
+import { ComponentProps, ReactNode } from 'react';
 import { SlButton } from '../../deps/shoelace';
 
-export interface ButtonProps {
+export interface ButtonProps extends ComponentProps<typeof SlButton> {
   compact?: boolean;
   primary?: boolean;
   circle?: boolean;

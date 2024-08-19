@@ -53,9 +53,13 @@ export const get: APIRoute = apiHandler<{}, BangleData>(
       });
     }
 
-    const [tasks, projects] = await convex.query(api.task.list.default, {
+    const result = await convex.query(api.task.list.default, {
       apiKey,
     });
+    if (!result) {
+      throw new Error('Failed to get tasks');
+    }
+    const [tasks, projects] = result;
     const cleanTasks = tasks
       .filter((t) => isPlanned(t) || isUrgent(t))
       .map((t) => ({

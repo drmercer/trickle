@@ -1,14 +1,13 @@
 import s from './Input.module.css';
 import { SlInput, SlInputElement } from '../../deps/shoelace';
-import { ReactNode, forwardRef } from 'react';
+import { ComponentProps, ReactNode, forwardRef } from 'react';
 
-export interface InputProps {
+export interface InputProps extends ComponentProps<typeof SlInput> {
   onFocusChange?: (isFocused: boolean) => void;
   children?: ReactNode;
   className?: string;
   value?: string;
-  onInput?: (newValue: string) => void;
-  onKeyDown?: () => void;
+  onInputText?: (newValue: string) => void;
   disableAutofill?: boolean;
   enterKeyHint?: HTMLInputElement['enterKeyHint'];
   filled?: boolean;
@@ -18,7 +17,7 @@ export interface InputProps {
 export const Input = forwardRef<SlInputElement, InputProps>(function Input(
   {
     onFocusChange,
-    onInput,
+    onInputText,
     onKeyDown,
     enterKeyHint,
     disableAutofill,
@@ -36,7 +35,7 @@ export const Input = forwardRef<SlInputElement, InputProps>(function Input(
       name={disableAutofill ? 'notaspecialfieldplsignoreme' : undefined}
       autocomplete={disableAutofill ? 'off' : undefined}
       enterkeyhint={enterKeyHint as any}
-      onSlInput={(e) => onInput?.((e.target as any).value)}
+      onSlInput={(e) => onInputText?.((e.target as any).value)}
       onKeyDown={onKeyDown}
       className={`${s.Input} ${props.className}`}
     >

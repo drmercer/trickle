@@ -70,7 +70,7 @@ export default mutation(
           ...orig,
           // TODO(someday) prevent arbitrary properties from being included here
           ...update,
-          projectId: project?._id ?? null,
+          projectId: project?._id ?? update.projectId ?? orig.projectId ?? null,
         };
         await db.replace(t._id, deflateTask(updated, ownerId));
       }

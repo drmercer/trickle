@@ -21,12 +21,3 @@ export function deflateTask(t: Task, ownerId: UserId): Doc<'tasks'> {
     ownerId,
   };
 }
-
-export function deflateNewTask(
-  t: NewTask,
-): Omit<Doc<'tasks'>, '_id' | '_creationTime' | 'ownerId'> {
-  return {
-    ...t,
-    displayOrder: t.displayOrder ?? null,
-  };
-}

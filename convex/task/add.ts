@@ -1,9 +1,8 @@
 import { NewTask, TaskId } from '../../src/types/task';
 import { withAuth } from '../util/auth';
-import { deflateNewTask } from '../util/convextask';
-import { Doc, Id } from '../_generated/dataModel';
 import { MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
+import { getOrCreateProjectForTask } from '../util/taskdbutils';
 
 type P = { t?: NewTask };
 
@@ -17,12 +16,16 @@ export default mutation(
     if (!ownerId) {
       throw new ConvexError('Not authenticated');
     }
-    const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
+    const { taskParent, ...task } = t;
+    const project =
+      taskParent && (await getOrCreateProjectForTask(db, ownerId, taskParent));
+    const newId = await db.insert('tasks', {
       ownerId,
-      // TODO set projectId based on connection, if applicable
-      ...deflateNewTask(t),
-    };
-    const newId = await db.insert('tasks', message);
+      // TODO(someday, maybe?) set projectId based on connection, if applicable
+      ...task,
+      displayOrder: task.displayOrder ?? null,
+      projectId: project?._id ?? task.projectId ?? null,
+    });
     return newId;
   }),
 );

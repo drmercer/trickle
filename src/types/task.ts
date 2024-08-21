@@ -75,10 +75,16 @@ export interface TasksStore {
   projects: Project[];
 }
 
-export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
+interface PseudoFields {
+  // gets translated to a project ID (including creating a project if needed) in the mutations
+  taskParent?: TaskId;
+}
+
+export type NewTask = Omit<Partial<Task>, '_id'> &
+  Pick<Task, 'text'> &
+  PseudoFields;
 
 // Used in optimistic updates and in tests
-// On the Convex side of things, use deflateNewTask() instead
 export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   return {
     ...params,
@@ -91,9 +97,8 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
 }
 
 export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> &
-  Pick<Task, '_id'> & {
-    taskParent?: TaskId; // a pseudo-field for specifying the parent task
-  };
+  Pick<Task, '_id'> &
+  PseudoFields;
 
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (!isPlanned(b)) {

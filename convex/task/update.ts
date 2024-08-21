@@ -1,10 +1,9 @@
-import { TaskId, type Task, type TaskUpdate } from '../../src/types/task';
+import { type Task, type TaskUpdate } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
 import { MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
-import { Doc } from '../_generated/dataModel';
-import { deflateNewProject } from '../util/convexproject';
+import { getOrCreateProjectForTask, getTaskById } from '../util/taskdbutils';
 
 type P = { updates?: TaskUpdate[] };
 
@@ -21,50 +20,11 @@ export default mutation(
 
       // Note: any due updates should be computed before calling this mutation
 
-      async function getTaskByNiceId(taskId: TaskId): Promise<Doc<'tasks'>> {
-        const t = await db.get(taskId);
-        if (!t || t.ownerId !== ownerId) {
-          throw new ConvexError('Task not found ' + taskId);
-        }
-        return t;
-      }
-
-      async function getOrCreateProjectForTask(
-        taskId: TaskId,
-      ): Promise<Doc<'projects'>> {
-        const task = await getTaskByNiceId(taskId);
-        if (task.instanceOfProject) {
-          const p = await db.get(task.instanceOfProject);
-          if (!p || p.ownerId !== ownerId) {
-            throw new ConvexError(
-              'Project not found: ' + task.instanceOfProject,
-            );
-          }
-          return p;
-        } else {
-          const newProjectId = await db.insert('projects', {
-            ownerId: task.ownerId,
-            ...deflateNewProject({
-              parentProjectId: task.projectId ?? null,
-              title: task.text,
-            }),
-            archived: false,
-          });
-          await db.patch(task._id, { instanceOfProject: newProjectId });
-          const p = await db.get(newProjectId);
-          if (!p) {
-            throw new ConvexError(
-              `Unexpected: can't find new project ${newProjectId}`,
-            );
-          }
-          return p;
-        }
-      }
-
       for (const { _id, taskParent, ...update } of updates) {
-        const t = await getTaskByNiceId(_id);
+        const t = await getTaskById(db, ownerId, _id);
         const project =
-          taskParent && (await getOrCreateProjectForTask(taskParent));
+          taskParent &&
+          (await getOrCreateProjectForTask(db, ownerId, taskParent));
         const orig: Task = inflateTask(t);
         const updated: Task = {
           ...orig,

@@ -36,9 +36,9 @@ export interface PlanPageProps {
 }
 
 export function PlanPageContents({}: PlanPageProps) {
-  const projectId = useSelectedProject();
-  const tasks: Task[] = useTasksByProject(projectId);
-  const project: Project | undefined = useProjectById(projectId);
+  const selectedProjectId = useSelectedProject();
+  const tasks: Task[] = useTasksByProject(selectedProjectId);
+  const project: Project | undefined = useProjectById(selectedProjectId);
   const planned = tasks.filter(isPlanned);
   const scheduledUnplanned: UrgentTask[] = tasks
     .filter<Task>(isUnplanned)
@@ -48,7 +48,7 @@ export function PlanPageContents({}: PlanPageProps) {
     .filter((t) => !isUrgent(t));
 
   const childProjects = useTaskStore().projects.filter(
-    (p) => p.parentProjectId === projectId,
+    (p) => p.parentProjectId === selectedProjectId,
   );
   const addProject = useAddProject();
   const addTask = useTaskAdd();
@@ -56,7 +56,7 @@ export function PlanPageContents({}: PlanPageProps) {
 
   const newTaskPlaceholderData = useNewTaskPlaceholder({
     showPlaceholder: true,
-    projectId: projectId,
+    projectId: selectedProjectId,
     tasks: planned,
     addTask,
     updateTasks,
@@ -165,7 +165,7 @@ export function PlanPageContents({}: PlanPageProps) {
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   addProject({
-                    parentProjectId: projectId,
+                    parentProjectId: selectedProjectId,
                     title: e.currentTarget.value,
                   });
                   e.currentTarget.value = '';

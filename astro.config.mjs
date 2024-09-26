@@ -16,4 +16,7 @@ export default defineConfig({
       'globalThis.DEBUG': isDevMode,
     },
   },
+  server: {
+    host: 'trickle.localhost',
+  },
 });

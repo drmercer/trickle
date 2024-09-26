@@ -17,9 +17,9 @@ import { APIRoute } from 'astro';
 /*
 Example:
 
-curl -i 'http://localhost:3000/api/bangle?ak=API_KEY_HERE'
+curl -i 'http://trickle.localhost:3000/api/bangle?ak=API_KEY_HERE'
 
-curl -i 'http://localhost:3000/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID_HERE'
+curl -i 'http://trickle.localhost:3000/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID_HERE'
 
 */
 

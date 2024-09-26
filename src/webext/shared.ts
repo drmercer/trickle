@@ -1,7 +1,7 @@
 // NO IMPORTS in this file! This file is symlinked in both the main project and the webext project.
 
 // export const TRICKLE_ORIGIN: string = 'https://trickle.danmercer.net'
-export const TRICKLE_ORIGIN = 'https://localhost:3000';
+export const TRICKLE_ORIGIN = 'http://trickle.localhost:3000';
 
 export const WEBEXT_ORIGIN =
   'chrome-extension://bcdemhnkaemmkgegkhiahghbogecpiij';

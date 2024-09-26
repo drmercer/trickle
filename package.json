@@ -34,7 +34,6 @@
     "@formkit/auto-animate": "^0.8.0",
     "@reach/alert": "^0.18.0",
     "@shoelace-style/shoelace": "^2.12.0",
-    "@vitejs/plugin-basic-ssl": "^1.0.1",
     "archiver": "^7.0.1",
     "astro": "^2.10.12",
     "chrono-node": "^2.4.2",

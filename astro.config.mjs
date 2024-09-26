@@ -4,8 +4,6 @@ import react from '@astrojs/react';
 
 import vercel from '@astrojs/vercel/serverless';
 
-import basicSsl from '@vitejs/plugin-basic-ssl';
-
 const isDevMode = process.env.NODE_ENV === 'development';
 
 // https://astro.build/config
@@ -17,7 +15,5 @@ export default defineConfig({
     define: {
       'globalThis.DEBUG': isDevMode,
     },
-    // @ts-ignore
-    plugins: isDevMode ? [basicSsl()] : [],
   },
 });

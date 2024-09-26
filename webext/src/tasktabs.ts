@@ -39,12 +39,10 @@ export async function updateTabsForTaskChange(
     history
       .findLast((entry) => entry.taskId === newTask._id)
       ?.tabs?.map((t) => t.url) ?? [];
-  // - if task includes a URL, and it's not already in the list, add it.
-  const taskUrls = newTask.text.match(/https?:\/\/\S+/g) ?? [];
-  for (const taskUrl of taskUrls) {
-    if (!newTaskTabUrls.includes(taskUrl)) {
-      newTaskTabUrls.push(taskUrl);
-    }
+  if (newTaskTabUrls.length == 0) {
+    // if no tabs were open for the task, and it includes URLs in the text, open them
+    const taskTextUrls = newTask.text.match(/https?:\/\/\S+/g) ?? [];
+    newTaskTabUrls.push(...taskTextUrls);
   }
   await Promise.all(
     newTaskTabUrls.map((url) => {

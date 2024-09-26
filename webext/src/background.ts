@@ -7,7 +7,15 @@ import { updateTabsForTaskChange } from './tasktabs.js';
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
 
 chrome.runtime.onMessage.addListener(async (msg) => {
-  await handleTaskMaybeChanged(msg.task);
+  if (msg.type == '_CurrentTask') {
+    await handleTaskMaybeChanged(msg.task);
+  } else if (msg.type == '_OpenUrls') {
+    const { urls, ifNotExists } = msg as {
+      urls: string[];
+      ifNotExists: boolean;
+    };
+    await handleOpenUrls(urls, ifNotExists);
+  }
 });
 
 chrome.action.onClicked.addListener(async (tab) => {
@@ -47,5 +55,30 @@ async function handlePageVisited(tabId: number, url: string) {
     await chrome.tabs.update(tabId, {
       url: blockPageUrl.href,
     });
+  }
+}
+
+async function handleOpenUrls(urls: string[], ifNotExists: boolean) {
+  // TODO instead of querying tabs directly, remember which tabs were the "task URLs" and which URLs they were opened to.
+  const existing = ifNotExists
+    ? await chrome.tabs.query({
+        url: urls,
+      })
+    : [];
+  for (const url of urls ?? []) {
+    const opened = existing.find((t) => t.url == url);
+    if (!opened?.id) {
+      await chrome.tabs.create({
+        url,
+      });
+    } else {
+      await chrome.tabs.update(opened.id, {
+        active: true,
+      });
+      // hopefully this is _wanted_ focus theft...
+      await chrome.windows.update(opened.windowId, {
+        focused: true,
+      });
+    }
   }
 }

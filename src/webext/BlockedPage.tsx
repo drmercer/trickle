@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BlockedPageData, makeCallAsTrickle } from './shared';
+import { BlockedPageData, makeCallFromIframeToWebext } from './shared';
 import { Card } from '../components/ui/Card';
 import s from './BlockedPage.module.css';
 
@@ -7,7 +7,7 @@ export function BlockedPage() {
   const [data, setData] = useState<BlockedPageData | null>(null);
   useEffect(() => {
     console.log('Getting data');
-    makeCallAsTrickle('GetBlockedPage', {}).then((data) => {
+    makeCallFromIframeToWebext('GetBlockedPage', {}).then((data) => {
       console.log('Got data', data);
       setData(data);
     });

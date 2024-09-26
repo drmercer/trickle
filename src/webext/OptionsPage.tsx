@@ -1,18 +1,22 @@
 import { useEffect, useState } from 'react';
-import { ExtensionSettings, makeCallAsTrickle, PageRules } from './shared';
+import {
+  ExtensionSettings,
+  makeCallFromIframeToWebext,
+  PageRules,
+} from './shared';
 
 export function OptionsPage() {
   const [settings, setSettings] = useState<ExtensionSettings>();
   useEffect(() => {
     (async () => {
-      setSettings(await makeCallAsTrickle('GetSettings', {}));
+      setSettings(await makeCallFromIframeToWebext('GetSettings', {}));
     })();
   }, []);
 
   async function addNewRule() {
     if (!settings) return;
     const newRules = [...(settings.rules ?? []), { tag: '', allowedUrls: [] }];
-    await makeCallAsTrickle('SetPageRules', { rules: newRules });
+    await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
   }
 
@@ -20,7 +24,7 @@ export function OptionsPage() {
     if (!settings) return;
     const newRules = [...settings.rules];
     newRules[index] = rule;
-    await makeCallAsTrickle('SetPageRules', { rules: newRules });
+    await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
   }
 
@@ -28,7 +32,7 @@ export function OptionsPage() {
     if (!settings) return;
     const newRules = [...settings.rules];
     newRules.splice(index, 1);
-    await makeCallAsTrickle('SetPageRules', { rules: newRules });
+    await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
   }
 

@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState, useEffect, MouseEvent } from 'react';
 import { useTaskUpdate } from '../../db/hooks/task';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { classList } from '../../fn/classlist';
@@ -18,6 +18,7 @@ import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
 import { preventDefaultAnd } from '../../utils/reactutils';
 import { SlSwitch, SlIcon, SlIconButton, SlTooltip } from '../../deps/shoelace';
+import { useOpenUrl } from '../../hooks/openUrls';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -76,11 +77,18 @@ export function FocusTaskCard({
     }
   }
 
+  const openUrl = useOpenUrl();
+
+  function openTaskUrl(e: MouseEvent<HTMLAnchorElement>) {
+    e.preventDefault();
+    openUrl(e.currentTarget.href);
+  }
+
   return (
     <div>
       <Card className={classList(s.focusTask, isPlanning && s.planning)}>
         <div className={s.focusTaskTitle}>
-          <a href={link} target="_blank" rel="noreferrer">
+          <a href={link} onClick={openTaskUrl} target="_blank" rel="noreferrer">
             <TaskText>{headTaskText}</TaskText>
           </a>
         </div>

@@ -1,8 +1,8 @@
 import { findRequiredTags, getPageRules, setPageRules } from './pagerules.js';
-import { TRICKLE_ORIGIN, receiveCallsAsWebext } from './shared.js';
+import { TRICKLE_ORIGIN, receiveCallsFromIframeToWebext } from './shared.js';
 import { getCurrentTask } from './task.js';
 
-receiveCallsAsWebext({
+receiveCallsFromIframeToWebext({
   async Init() {
     console.log('Received init call');
     return {

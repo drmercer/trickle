@@ -6,12 +6,11 @@ export const TRICKLE_ORIGIN = 'http://trickle.localhost:3000';
 export const WEBEXT_ORIGIN =
   'chrome-extension://bcdemhnkaemmkgegkhiahghbogecpiij';
 
-const kind = 'TrickleWebextMessage';
-
 export async function makeCall<
   QS extends { [question: string]: (arg: any) => any },
   Q extends keyof QS & string,
 >(
+  kind: string,
   target: Window,
   origin: string,
   type: Q,
@@ -20,7 +19,7 @@ export async function makeCall<
   const messageId = Math.random().toString(36).slice(2);
   const resultPromise = new Promise<ReturnType<QS[Q]>>((res, rej) => {
     const listener = (e: MessageEvent) => {
-      if (e.data.messageId === messageId) {
+      if (e.data.messageId === messageId && e.data.kind === kind + '_reply') {
         if (e.data.success) {
           res(e.data.answer);
         } else {
@@ -44,7 +43,10 @@ export async function makeCall<
   return await resultPromise;
 }
 
-export function receiveCalls<QS extends { [question: string]: (arg: any) => any }>(
+export function receiveCalls<
+  QS extends { [question: string]: (arg: any) => any },
+>(
+  kind: string,
   origin: string,
   handlers: {
     [questionType in keyof QS]: (
@@ -71,6 +73,7 @@ export function receiveCalls<QS extends { [question: string]: (arg: any) => any 
         const answer = await prototypeLessHandlers[type](question);
         (e.source as Window)?.postMessage(
           {
+            kind: kind + '_reply',
             messageId,
             success: true,
             answer,
@@ -80,6 +83,7 @@ export function receiveCalls<QS extends { [question: string]: (arg: any) => any 
       } catch (err) {
         (e.source as Window)?.postMessage(
           {
+            kind: kind + '_reply',
             messageId,
             success: false,
             answer: String(err),
@@ -93,11 +97,16 @@ export function receiveCalls<QS extends { [question: string]: (arg: any) => any 
   return () => window.removeEventListener('message', listener);
 }
 
-export async function makeCallAsTrickle<Q extends keyof QuestionTypes>(
+// ======= Webext-Iframe to Webext =========
+
+export async function makeCallFromIframeToWebext<
+  Q extends keyof WebextIframeApi,
+>(
   questionType: Q,
-  question: Parameters<QuestionTypes[Q]>[0],
-): Promise<ReturnType<QuestionTypes[Q]>> {
-  return await makeCall<QuestionTypes, Q>(
+  question: Parameters<WebextIframeApi[Q]>[0],
+): Promise<ReturnType<WebextIframeApi[Q]>> {
+  return await makeCall<WebextIframeApi, Q>(
+    'TrickleWebextMessage',
     window.parent,
     WEBEXT_ORIGIN,
     questionType,
@@ -105,12 +114,12 @@ export async function makeCallAsTrickle<Q extends keyof QuestionTypes>(
   );
 }
 
-export function receiveCallsAsWebext(handlers: {
-  [questionType in keyof QuestionTypes]: (
-    ...q: Parameters<QuestionTypes[questionType]>
-  ) => Promise<ReturnType<QuestionTypes[questionType]>>;
+export function receiveCallsFromIframeToWebext(handlers: {
+  [questionType in keyof WebextIframeApi]: (
+    ...q: Parameters<WebextIframeApi[questionType]>
+  ) => Promise<ReturnType<WebextIframeApi[questionType]>>;
 }) {
-  return receiveCalls(TRICKLE_ORIGIN, handlers);
+  return receiveCalls('TrickleWebextMessage', TRICKLE_ORIGIN, handlers);
 }
 
 export interface BlockedPageData {
@@ -133,7 +142,7 @@ export interface ExtensionSettings {
   rules: PageRules[];
 }
 
-export type QuestionTypes = {
+export type WebextIframeApi = {
   Init: (q: {}) => {
     version: string;
     supportedQuestionTypes: string[];
@@ -141,4 +150,35 @@ export type QuestionTypes = {
   GetBlockedPage: (q: {}) => BlockedPageData;
   GetSettings: (q: {}) => ExtensionSettings;
   SetPageRules: (q: { rules: PageRules[] }) => void;
+};
+
+// ======= Trickle to Webext =========
+
+export async function makeCallFromTrickleToWebext<
+  Q extends keyof WebextTrickleApi,
+>(
+  questionType: Q,
+  question: Parameters<WebextTrickleApi[Q]>[0],
+): Promise<ReturnType<WebextTrickleApi[Q]>> {
+  return await makeCall<WebextTrickleApi, Q>(
+    'TrickleToWebext',
+    // webext listens on our own window (via a content script)
+    window,
+    window.location.origin,
+    questionType,
+    question,
+  );
+}
+
+export function receiveCallsFromTrickleToWebext(handlers: {
+  [questionType in keyof WebextTrickleApi]: (
+    ...q: Parameters<WebextTrickleApi[questionType]>
+  ) => Promise<ReturnType<WebextTrickleApi[questionType]>>;
+}) {
+  return receiveCalls('TrickleToWebext', TRICKLE_ORIGIN, handlers);
+}
+
+export type WebextTrickleApi = {
+  Init: (q: {}) => { canOpenUrls?: true };
+  OpenUrls: (q: { urls: string[]; ifNotExists?: boolean }) => {};
 };

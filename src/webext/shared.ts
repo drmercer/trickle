@@ -59,8 +59,8 @@ export function receiveCalls<
     handlers,
   );
   const listener = async (e: MessageEvent) => {
-    console.log('Recieved message from ' + e.origin, e.data);
     if (e.origin === origin && e.data?.kind === kind) {
+      console.log(`Recieved ${kind} message from ${e.origin}`, e.data);
       const messageId: string = e.data.messageId;
       try {
         const type = e.data.type as keyof QS & string;

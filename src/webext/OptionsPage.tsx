@@ -28,12 +28,16 @@ export function OptionsPage() {
     setSettings({ ...settings, rules: newRules });
   }
 
+  // we have to reset the react list item keys when we do deletes, because they keys are mostly index-based
+  const [deletes, setDeletes] = useState(0);
+
   async function deleteRule(index: number) {
     if (!settings) return;
     const newRules = [...settings.rules];
     newRules.splice(index, 1);
     await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
+    setDeletes((i) => i + 1);
   }
 
   return (
@@ -49,7 +53,7 @@ export function OptionsPage() {
       <h2>Restricted URLs</h2>
       <ul style={{ listStyle: 'none', padding: 20, marginCollapse: 'block' }}>
         {settings?.rules.map((rule, i) => (
-          <li key={i}>
+          <li key={`${i}_${deletes}`}>
             <PageRulesUi
               pageRules={rule}
               index={i}

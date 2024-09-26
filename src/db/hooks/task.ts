@@ -40,16 +40,28 @@ export function useTaskAdd(): (
   params: NewTask,
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {
+  const mutateTasks = useTaskMutates();
+  return useCallback(
+    (params, authParams) => mutateTasks({ creations: [params], ...authParams }),
+    [mutateTasks],
+  );
+}
+
+export function useTaskMutates(): (args: {
+  creations?: NewTask[];
+  updates?: TaskUpdate[];
+}) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
-  const tempIds = useRef<TaskId[]>([]);
-  const f = useMutation(api.task.add.default).withOptimisticUpdate(
-    (localStore, args: { t?: NewTask }) => {
-      const tempId = newTempTaskId();
-      tempIds.current.push(tempId);
-      const { t } = args;
-      if (!t) {
-        throw new Error('NewTask not provided!');
-      }
+  const tempIdsQueue = useRef<TaskId[][]>([]);
+  const mutation = useMutation(api.task.mutate.default).withOptimisticUpdate(
+    (localStore, args?: { creations?: NewTask[]; updates?: TaskUpdate[] }) => {
+      // TODO(maybe??) create optimistic projects for taskParent fields
+      const newTasks = (args?.creations ?? []).map((t) => ({
+        _id: newTempTaskId(),
+        _creationTime: Date.now(),
+        ...newTask(t),
+      }));
+      const updates = args?.updates ?? [];
       transformQueryIfLoaded(
         localStore,
         api.task.list.default,
@@ -59,78 +71,56 @@ export function useTaskAdd(): (
             return [[], []];
           }
           const [currentList, currentProjects] = data;
-          const tasks = [
-            ...currentList,
-            {
-              _id: tempId,
-              _creationTime: Date.now(),
-              ...newTask(t),
-            },
-          ].sort(sortByDisplayOrder);
-          return [tasks, currentProjects];
+          return [
+            applyUpdates(currentList, updates)
+              .concat(newTasks)
+              .sort(sortByDisplayOrder),
+            currentProjects,
+          ];
         },
       );
-    },
-  );
-  return useWithWaitForAuth(
-    useWithSavingState(
-      useCallback(
-        async (t: NewTask, authParams?: TrickleAuthParams) => {
-          const realId = await f({ t, ...authParams });
-          // track the
-          const tempId = tempIds.current.shift();
-          if (tempId && realId) {
-            taskIdMap.set(realId, tempId);
-          } else {
-            console.warn('An ID is missing after adding a task', {
-              realId,
-              tempId,
-            });
-          }
-        },
-        [f, taskIdMap],
-      ),
-    ),
-  );
-}
-
-export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
-  const mutation = useMutation(api.task.update.default).withOptimisticUpdate(
-    (localStore, args?: { updates?: TaskUpdate[] }) => {
-      const updates = args?.updates;
-      if (updates && updates.length) {
-        transformQueryIfLoaded(
-          localStore,
-          api.task.list.default,
-          {},
-          (data): [Task[], Project[]] => {
-            if (!data) {
-              return [[], []];
-            }
-            const [currentList, currentProjects] = data;
-            return [applyUpdates(currentList, updates), currentProjects];
-          },
-        );
+      // LEFT OFF HERE make it a queue (tempIdsQueue)
+      if (tempIds.current) {
+        console.warn('Overwriting existing tempIds!!', tempIds.current);
       }
+      tempIds.current = newTasks.map((t) => t._id);
     },
   );
   const open: Task[] | undefined = useTaskList()?.[0];
   return useWithWaitForAuth(
     useWithSavingState(
       useCallback(
-        (updates: TaskUpdate[]) => {
+        async ({ creations = [], updates = [] }) => {
           const dueUpdates = getMutationTriggeredUpdates(
             open ?? [],
             updates,
             Date.now(),
           );
           const fullUpdates = updates.concat(dueUpdates);
-          return mutation({ updates: fullUpdates });
+          const resultPromise = mutation({
+            creations,
+            updates: fullUpdates,
+          });
+          const tempIdList = tempIds.current;
+          tempIds.current = undefined;
+          const { newIds } = await resultPromise;
+          if (tempIdList?.length !== newIds.length) {
+            console.warn('Missing temp IDs!!');
+          } else {
+            for (let i = 0; i < tempIdList.length; i++) {
+              taskIdMap.set(newIds[i], tempIdList[i]);
+            }
+          }
         },
-        [mutation, open],
+        [mutation, open, taskIdMap],
       ),
     ),
   );
+}
+
+export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
+  const mutateTasks = useTaskMutates();
+  return useCallback((updates) => mutateTasks({ updates }), [mutateTasks]);
 }
 
 export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {

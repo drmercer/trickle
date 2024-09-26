@@ -8,6 +8,7 @@
     "type": "module"
   },
   "options_page": "src/settings.html",
+  "action": {},
   "content_scripts": [
     {
       "matches": [

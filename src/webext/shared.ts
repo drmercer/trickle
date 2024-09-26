@@ -8,19 +8,23 @@ export const WEBEXT_ORIGIN =
 
 const kind = 'TrickleWebextMessage';
 
-export async function makeCall(
+export async function makeCall<
+  QS extends { [question: string]: (arg: any) => any },
+  Q extends keyof QS & string,
+>(
   target: Window,
   origin: string,
-  type: string,
-  question: unknown,
-): Promise<any> {
+  type: Q,
+  question: Parameters<QS[Q]>[0],
+): Promise<ReturnType<QS[Q]>> {
   const messageId = Math.random().toString(36).slice(2);
-  const resultPromise = new Promise<unknown>((res, rej) => {
+  const resultPromise = new Promise<ReturnType<QS[Q]>>((res, rej) => {
     const listener = (e: MessageEvent) => {
       if (e.data.messageId === messageId) {
         if (e.data.success) {
           res(e.data.answer);
         } else {
+          console.error(`Error returned from ${type} call`, e.data);
           rej(new Error(e.data.answer));
         }
         window.removeEventListener('message', listener);
@@ -40,16 +44,31 @@ export async function makeCall(
   return await resultPromise;
 }
 
-export function receiveCalls(
+export function receiveCalls<QS extends { [question: string]: (arg: any) => any }>(
   origin: string,
-  handler: (type: string, question: any) => Promise<any>,
+  handlers: {
+    [questionType in keyof QS]: (
+      arg: Parameters<QS[questionType]>[0],
+    ) => Promise<ReturnType<QS[questionType]>>;
+  },
 ): () => void {
+  const prototypeLessHandlers: typeof handlers = Object.assign(
+    Object.create(null),
+    handlers,
+  );
   const listener = async (e: MessageEvent) => {
     console.log('Recieved message from ' + e.origin, e.data);
     if (e.origin === origin && e.data?.kind === kind) {
       const messageId: string = e.data.messageId;
       try {
-        const answer = await handler(e.data.type, e.data.question);
+        const type = e.data.type as keyof QS & string;
+        const question = e.data.question as Parameters<QS[typeof type]>[0];
+        if (!(type in prototypeLessHandlers)) {
+          console.error('Unknown question', type, question);
+          throw new Error(`Unknown question type: ${type}`);
+        }
+        console.log('Handling question', type, question);
+        const answer = await prototypeLessHandlers[type](question);
         (e.source as Window)?.postMessage(
           {
             messageId,
@@ -78,12 +97,12 @@ export async function makeCallAsTrickle<Q extends keyof QuestionTypes>(
   questionType: Q,
   question: Parameters<QuestionTypes[Q]>[0],
 ): Promise<ReturnType<QuestionTypes[Q]>> {
-  try {
-    return await makeCall(window.parent, WEBEXT_ORIGIN, questionType, question);
-  } catch (err) {
-    console.error(`Error dispatching ${questionType} action`, err);
-    throw err;
-  }
+  return await makeCall<QuestionTypes, Q>(
+    window.parent,
+    WEBEXT_ORIGIN,
+    questionType,
+    question,
+  );
 }
 
 export function receiveCallsAsWebext(handlers: {
@@ -91,16 +110,7 @@ export function receiveCallsAsWebext(handlers: {
     ...q: Parameters<QuestionTypes[questionType]>
   ) => Promise<ReturnType<QuestionTypes[questionType]>>;
 }) {
-  const prototypeLessHandlers = Object.assign(Object.create(null), handlers);
-  receiveCalls(TRICKLE_ORIGIN, async (type, question) => {
-    if (type in prototypeLessHandlers) {
-      console.log('Handling question', type, question);
-      return await prototypeLessHandlers[type](question);
-    } else {
-      console.error('Unknown question', type, question);
-      throw new Error(`Unknown question type: ${type}`);
-    }
-  });
+  return receiveCalls(TRICKLE_ORIGIN, handlers);
 }
 
 export interface BlockedPageData {

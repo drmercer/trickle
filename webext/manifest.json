@@ -26,8 +26,7 @@
         "https://trickle.danmercer.net/*",
         "http://trickle.localhost:3000/*",
         "https://trickle.localhost:3000/*"
-      ],
-      "use_dynamic_url": true
+      ]
     }
   ],
   "permissions": ["storage", "tabs"],

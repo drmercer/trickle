@@ -26,9 +26,8 @@ export interface Task {
    */
   readonly _creationTime: number;
   readonly text: string;
-  readonly projectId: ProjectId | null;
-  readonly instanceOfProject: ProjectId | null;
   readonly displayOrder: number | null;
+  readonly parentId?: TaskId;
   readonly urgent?: TaskTiming;
   readonly doable?: TaskTiming;
   readonly complete?: boolean;
@@ -36,6 +35,10 @@ export interface Task {
     type: 'planning';
     project: ProjectId | null;
   };
+  /** @deprecated */
+  readonly projectId: ProjectId | null;
+  /** @deprecated */
+  readonly instanceOfProject: ProjectId | null;
 }
 
 export interface PlannedTask extends Task {
@@ -70,8 +73,10 @@ export interface TasksStore {
   scheduledUnplanned: UrgentTask[];
   unscheduledUnplanned: Task[];
   byId: ReadonlyMap<TaskId, Task>;
+  byParentId: ReadonlyMap<TaskId | undefined, Task[]>;
+  /** @deprecated */
   byProject: ReadonlyMap<ProjectId | null, Task[]>;
-  // TODO replace with more efficient lookups
+  /** @deprecated */
   projects: Project[];
 }
 

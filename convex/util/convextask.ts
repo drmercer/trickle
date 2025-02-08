@@ -10,6 +10,7 @@ export function inflateTask(t: Doc<'tasks'>): Task {
   return {
     ...task,
     _id: niceIdFromConvexId(t._id),
+    parentId: t.parentId ? niceIdFromConvexId(t.parentId) : undefined,
     projectId: t.projectId ? niceIdFromConvexId(t.projectId) : null,
     instanceOfProject: t.instanceOfProject
       ? niceIdFromConvexId(t.instanceOfProject)
@@ -37,6 +38,9 @@ function inflateSpecial(special: Doc<'tasks'>['special']): Task['special'] {
 export function deflateTask(t: Task, ownerId: UserId): Doc<'tasks'> {
   return {
     ...t,
+    parentId: t.parentId
+      ? niceIdToConvexId<'tasks'>('tasks', t.parentId)
+      : null,
     _id: niceIdToConvexId('tasks', t._id),
     projectId: t.projectId
       ? niceIdToConvexId<'projects'>('projects', t.projectId)
@@ -54,6 +58,9 @@ export function deflateNewTask(
 ): Omit<Doc<'tasks'>, '_id' | '_creationTime' | 'ownerId'> {
   return {
     ...t,
+    parentId: t.parentId
+      ? niceIdToConvexId<'tasks'>('tasks', t.parentId)
+      : null,
     projectId: t.projectId
       ? niceIdToConvexId<'projects'>('projects', t.projectId)
       : null,

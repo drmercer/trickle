@@ -51,6 +51,7 @@ export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
   const open = allTasks.filter((t) => !t.complete);
   const byId = byIdMap(open);
   const byProject = byProjectMap(open);
+  const byParentId = groupBy(open, (t) => t.parentId);
   const planned = open.filter(isPlanned);
   const unplanned = open.filter(isUnplanned);
   const scheduled = open.filter(isUrgent).sort(sortByUrgentAt);
@@ -70,6 +71,7 @@ export function tasksStore(allTasks: Task[], projects: Project[]): TasksStore {
     unscheduledUnplanned,
     byId,
     byProject,
+    byParentId,
     // TODO use better lookups for projects
     projects,
   };

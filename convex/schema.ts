@@ -28,8 +28,6 @@ export default defineSchema({
     complete: v.optional(v.boolean()),
     displayOrder: v.union(v.null(), v.number()),
     ownerId: v.id('users'),
-    projectId: nullish(v.id('projects')),
-    instanceOfProject: nullish(v.id('projects')),
     text: v.string(),
     urgent: v.optional(timing),
     doable: v.optional(timing),
@@ -43,8 +41,10 @@ export default defineSchema({
         // TODO calendar, system message, from extension, from email, etc.
       ),
     ),
-    // NOT USED ANYMORE but needed for schema validation
     parentId: nullish(v.id('tasks')),
+    // TODO remove these!
+    projectId: nullish(v.id('projects')),
+    instanceOfProject: nullish(v.id('projects')),
   }).index('by_owner', ['ownerId', 'complete']),
 
   users: defineTable({

@@ -51,7 +51,13 @@ export function OptionsPage() {
     >
       <h1>Trickle extension settings</h1>
       <h2>Restricted URLs</h2>
-      <ul style={{ listStyle: 'none', padding: 20, marginCollapse: 'block' }}>
+      <ul
+        style={{
+          listStyle: 'none',
+          padding: 20,
+          ['marginCollapse' as any]: 'block',
+        }}
+      >
         {settings?.rules.map((rule, i) => (
           <li key={`${i}_${deletes}`}>
             <PageRulesUi

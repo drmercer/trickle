@@ -1,6 +1,6 @@
 import s from './Input.module.css';
 import { SlInput, SlInputElement } from '../../deps/shoelace';
-import { ReactNode, forwardRef } from 'react';
+import { KeyboardEventHandler, ReactNode, forwardRef } from 'react';
 
 export interface InputProps {
   onFocusChange?: (isFocused: boolean) => void;
@@ -8,7 +8,7 @@ export interface InputProps {
   className?: string;
   value?: string;
   onInput?: (newValue: string) => void;
-  onKeyDown?: () => void;
+  onKeyDown?: KeyboardEventHandler<SlInputElement>;
   disableAutofill?: boolean;
   enterKeyHint?: HTMLInputElement['enterKeyHint'];
   filled?: boolean;

@@ -85,8 +85,8 @@ export function ConnectionsPage() {
         <label>
           Connection name:{' '}
           <Input
-            defaultValue={newConnectionName}
-            onChange={(e) => setNewConnectionName(e.currentTarget.value)}
+            value={newConnectionName}
+            onInput={(e) => setNewConnectionName(e)}
           />
         </label>
       </p>
@@ -106,11 +106,7 @@ export function ConnectionsPage() {
       </p>
       <p>
         <label>
-          iCal URL:{' '}
-          <Input
-            defaultValue={icalUrl}
-            onChange={(e) => setIcalUrl(e.currentTarget.value)}
-          />
+          iCal URL: <Input value={icalUrl} onInput={(e) => setIcalUrl(e)} />
         </label>
         <Button
           onClick={() =>

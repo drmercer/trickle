@@ -1,10 +1,6 @@
 import { ReactNode } from 'react';
 import { ProjectId } from '../types/project';
-import {
-  useSetSelectedProject,
-  useShouldUseRouterForProjectLinks,
-} from './providers/SelectedProjectProvider';
-import { Link } from './ui/Link';
+import { useSetSelectedProject } from './providers/SelectedProjectProvider';
 import { Button } from './ui/Button';
 
 export interface ProjectLinkProps {
@@ -18,21 +14,11 @@ export function ProjectLink({
   projectId,
   compact,
 }: ProjectLinkProps) {
-  const shouldUseRouter = useShouldUseRouterForProjectLinks();
   const setSelectedProject = useSetSelectedProject();
 
-  if (shouldUseRouter) {
-    return (
-      <Link href={projectId ? `/app/plan/${projectId}` : '/app/plan'}>
-        {children}
-      </Link>
-    );
-  } else {
-    // Used to use LinkButton, but it makes me want to use the "back" button too much
-    return (
-      <Button compact={compact} onClick={() => setSelectedProject(projectId)}>
-        {children}
-      </Button>
-    );
-  }
+  return (
+    <Button compact={compact} onClick={() => setSelectedProject(projectId)}>
+      {children}
+    </Button>
+  );
 }

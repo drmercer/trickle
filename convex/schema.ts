@@ -1,5 +1,5 @@
 import { defineSchema, defineTable } from 'convex/server';
-import { v } from 'convex/values';
+import { v, Validator } from 'convex/values';
 
 const timing = v.object({
   at: v.number(),
@@ -28,8 +28,8 @@ export default defineSchema({
     complete: v.optional(v.boolean()),
     displayOrder: v.union(v.null(), v.number()),
     ownerId: v.id('users'),
-    projectId: v.optional(v.union(v.id('projects'), v.null())),
-    instanceOfProject: v.optional(v.union(v.id('projects'), v.null())),
+    projectId: nullish(v.id('projects')),
+    instanceOfProject: nullish(v.id('projects')),
     text: v.string(),
     urgent: v.optional(timing),
     doable: v.optional(timing),
@@ -44,7 +44,7 @@ export default defineSchema({
       ),
     ),
     // NOT USED ANYMORE but needed for schema validation
-    parentId: v.optional(v.union(v.null(), v.id('tasks'))),
+    parentId: nullish(v.id('tasks')),
   }).index('by_owner', ['ownerId', 'complete']),
 
   users: defineTable({
@@ -58,3 +58,7 @@ export default defineSchema({
     archived: v.boolean(),
   }).index('by_owner', ['ownerId', 'archived']),
 });
+
+function nullish<T>(validator: Validator<T>) {
+  return v.optional(v.union(validator, v.null()));
+}

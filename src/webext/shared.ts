@@ -140,6 +140,7 @@ export interface PageRules {
 
 export interface ExtensionSettings {
   rules: PageRules[];
+  neverCloseUrls: string[];
 }
 
 export type WebextIframeApi = {
@@ -150,6 +151,7 @@ export type WebextIframeApi = {
   GetBlockedPage: (q: {}) => BlockedPageData;
   GetSettings: (q: {}) => ExtensionSettings;
   SetPageRules: (q: { rules: PageRules[] }) => void;
+  SetNeverCloseUrls: (q: { neverCloseUrls: string[] }) => void;
 };
 
 // ======= Trickle to Webext =========

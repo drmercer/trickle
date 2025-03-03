@@ -1,3 +1,4 @@
+import { getNeverCloseUrls, setNeverCloseUrls } from './neverclose.js';
 import { findRequiredTags, getPageRules, setPageRules } from './pagerules.js';
 import { TRICKLE_ORIGIN, receiveCallsFromIframeToWebext } from './shared.js';
 import { getCurrentTask } from './task.js';
@@ -23,10 +24,14 @@ receiveCallsFromIframeToWebext({
   async GetSettings() {
     return {
       rules: await getPageRules(),
+      neverCloseUrls: await getNeverCloseUrls(),
     };
   },
   async SetPageRules({ rules }) {
     await setPageRules(rules);
+  },
+  async SetNeverCloseUrls({ neverCloseUrls }) {
+    await setNeverCloseUrls(neverCloseUrls);
   },
 });
 

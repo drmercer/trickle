@@ -15,7 +15,7 @@ export function OptionsPage() {
 
   async function addNewRule() {
     if (!settings) return;
-    const newRules = [...(settings.rules ?? []), { tag: '', allowedUrls: [] }];
+    const newRules = [...settings.rules, { tag: '', allowedUrls: [] }];
     await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
   }
@@ -38,6 +38,19 @@ export function OptionsPage() {
     await makeCallFromIframeToWebext('SetPageRules', { rules: newRules });
     setSettings({ ...settings, rules: newRules });
     setDeletes((i) => i + 1);
+  }
+
+  async function saveNeverCloseUrls(neverCloseUrlsText: string) {
+    const current = settings;
+    if (!current) {
+      return;
+    }
+    const neverCloseUrls = neverCloseUrlsText
+      .split('\n')
+      .map((l) => l.trim())
+      .filter((l) => !!l);
+    await makeCallFromIframeToWebext('SetNeverCloseUrls', { neverCloseUrls });
+    setSettings({ ...current, neverCloseUrls });
   }
 
   return (
@@ -72,6 +85,23 @@ export function OptionsPage() {
       </ul>
       <div>
         <button onClick={addNewRule}>New rule</button>
+      </div>
+      <h2>Never close these URLs</h2>
+      <div>
+        {settings && (
+          <textarea
+            defaultValue={settings.neverCloseUrls.join('\n')}
+            style={{
+              padding: 10,
+              maxWidth: '100%',
+              minWidth: 100,
+              ['fieldSizing' as any]: 'content',
+              resize: 'none',
+            }}
+            placeholder="https://example.com"
+            onInput={(e) => saveNeverCloseUrls(e.currentTarget.value)}
+          ></textarea>
+        )}
       </div>
     </div>
   );

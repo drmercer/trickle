@@ -3,6 +3,7 @@ import './debug.js';
 import { getPageRules, isPageAllowed } from './pagerules.js';
 import { getCurrentTask, Task } from './task.js';
 import { updateTabsForTaskChange } from './tasktabs.js';
+import { getNeverCloseUrls } from './neverclose.js';
 
 console.log('Background Trickle script! ' + new Date().toLocaleTimeString());
 
@@ -30,10 +31,11 @@ chrome.tabs.onUpdated.addListener(async (tabId, changeInfo, tab) => {
 
 async function handleTaskMaybeChanged(newTask: Task) {
   const oldTask: Task | undefined = await getCurrentTask();
+  const neverCloseUrls = await getNeverCloseUrls();
   if (newTask._id !== oldTask?._id) {
     console.log(`Task changed to ${newTask.text} (was ${oldTask?.text})`);
     await setValue(CurrentTask, newTask);
-    await updateTabsForTaskChange(oldTask, newTask);
+    await updateTabsForTaskChange(neverCloseUrls, oldTask, newTask);
   }
 }
 

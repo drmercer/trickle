@@ -1,8 +1,10 @@
 import { appendHistoryEntry, getHistory } from './history.js';
+import { isAllowedToClose } from './neverclose.js';
 import { TRICKLE_ORIGIN } from './shared.js';
 import { Task } from './task.js';
 
 export async function updateTabsForTaskChange(
+  neverCloseUrls: string[],
   oldTask: Task | undefined,
   newTask: Task,
 ) {
@@ -19,6 +21,7 @@ export async function updateTabsForTaskChange(
           !!t.id &&
           t.id !== chrome.tabs.TAB_ID_NONE &&
           !t.url.startsWith(TRICKLE_ORIGIN) &&
+          isAllowedToClose(neverCloseUrls, t.url) &&
           // trickle doc PIP window shows up as about:blank, so we have to filter this out
           t.url !== 'about:blank',
       );

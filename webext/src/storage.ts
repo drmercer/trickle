@@ -1,5 +1,6 @@
 export const CurrentTask = 'currentTask';
 export const PageRulesKey = 'pageRules';
+export const NeverCloseUrlsKey = 'neverCloseUrls';
 
 /**
  * Not shared because the history includes URLs, which are sensitive

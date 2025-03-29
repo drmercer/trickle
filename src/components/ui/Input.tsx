@@ -1,6 +1,9 @@
-import s from './Input.module.css';
-import { SlInput, SlInputElement } from '../../deps/shoelace';
-import { KeyboardEventHandler, ReactNode, forwardRef } from 'react';
+import {
+  InputHTMLAttributes,
+  KeyboardEventHandler,
+  ReactNode,
+  forwardRef,
+} from 'react';
 
 export interface InputProps {
   onFocusChange?: (isFocused: boolean) => void;
@@ -8,14 +11,14 @@ export interface InputProps {
   className?: string;
   value?: string;
   onInput?: (newValue: string) => void;
-  onKeyDown?: KeyboardEventHandler<SlInputElement>;
+  onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
   disableAutofill?: boolean;
-  enterKeyHint?: HTMLInputElement['enterKeyHint'];
+  enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint'];
   filled?: boolean;
   placeholder?: string;
 }
 
-export const Input = forwardRef<SlInputElement, InputProps>(function Input(
+export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
   {
     onFocusChange,
     onInput,
@@ -27,20 +30,20 @@ export const Input = forwardRef<SlInputElement, InputProps>(function Input(
   ref,
 ) {
   return (
-    <SlInput
+    <input
       ref={ref}
-      onSlFocus={onFocusChange && (() => onFocusChange(true))}
-      onSlBlur={onFocusChange && (() => onFocusChange(false))}
-      {...props}
-      // These two are intended to disable Brave for Android's password autofill bar
+      onFocus={onFocusChange && (() => onFocusChange(true))}
+      onBlur={onFocusChange && (() => onFocusChange(false))}
       name={disableAutofill ? 'notaspecialfieldplsignoreme' : undefined}
-      autocomplete={disableAutofill ? 'off' : undefined}
-      enterkeyhint={enterKeyHint as any}
-      onSlInput={(e) => onInput?.((e.target as any).value)}
+      autoComplete={disableAutofill ? 'off' : undefined}
+      enterKeyHint={enterKeyHint}
+      onInput={(e) => onInput?.((e.target as HTMLInputElement).value)}
       onKeyDown={onKeyDown}
-      className={`${s.Input} ${props.className}`}
+      className={props.className}
+      placeholder={props.placeholder}
+      value={props.value}
     >
       {props.children}
-    </SlInput>
+    </input>
   );
 });

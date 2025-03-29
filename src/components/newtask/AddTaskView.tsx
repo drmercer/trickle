@@ -5,7 +5,6 @@ import { getDisplayOrderForMovingToIdx } from '../../fn/task/plan';
 import s from './AddTaskView.module.css';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { useTaskStore } from '../../db/hooks/taskstore';
-import ButtonStyles from '../ui/Button.module.css';
 import { stripLink } from '../../fn/task/link';
 import { ProjectId } from '../../types/project';
 import { assertNever } from '../../utils/assert';
@@ -139,7 +138,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
       />
       <div>
         <select
-          className={`${ButtonStyles.Button} ${s.select}`}
+          className={s.select}
           defaultValue={projectId || ''}
           onChange={(e) =>
             setProjectId((e.currentTarget.value || null) as ProjectId | null)
@@ -153,7 +152,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           ))}
         </select>
         <select
-          className={`${ButtonStyles.Button} ${s.select}`}
+          className={s.select}
           defaultValue={priority}
           onChange={(e) => setPriority(e.currentTarget.value as Priority)}
         >

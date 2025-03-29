@@ -6,19 +6,12 @@ import { Button } from './ui/Button';
 export interface ProjectLinkProps {
   children: ReactNode;
   projectId: ProjectId | null;
-  compact?: boolean;
 }
 
-export function ProjectLink({
-  children,
-  projectId,
-  compact,
-}: ProjectLinkProps) {
+export function ProjectLink({ children, projectId }: ProjectLinkProps) {
   const setSelectedProject = useSetSelectedProject();
 
   return (
-    <Button compact={compact} onClick={() => setSelectedProject(projectId)}>
-      {children}
-    </Button>
+    <Button onClick={() => setSelectedProject(projectId)}>{children}</Button>
   );
 }

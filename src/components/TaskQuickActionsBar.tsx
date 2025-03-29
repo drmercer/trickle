@@ -26,7 +26,7 @@ export function TaskQuickActionsBar({
   return (
     <div className={s.TaskQuickActionsBar}>
       {completeTask && (
-        <Button primary onClick={completeTask}>
+        <Button onClick={completeTask}>
           {t.instanceOfProject ? 'Done for now' : 'Done'}
         </Button>
       )}

@@ -17,7 +17,6 @@ import { Input } from '../ui/Input';
 import { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
 import { preventDefaultAnd } from '../../utils/reactutils';
-import { SlSwitch, SlIcon, SlIconButton, SlTooltip } from '../../deps/shoelace';
 import { useOpenUrl } from '../../hooks/openUrls';
 
 export interface FocusTaskCardProps {
@@ -103,30 +102,27 @@ export function FocusTaskCard({
           <div>
             {startPip &&
               (!pipActive ? (
-                <SlTooltip content="Enter Picture-in-Picture">
-                  <SlIconButton
-                    name="pip"
-                    label="Enter Picture-in-Picture"
-                    onClick={() => startPip(true)}
-                  />
-                </SlTooltip>
+                <button
+                  onClick={() => startPip(true)}
+                  aria-label="Enter Picture-in-Picture"
+                >
+                  ↘️
+                </button>
               ) : (
-                <SlTooltip content="Exit Picture-in-Picture">
-                  <SlIconButton
-                    name="box-arrow-in-up-left"
-                    label="Exit Picture-in-Picture"
-                    onClick={() => startPip(false)}
-                  />
-                </SlTooltip>
+                <button
+                  onClick={() => startPip(false)}
+                  aria-label="Exit Picture-in-Picture"
+                >
+                  ↖️
+                </button>
               ))}
             {!isPlanning && (
-              <SlTooltip content="Snooze...">
-                <SlIconButton
-                  name="clock-history"
-                  label="Snooze..."
-                  onClick={() => setSnoozeVisible((v) => !v)}
-                />
-              </SlTooltip>
+              <button
+                onClick={() => setSnoozeVisible((v) => !v)}
+                aria-label="Snooze"
+              >
+                ⏰
+              </button>
             )}
           </div>
         </div>
@@ -148,12 +144,14 @@ export function FocusTaskCard({
               )}
             />
             <p>
-              <SlSwitch
-                checked={interruptDoable}
-                onSlChange={() => setInterruptDoable((x) => !x)}
-              >
+              <label>
+                <input
+                  type="checkbox"
+                  checked={interruptDoable}
+                  onChange={() => setInterruptDoable((x) => !x)}
+                />
                 Interrupt me
-              </SlSwitch>
+              </label>
             </p>
             <div>
               <Button type="submit">Save</Button>
@@ -163,11 +161,9 @@ export function FocusTaskCard({
       </div>
       {canAdd && (
         <div className={s.addBtnRow}>
-          <SlTooltip content="Add for later...">
-            <Button circle onClick={() => setAdd((v) => !v)}>
-              <SlIcon name="plus" label="Add for later..." />
-            </Button>
-          </SlTooltip>
+          <button onClick={() => setAdd((v) => !v)} aria-label="Add for later">
+            ➕
+          </button>
         </div>
       )}
     </div>

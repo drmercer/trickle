@@ -6,7 +6,6 @@ import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { usePrefersDarkMode } from '../hooks/darkmode';
 import { UnstyledButton } from './ui/UnstyledButton';
-import { SlAvatar, SlIconButton } from '../deps/shoelace';
 
 export interface AppBarProps {
   // nothing here yet
@@ -38,17 +37,23 @@ export function AppBar({}: AppBarProps) {
       )}
       <div className={s.appbar}>
         {isDeveloper && (
-          <SlIconButton
-            name="chat-right-dots"
-            label="Feedback"
-            href={`https://todoist.com/add?project_id=2301528574&theme=${
-              darkMode ? '11' : '7'
-            }`}
-            target="_blank"
-          />
+          <button
+            className={s.feedbackButton}
+            onClick={() =>
+              window.open(
+                `https://todoist.com/add?project_id=2301528574&theme=${
+                  darkMode ? '11' : '7'
+                }`,
+                '_blank',
+              )
+            }
+            aria-label="Feedback"
+          >
+            💬
+          </button>
         )}
         <Link className={s.link} href="/app/user">
-          <SlAvatar label="User settings" />
+          👤
         </Link>
       </div>
       <Modal

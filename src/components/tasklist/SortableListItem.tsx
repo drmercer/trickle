@@ -4,7 +4,6 @@ import { UnstyledButton } from '../ui/UnstyledButton';
 import s from './SortableListItem.module.css';
 import { ReactNode } from 'react';
 import { UniqueIdentifier } from '@dnd-kit/core';
-import { SlIcon } from '../../deps/shoelace';
 
 export interface SortableListItemProps {
   id: UniqueIdentifier;
@@ -25,7 +24,7 @@ export function SortableListItem({ children, id }: SortableListItemProps) {
     <div ref={setNodeRef} style={style}>
       {children(
         <UnstyledButton {...attributes} {...listeners} className={s.dragHandle}>
-          <SlIcon name="grip-vertical"></SlIcon>
+          ⇅
         </UnstyledButton>,
       )}
     </div>

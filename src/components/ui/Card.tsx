@@ -1,7 +1,5 @@
 import { ReactNode } from 'react';
-import s from './Card.module.css';
 import { forwardRef } from 'react';
-import { SlCard, SlCardElement } from '../../deps/shoelace';
 import { classList } from '../../fn/classlist';
 
 export interface CardProps {
@@ -9,13 +7,13 @@ export interface CardProps {
   children?: ReactNode;
 }
 
-export const Card = forwardRef<SlCardElement, CardProps>(function Card(
+export const Card = forwardRef<HTMLDivElement, CardProps>(function Card(
   { ...props },
   ref,
 ) {
   return (
-    <SlCard {...props} ref={ref} className={classList(s.Card, props.className)}>
+    <div {...props} ref={ref} className={classList('t-card', props.className)}>
       {props.children}
-    </SlCard>
+    </div>
   );
 });

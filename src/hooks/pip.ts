@@ -205,6 +205,7 @@ export function usePipMode(
                   width: 100%;
                   height: 100%;
                   border: none;
+                  overflow: clip;
                 }
                 </style>
                 <iframe src="${new URL(

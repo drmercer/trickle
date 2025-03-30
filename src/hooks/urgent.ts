@@ -93,7 +93,7 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
           'Urgent as of ' +
           stringifyUserDateTime(topTask.urgent?.at ?? new Date()),
         requireInteraction: true,
-        timestamp: topTask.urgent?.at || 0,
+        ['timestamp' as any]: topTask.urgent?.at || 0,
         icon: 'https://danmercer.net/api/favicon?bg=09819f&text=fff',
       });
       n.onclick = () => window.focus();

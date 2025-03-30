@@ -1,8 +1,8 @@
-import { NewTask, TaskId } from '../../src/types/task';
+import type { NewTask, TaskId } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { deflateNewTask } from '../util/convextask';
-import { Doc, Id } from '../_generated/dataModel';
-import { MutationCtx, mutation } from '../_generated/server';
+import type { Doc, Id } from '../_generated/dataModel';
+import { type MutationCtx, mutation } from '../_generated/server';
 import { niceIdFromConvexId } from '../../src/utils/convex';
 import { ConvexError } from 'convex/values';
 

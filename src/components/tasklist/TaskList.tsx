@@ -1,12 +1,12 @@
 import { useStableKeyGetter, useTaskUpdates } from '../../db/hooks/task';
-import { Task, TaskId } from '../../types/task';
+import type { Task, TaskId } from '../../types/task';
 import {
   DndContext,
   closestCenter,
   KeyboardSensor,
   useSensor,
   useSensors,
-  DragEndEvent,
+  type DragEndEvent,
   MouseSensor,
   TouchSensor,
 } from '@dnd-kit/core';
@@ -25,7 +25,7 @@ import {
   isPlaceholder,
 } from '../../fn/task/newtaskplaceholder';
 import { NewTaskPlaceholderItem } from './NewTaskPlaceholderItem';
-import { NewTaskPlaceholderData } from '../../hooks/placeholder';
+import type { NewTaskPlaceholderData } from '../../hooks/placeholder';
 import { useActiveTasks } from '../../db/hooks/taskstore';
 import { dropWhile } from '../../fn/generic/array';
 

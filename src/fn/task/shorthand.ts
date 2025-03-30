@@ -1,4 +1,4 @@
-import { Project } from '../../types/project';
+import type { Project } from '../../types/project';
 import { assertNever } from '../../utils/assert';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
 import { findTruthy } from '../generic/array';

@@ -5,7 +5,7 @@ import {
 } from '../fn/task/urgent';
 import { useTaskUpdates } from '../db/hooks/task';
 import { useEffect, useRef } from 'react';
-import { Task } from '../types/task';
+import type { Task } from '../types/task';
 import { useSoundEffect } from './sound';
 import { useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';

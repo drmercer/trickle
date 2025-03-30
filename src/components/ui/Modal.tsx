@@ -1,4 +1,4 @@
-import { BareModal, BareModalProps } from './BareModal';
+import { BareModal, type BareModalProps } from './BareModal';
 import { Card } from './Card';
 import s from './Modal.module.css';
 

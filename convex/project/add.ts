@@ -1,7 +1,7 @@
 import { ConvexError } from 'convex/values';
-import { NewProject } from '../../src/types/project';
-import { Doc } from '../_generated/dataModel';
-import { MutationCtx, mutation } from '../_generated/server';
+import type { NewProject } from '../../src/types/project';
+import type { Doc } from '../_generated/dataModel';
+import { type MutationCtx, mutation } from '../_generated/server';
 import { withAuth } from '../util/auth';
 import { deflateNewProject } from '../util/convexproject';
 

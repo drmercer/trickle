@@ -5,21 +5,21 @@ import { stripLink } from '../../fn/task/link';
 import { tasksStore } from '../../fn/task/store';
 import {
   compactProjects,
-  CompactProjectsByParent,
+  type CompactProjectsByParent,
   compactTasksByProject,
-  CompactTasksByProject,
+  type CompactTasksByProject,
 } from '../../types/compacttask';
-import { isPlanned, isUrgent, TaskId } from '../../types/task';
+import { isPlanned, isUrgent, type TaskId } from '../../types/task';
 import { headIfArray } from '../../fn/generic/array';
 import { isTruthy } from '../../utils/guards';
-import { APIRoute } from 'astro';
+import type { APIRoute } from 'astro';
 
 /*
 Example:
 
-curl -i 'http://trickle.localhost:3000/api/bangle?ak=API_KEY_HERE'
+curl -i 'http://trickle.localhost:4321/api/bangle?ak=API_KEY_HERE'
 
-curl -i 'http://trickle.localhost:3000/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID_HERE'
+curl -i 'http://trickle.localhost:4321/api/bangle?ak=API_KEY_HERE&c=d:COMPLETING_TASK_ID_HERE'
 
 */
 

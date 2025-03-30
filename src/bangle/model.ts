@@ -2,11 +2,16 @@ import type { BangleData } from '../pages/api/bangle';
 import { activeTaskAncestry } from '../fn/task/active';
 import { sortByUrgentAt } from '../fn/task/urgent';
 import { uncompactTasksByProject } from '../types/compacttask';
-import { ProjectId } from '../types/project';
-import { isUrgent, Task, TaskId, UrgentTask } from '../types/task';
+import type { ProjectId } from '../types/project';
+import {
+  isUrgent,
+  type Task,
+  type TaskId,
+  type UrgentTask,
+} from '../types/task';
 import { emitter } from './event/emitter';
 import { http, setMock } from './httpmockv2';
-import { Logger } from './log/logger';
+import type { Logger } from './log/logger';
 import { loadSettings } from './settings';
 
 export interface ModelData {

@@ -1,4 +1,4 @@
-import { useState, useEffect, MouseEvent } from 'react';
+import { useState, useEffect, type MouseEvent } from 'react';
 import { useTaskUpdate } from '../../db/hooks/task';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { classList } from '../../fn/classlist';
@@ -14,7 +14,7 @@ import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
-import { Task } from '../../types/task';
+import type { Task } from '../../types/task';
 import s from './FocusTaskCard.module.css';
 import { preventDefaultAnd } from '../../utils/reactutils';
 import { useOpenUrl } from '../../hooks/openUrls';

@@ -4,8 +4,8 @@
  * TODO remove this file now that Convex uses branded strings too :D
  */
 
-import { Id, TableNames } from '../../convex/_generated/dataModel';
-import { NiceId } from './niceid';
+import type { Id, TableNames } from '../../convex/_generated/dataModel';
+import type { NiceId } from './niceid';
 
 /**
  * This accepts a string as well, because some of my IDs got written to the database as a string... :rip:

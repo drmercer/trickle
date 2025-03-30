@@ -1,4 +1,4 @@
-import { APIContext, APIRoute } from 'astro';
+import type { APIContext, APIRoute } from 'astro';
 
 export interface ApiHandlerParams<T> extends APIContext {
   url: URL;

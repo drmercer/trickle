@@ -7,7 +7,7 @@ import { AppBar } from '../AppBar';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
 import { PlanningProjectProvider } from '../providers/SelectedProjectProvider';
-import { ProjectId } from '../../types/project';
+import type { ProjectId } from '../../types/project';
 import { useStableKeyGetter } from '../../db/hooks/task';
 import { getPlanningProjectId } from '../../fn/task/planning';
 import { classList } from '../../fn/classlist';

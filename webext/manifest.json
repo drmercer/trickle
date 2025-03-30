@@ -13,8 +13,8 @@
     {
       "matches": [
         "https://trickle.danmercer.net/*",
-        "http://trickle.localhost:3000/*",
-        "https://trickle.localhost:3000/*"
+        "http://trickle.localhost:4321/*",
+        "https://trickle.localhost:4321/*"
       ],
       "js": ["src/content/tricklescript.js"]
     }
@@ -24,8 +24,8 @@
       "resources": ["src/shared.js"],
       "matches": [
         "https://trickle.danmercer.net/*",
-        "http://trickle.localhost:3000/*",
-        "https://trickle.localhost:3000/*"
+        "http://trickle.localhost:4321/*",
+        "https://trickle.localhost:4321/*"
       ]
     }
   ],

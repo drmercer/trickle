@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { useHeadTask, useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
-import { Project } from '../types/project';
-import { Task } from '../types/task';
+import type { Project } from '../types/project';
+import type { Task } from '../types/task';
 import { LinkButton } from './ui/LinkButton';
 import { useTaskUpdate } from '../db/hooks/task';
 import { Button } from './ui/Button';

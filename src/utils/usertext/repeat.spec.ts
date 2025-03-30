@@ -1,4 +1,8 @@
-import { RepeatRule, getNextOccurrence, parseUserRecurrence } from './repeat';
+import {
+  type RepeatRule,
+  getNextOccurrence,
+  parseUserRecurrence,
+} from './repeat';
 
 describe('parseUserRecurrence', () => {
   const cases: [string, RepeatRule][] = [

@@ -1,12 +1,12 @@
-import { Project, ProjectId } from '../../types/project';
+import type { Project, ProjectId } from '../../types/project';
 import {
   isPlanned,
   isUnplanned,
   isUrgent,
-  Task,
-  TaskId,
-  TasksStore,
-  UrgentTask,
+  type Task,
+  type TaskId,
+  type TasksStore,
+  type UrgentTask,
 } from '../../types/task';
 import { groupBy, partition, toMap } from '../generic/array';
 import { sortByUrgentAt } from './urgent';

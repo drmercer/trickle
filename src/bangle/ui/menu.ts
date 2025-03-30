@@ -1,4 +1,4 @@
-import { Task } from '../../types/task';
+import type { Task } from '../../types/task';
 import { emitter } from '../event/emitter';
 import { TrickleModel } from '../model';
 import { BangleUi } from './bangleui';

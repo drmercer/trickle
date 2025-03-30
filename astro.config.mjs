@@ -9,7 +9,6 @@ const isDevMode = process.env.NODE_ENV === 'development';
 // https://astro.build/config
 export default defineConfig({
   integrations: [react()],
-  output: 'hybrid',
   adapter: vercel(),
   vite: {
     define: {

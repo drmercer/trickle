@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { NewProject } from '../../types/project';
+import type { NewProject } from '../../types/project';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 

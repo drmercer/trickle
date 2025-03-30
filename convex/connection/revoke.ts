@@ -1,7 +1,7 @@
-import { ConnectionId } from '../../src/types/connection';
+import type { ConnectionId } from '../../src/types/connection';
 import { niceIdToConvexId } from '../../src/utils/convex';
-import { Doc } from '../_generated/dataModel';
-import { MutationCtx, mutation } from '../_generated/server';
+import type { Doc } from '../_generated/dataModel';
+import { type MutationCtx, mutation } from '../_generated/server';
 import { withAuthUser } from '../util/auth';
 
 type P = {

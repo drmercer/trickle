@@ -1,9 +1,9 @@
-import { createContext, ReactNode, useEffect, useState } from 'react';
+import { createContext, type ReactNode, useEffect, useState } from 'react';
 import { ConvexReactClient, useConvexAuth } from 'convex/react';
 import { ConvexProviderWithAuth0 } from 'convex/react-auth0';
 import { Auth0Provider } from '@auth0/auth0-react';
 import { AlertsProvider, ErrorInfoId } from './AlertsProvider';
-import { User } from '../../types/user';
+import type { User } from '../../types/user';
 import { SavingStateProvider } from './SavingStateProvider';
 import { api } from '../../../convex/_generated/api';
 

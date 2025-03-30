@@ -1,5 +1,5 @@
-import { ConnectionId, NewConnection } from '../../types/connection';
-import { Connection } from '../../types/connection';
+import type { ConnectionId, NewConnection } from '../../types/connection';
+import type { Connection } from '../../types/connection';
 import { useCallback } from 'react';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import { useMutation, useQuery } from 'convex/react';

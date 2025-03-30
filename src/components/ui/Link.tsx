@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { classList } from '../../fn/classlist';
 import s from './Link.module.css';
 

@@ -1,4 +1,4 @@
-import { applyUpdates, Task } from '../../types/task';
+import { applyUpdates, type Task } from '../../types/task';
 import { fakeTaskUtils } from '../../types/task.test';
 import { rangeArr } from '../generic/array';
 import { getDisplayOrderForMovingToIdx, moveTaskToIdx } from './plan';

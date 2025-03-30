@@ -90,4 +90,4 @@ await execShellCommand('yarn', ['run', 'webext:build']);
 await replaceTrickleOrigin('https://trickle.danmercer.net');
 await mkdir('public/experimental', { recursive: true });
 await bundleWebextZip('public/experimental/tricklewebext.zip');
-await replaceTrickleOrigin('https://localhost:3000');
+await replaceTrickleOrigin('https://trickle.localhost:4321');

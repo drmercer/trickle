@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { NewTask } from '../../types/task';
+import type { NewTask } from '../../types/task';
 import { Input } from '../ui/Input';
 import { classList } from '../../fn/classlist';
 import s from './NewTaskInput.module.css';

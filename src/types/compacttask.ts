@@ -1,4 +1,4 @@
-import { Project, ProjectId } from './project';
+import type { Project, ProjectId } from './project';
 import type { Task, TaskId } from './task';
 
 export type CompactTasksByProject = {

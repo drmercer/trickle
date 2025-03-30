@@ -1,5 +1,5 @@
-import { Project, ProjectId } from '../../types/project';
-import { Task } from '../../types/task';
+import type { Project, ProjectId } from '../../types/project';
+import type { Task } from '../../types/task';
 
 export function defaultPlanningText(project: Project | undefined): string {
   return project ? `Plan '${project.title}' activities` : 'Plan my day';

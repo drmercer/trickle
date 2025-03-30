@@ -14,13 +14,13 @@ import {
 import { stripLink } from '../../../fn/task/link';
 import { sortByUrgentAt } from '../../../fn/task/urgent';
 import { useNewTaskPlaceholder } from '../../../hooks/placeholder';
-import { Project } from '../../../types/project';
+import type { Project } from '../../../types/project';
 import {
   isPlanned,
-  UrgentTask,
+  type UrgentTask,
   isUnplanned,
   isUrgent,
-  Task,
+  type Task,
 } from '../../../types/task';
 import { TaskList } from '../../tasklist/TaskList';
 import { TaskListItem } from '../../tasklist/TaskListItem';

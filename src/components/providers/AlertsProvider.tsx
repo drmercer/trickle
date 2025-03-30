@@ -1,12 +1,12 @@
 import {
   createContext,
-  ReactNode,
+  type ReactNode,
   useCallback,
   useContext,
   useEffect,
   useState,
 } from 'react';
-import { Alert, Alerts } from '../Alerts';
+import { type Alert, Alerts } from '../Alerts';
 
 export type ShowAlert = (message: string, kind?: Alert['kind']) => void;
 

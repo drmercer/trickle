@@ -1,7 +1,7 @@
-import { NewProject, Project } from '../../src/types/project';
-import { UserId } from '../../src/types/user';
+import type { NewProject, Project } from '../../src/types/project';
+import type { UserId } from '../../src/types/user';
 import { niceIdFromConvexId, niceIdToConvexId } from '../../src/utils/convex';
-import { Doc } from '../_generated/dataModel';
+import type { Doc } from '../_generated/dataModel';
 
 export function inflateProject(doc: Doc<'projects'>): Project {
   return {

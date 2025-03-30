@@ -1,4 +1,4 @@
-import { NiceId, tempNiceId } from '../utils/niceid';
+import { type NiceId, tempNiceId } from '../utils/niceid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)

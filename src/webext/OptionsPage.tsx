@@ -1,8 +1,8 @@
 import { useEffect, useState } from 'react';
 import {
-  ExtensionSettings,
+  type ExtensionSettings,
   makeCallFromIframeToWebext,
-  PageRules,
+  type PageRules,
 } from './shared';
 
 export function OptionsPage() {

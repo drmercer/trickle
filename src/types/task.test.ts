@@ -1,4 +1,4 @@
-import { Task, PlannedTask, newTempTaskId } from './task';
+import { type Task, type PlannedTask, newTempTaskId } from './task';
 
 export function fakeTaskUtils() {
   let counter = 0;

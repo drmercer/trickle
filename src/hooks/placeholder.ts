@@ -1,18 +1,18 @@
 import { useState } from 'react';
 import {
-  HasIdAndDisplayOrder,
+  type HasIdAndDisplayOrder,
   getDisplayOrderForMovingToIdx,
 } from '../fn/task/plan';
-import { NewTask, PlannedTask, TaskId, TaskUpdate } from '../types/task';
+import type { NewTask, PlannedTask, TaskId, TaskUpdate } from '../types/task';
 import {
-  NewTaskPlaceholder,
+  type NewTaskPlaceholder,
   NewTaskPlaceholderId,
   insertPlaceholder,
   isPlaceholder,
   nextPlaceholderDisplayOrder,
 } from '../fn/task/newtaskplaceholder';
 import { partition } from '../fn/generic/array';
-import { ProjectId } from '../types/project';
+import type { ProjectId } from '../types/project';
 import { useActiveTasks } from '../db/hooks/taskstore';
 import { useShowAlert } from '../components/providers/AlertsProvider';
 

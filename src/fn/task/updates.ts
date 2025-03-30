@@ -1,4 +1,4 @@
-import { Task, TaskUpdate, applyUpdates } from '../../types/task';
+import { type Task, type TaskUpdate, applyUpdates } from '../../types/task';
 
 export function getSafeUpdates(
   open: Task[],

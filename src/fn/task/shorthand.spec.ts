@@ -1,10 +1,10 @@
-import { Project } from '../../types/project';
+import type { Project } from '../../types/project';
 import { tempNiceId } from '../../utils/niceid';
 import { parseUserDate } from '../../utils/userdate';
 import {
   OptionKind,
   OptionSuggestions,
-  ParsedOption,
+  type ParsedOption,
   parseUserText,
 } from './shorthand';
 

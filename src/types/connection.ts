@@ -1,4 +1,4 @@
-import { NiceId } from '../utils/niceid';
+import type { NiceId } from '../utils/niceid';
 
 export type ConnectionId = NiceId<'connections'>;
 

@@ -1,4 +1,4 @@
-import { ReactElement, useEffect, useRef } from 'react';
+import { type ReactElement, useEffect, useRef } from 'react';
 import s from './BareModal.module.css';
 import { AlertsProvider } from '../providers/AlertsProvider';
 

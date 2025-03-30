@@ -4,7 +4,7 @@ import { isIcalConnection } from '../../../src/types/connection';
 import { api } from '../../_generated/api';
 import { action } from '../../_generated/server';
 import { getEvents } from '../../../src/fn/ical/ical';
-import { NewTask } from '../../../src/types/task';
+import type { NewTask } from '../../../src/types/task';
 
 const OneDayInMillis = 24 * 60 * 60 * 1000;
 

@@ -1,9 +1,8 @@
 import {
-  isPlanned,
   isUrgent,
-  Task,
-  TaskUpdate,
-  UrgentTask,
+  type Task,
+  type TaskUpdate,
+  type UrgentTask,
 } from '../../types/task';
 import { moveTasksToTop } from './plan';
 import { getSafeUpdates } from './updates';

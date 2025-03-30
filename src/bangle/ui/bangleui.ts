@@ -1,4 +1,4 @@
-import { Logger } from '../log/logger';
+import type { Logger } from '../log/logger';
 
 export abstract class BangleUi implements Logger {
   public log(msg: string): void {

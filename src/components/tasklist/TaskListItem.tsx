@@ -1,5 +1,5 @@
 import { useDebug } from '../../hooks/debug';
-import { isPlanned, Task } from '../../types/task';
+import { isPlanned, type Task } from '../../types/task';
 import { TaskQuickActionsBar } from '../TaskQuickActionsBar';
 import { TaskText } from '../TaskText';
 import s from './TaskListItem.module.css';
@@ -8,7 +8,7 @@ import { useNow } from '../../hooks/datetime';
 import { taskLink } from '../../fn/task/link';
 import { UnstyledButton } from '../ui/UnstyledButton';
 import { Card } from '../ui/Card';
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { ProjectLink } from '../ProjectLink';
 import { stringifyUserDateTime } from '../../utils/userdate';
 

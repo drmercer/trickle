@@ -1,5 +1,5 @@
 import { useCompleteTask } from '../hooks/quickactions';
-import { Task } from '../types/task';
+import type { Task } from '../types/task';
 import { Button } from './ui/Button';
 import s from './TaskQuickActionsBar.module.css';
 

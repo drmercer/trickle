@@ -1,6 +1,6 @@
-import { Task, sortByDisplayOrder } from '../../src/types/task';
-import { UserId } from '../../src/types/user';
-import { DatabaseReader } from '../_generated/server';
+import { type Task, sortByDisplayOrder } from '../../src/types/task';
+import type { UserId } from '../../src/types/user';
+import type { DatabaseReader } from '../_generated/server';
 import { inflateTask } from './convextask';
 
 export async function getUserTasks(

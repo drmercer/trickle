@@ -1,6 +1,6 @@
 import { withAuthUser } from '../util/auth';
 import { query } from '../_generated/server';
-import { Connection } from '../../src/types/connection';
+import type { Connection } from '../../src/types/connection';
 import { inflateConnection } from '../util/convexconnection';
 
 export default query(

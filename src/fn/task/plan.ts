@@ -1,4 +1,9 @@
-import { isPlanned, PlannedTask, Task, TaskUpdate } from '../../types/task';
+import {
+  isPlanned,
+  type PlannedTask,
+  type Task,
+  type TaskUpdate,
+} from '../../types/task';
 import { arrayEqual } from '../generic/array';
 import { getSafeUpdates } from './updates';
 

@@ -1,5 +1,5 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
-import { PlannedTask, Task } from '../types/task';
+import type { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
 
 export function useCompleteTask(

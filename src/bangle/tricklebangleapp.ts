@@ -1,7 +1,7 @@
 import { setMockAddr } from './httpmockv2';
-import { Logger } from './log/logger';
-import { ModelData, TrickleModel } from './model';
-import { UrgentData } from './types/data';
+import type { Logger } from './log/logger';
+import { type ModelData, TrickleModel } from './model';
+import type { UrgentData } from './types/data';
 import { MainUi } from './ui/main';
 import { MenuUi } from './ui/menu';
 

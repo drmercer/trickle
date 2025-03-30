@@ -1,18 +1,18 @@
 import {
   applyUpdates,
   newTask,
-  NewTask,
+  type NewTask,
   newTempTaskId,
   sortByDisplayOrder,
-  Task,
-  TaskId,
-  TaskUpdate,
+  type Task,
+  type TaskId,
+  type TaskUpdate,
 } from '../../types/task';
 import { createContext, useCallback, useContext, useRef } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
-import { Project } from '../../types/project';
-import { TrickleAuthParams } from '../../../convex/util/auth';
+import type { Project } from '../../types/project';
+import type { TrickleAuthParams } from '../../../convex/util/auth';
 import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BlockedPageData, makeCallFromIframeToWebext } from './shared';
+import { type BlockedPageData, makeCallFromIframeToWebext } from './shared';
 import { Card } from '../components/ui/Card';
 import s from './BlockedPage.module.css';
 

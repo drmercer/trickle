@@ -1,8 +1,8 @@
-import { type Task, type TaskUpdate } from '../../src/types/task';
+import type { Task, TaskUpdate } from '../../src/types/task';
 import { niceIdToConvexId } from '../../src/utils/convex';
 import { withAuth } from '../util/auth';
 import { deflateTask, inflateTask } from '../util/convextask';
-import { MutationCtx, mutation } from '../_generated/server';
+import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
 
 type P = { updates?: TaskUpdate[] };

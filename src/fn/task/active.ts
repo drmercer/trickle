@@ -1,5 +1,10 @@
-import { ProjectId } from '../../types/project';
-import { isPlanned, Task, TaskId, TasksStore } from '../../types/task';
+import type { ProjectId } from '../../types/project';
+import {
+  isPlanned,
+  type Task,
+  type TaskId,
+  type TasksStore,
+} from '../../types/task';
 
 /**
  * See doable.md

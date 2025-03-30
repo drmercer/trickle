@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { useAuthState } from '../../hooks/auth';
 import { LoadingPage } from '../pages/LoadingPage';
 import { LoginPage } from '../pages/LoginPage';

@@ -1,7 +1,7 @@
-import { Task } from '../../src/types/task';
+import type { Task } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { query } from '../_generated/server';
-import { Project } from '../../src/types/project';
+import type { Project } from '../../src/types/project';
 import { inflateProject } from '../util/convexproject';
 import { getUserTasks } from '../util/listtasks';
 

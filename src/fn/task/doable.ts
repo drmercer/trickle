@@ -1,5 +1,5 @@
-import { ProjectId } from '../../types/project';
-import { Task, TaskUpdate, applyUpdates } from '../../types/task';
+import type { ProjectId } from '../../types/project';
+import { type Task, type TaskUpdate, applyUpdates } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
 import { byIdFn, byProjectFn } from './store';

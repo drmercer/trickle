@@ -1,7 +1,7 @@
-import { NewTask, Task } from '../../src/types/task';
-import { UserId } from '../../src/types/user';
+import type { NewTask, Task } from '../../src/types/task';
+import type { UserId } from '../../src/types/user';
 import { niceIdFromConvexId, niceIdToConvexId } from '../../src/utils/convex';
-import { Doc } from '../_generated/dataModel';
+import type { Doc } from '../_generated/dataModel';
 import { assertNever } from '../../src/utils/assert';
 
 export function inflateTask(t: Doc<'tasks'>): Task {

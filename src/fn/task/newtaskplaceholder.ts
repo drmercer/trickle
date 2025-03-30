@@ -1,7 +1,7 @@
-import { PlannedTask } from '../../types/task';
+import type { PlannedTask } from '../../types/task';
 import {
-  HasDisplayOrder,
-  HasIdAndDisplayOrder,
+  type HasDisplayOrder,
+  type HasIdAndDisplayOrder,
   InitialGap,
   sortItemsByDisplayOrder,
 } from './plan';

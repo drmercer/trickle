@@ -1,8 +1,8 @@
-import { NewConnection } from '../../src/types/connection';
-import { MutationCtx, mutation } from '../_generated/server';
+import type { NewConnection } from '../../src/types/connection';
+import { type MutationCtx, mutation } from '../_generated/server';
 import { withAuthUser } from '../util/auth';
-import { Doc, Id } from '../_generated/dataModel';
-import { WithoutSystemFields } from 'convex/server';
+import type { Doc, Id } from '../_generated/dataModel';
+import type { WithoutSystemFields } from 'convex/server';
 import { deflateNewConnection } from '../util/convexconnection';
 
 type P = { params: NewConnection };

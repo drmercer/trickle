@@ -1,7 +1,7 @@
 import {
-  InputHTMLAttributes,
-  KeyboardEventHandler,
-  ReactNode,
+  type InputHTMLAttributes,
+  type KeyboardEventHandler,
+  type ReactNode,
   forwardRef,
 } from 'react';
 

@@ -1,5 +1,5 @@
-import { Project, ProjectId } from '../../types/project';
-import { PlannedTask, Task, TaskId } from '../../types/task';
+import type { Project, ProjectId } from '../../types/project';
+import type { PlannedTask, Task, TaskId } from '../../types/task';
 
 /**
  * Returns the given task followed by its parent, then grandparent, etc.

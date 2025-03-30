@@ -1,4 +1,4 @@
-import { HTMLAttributes } from 'react';
+import type { HTMLAttributes } from 'react';
 import s from './Icon.module.css';
 
 // See base.astro where this font is included

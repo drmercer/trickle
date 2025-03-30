@@ -1,4 +1,4 @@
-import { TaskListItem, TaskListItemProps } from './TaskListItem';
+import { TaskListItem, type TaskListItemProps } from './TaskListItem';
 import { SortableListItem } from './SortableListItem';
 
 export function SortableTaskListItem(

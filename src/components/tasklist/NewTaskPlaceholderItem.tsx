@@ -1,6 +1,6 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import s from './NewTaskPlaceholderItem.module.css';
-import { NewTask } from '../../types/task';
+import type { NewTask } from '../../types/task';
 import { NewTaskInput } from '../newtask/NewTaskInput';
 import { Card } from '../ui/Card';
 

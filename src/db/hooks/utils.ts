@@ -1,4 +1,4 @@
-import { OptimisticLocalStore } from 'convex/browser';
+import type { OptimisticLocalStore } from 'convex/browser';
 import type { FunctionReference, FunctionReturnType } from 'convex/server';
 
 export function transformQueryIfLoaded<Name extends FunctionReference<'query'>>(

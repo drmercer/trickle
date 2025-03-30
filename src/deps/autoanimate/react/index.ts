@@ -21,11 +21,11 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import { useState, useCallback, RefCallback, useMemo } from 'react';
+import { useState, useCallback, type RefCallback, useMemo } from 'react';
 import autoAnimate, {
-  AutoAnimateOptions,
-  AutoAnimationPlugin,
-  AnimationController,
+  type AutoAnimateOptions,
+  type AutoAnimationPlugin,
+  type AnimationController,
 } from '../index';
 
 /**

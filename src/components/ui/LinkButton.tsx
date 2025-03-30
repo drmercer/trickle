@@ -1,4 +1,4 @@
-import { ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import { UnstyledButton } from './UnstyledButton';
 import s from './Link.module.css';
 

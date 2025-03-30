@@ -1,8 +1,8 @@
-import { WithoutSystemFields } from 'convex/server';
-import { Connection, NewConnection } from '../../src/types/connection';
+import type { WithoutSystemFields } from 'convex/server';
+import type { Connection, NewConnection } from '../../src/types/connection';
 import { niceIdFromConvexId } from '../../src/utils/convex';
-import { Doc } from '../_generated/dataModel';
-import { UserId } from '../../src/types/user';
+import type { Doc } from '../_generated/dataModel';
+import type { UserId } from '../../src/types/user';
 
 export function inflateConnection(doc: Doc<'connections'>): Connection {
   const id = niceIdFromConvexId(doc._id);

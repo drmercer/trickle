@@ -1,8 +1,7 @@
 /**
  * This file should not have any dependencies on Convex!
  */
-
-import { BrandedString } from './typeutils';
+import type { BrandedString } from './typeutils';
 
 export type NiceId<Kind extends string> = BrandedString<`document:${Kind}`>;
 

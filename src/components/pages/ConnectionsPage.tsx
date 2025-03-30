@@ -10,8 +10,8 @@ import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import {
-  ApiConnection,
-  IcalConnection,
+  type ApiConnection,
+  type IcalConnection,
   isApiConnection,
   isIcalConnection,
 } from '../../types/connection';

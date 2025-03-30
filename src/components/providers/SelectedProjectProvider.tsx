@@ -1,7 +1,7 @@
-import { ReactNode, createContext, useContext } from 'react';
-import { ProjectId } from '../../types/project';
+import { type ReactNode, createContext, useContext } from 'react';
+import type { ProjectId } from '../../types/project';
 import { useHeadTask, useTaskStore } from '../../db/hooks/taskstore';
-import { NewTask } from '../../types/task';
+import type { NewTask } from '../../types/task';
 import {
   defaultPlanningText,
   getPlanningProjectId,

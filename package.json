@@ -39,7 +39,7 @@
     "archiver": "^7.0.1",
     "astro": "^2.10.12",
     "chrono-node": "^2.4.2",
-    "convex": "^1.9.0",
+    "convex": "^1.21.0",
     "esbuild": "^0.17.5",
     "ical.js": "^1.5.0",
     "react": "^18.0.0",

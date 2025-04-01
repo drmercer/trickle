@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'vitest';
 import { applyUpdates, type Task } from '../../types/task';
-import { fakeTaskUtils } from '../../types/task.test';
+import { fakeTaskUtils } from '../../types/task.testutils';
 import { rangeArr } from '../generic/array';
 import { getDisplayOrderForMovingToIdx, moveTaskToIdx } from './plan';
 

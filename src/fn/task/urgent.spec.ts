@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'vitest';
 import type { Task } from '../../types/task';
-import { fakeTaskUtils } from '../../types/task.test';
+import { fakeTaskUtils } from '../../types/task.testutils';
 import {
   getDueAutomaticUpdates,
   getMostRecentInterruption,

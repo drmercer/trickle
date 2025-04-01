@@ -1,5 +1,6 @@
+import { describe, expect, it } from 'vitest';
 import { getEvents } from './ical';
-import { Test1, Test2, Test3, Test4, Test5, Test6 } from './ical.test';
+import { Test1, Test2, Test3, Test4, Test5, Test6 } from './ical.testutils';
 
 // Skipped because it fails on CI - TODO figure out why
 describe.skip('getEvents', () => {

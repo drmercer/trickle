@@ -1,3 +1,4 @@
+import { describe, expect, it } from 'vitest';
 import type { Project } from '../../types/project';
 import { tempNiceId } from '../../utils/niceid';
 import { parseUserDate } from '../../utils/userdate';

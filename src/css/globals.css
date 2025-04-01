@@ -89,7 +89,7 @@ html:root {
   -webkit-tap-highlight-color: transparent;
 }
 
-html[data-devmode] {
+html[data-devmode=true] {
   background-color: hsl(0deg 100% 95%);
 }
 

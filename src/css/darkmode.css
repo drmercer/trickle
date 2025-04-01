@@ -25,7 +25,7 @@
     --sl-color-primary-950: rgb(3 43 53);
   }
 
-  html:root[data-devmode] {
+  html:root[data-devmode=true] {
     background-color: hsl(0deg 100% 10%);
   }
 }

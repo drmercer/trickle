@@ -1,5 +1,5 @@
-import { Task } from './task.js';
-import { PageRules } from './shared.js';
+import type { Task } from './task.js';
+import type { PageRules } from './shared.js';
 import { getValue, PageRulesKey, setValue } from './storage.js';
 
 export async function getPageRules(): Promise<PageRules[]> {

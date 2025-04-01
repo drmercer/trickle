@@ -1,7 +1,7 @@
 import { setValue, CurrentTask } from './storage.js';
 import './debug.js';
 import { getPageRules, isPageAllowed } from './pagerules.js';
-import { getCurrentTask, Task } from './task.js';
+import { getCurrentTask, type Task } from './task.js';
 import { updateTabsForTaskChange } from './tasktabs.js';
 import { getNeverCloseUrls } from './neverclose.js';
 

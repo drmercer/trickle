@@ -1,7 +1,7 @@
 import { appendHistoryEntry, getHistory } from './history.js';
 import { isAllowedToClose } from './neverclose.js';
 import { TRICKLE_ORIGIN } from './shared.js';
-import { Task } from './task.js';
+import type { Task } from './task.js';
 
 export async function updateTabsForTaskChange(
   neverCloseUrls: string[],

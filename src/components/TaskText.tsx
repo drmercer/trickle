@@ -7,7 +7,7 @@ type HtmlProps = React.DetailedHTMLProps<
 >;
 
 export interface TaskTextProps extends HtmlProps {
-  // nothing here yet
+  className?: string;
   // TODO (someday if needed) support multiline clamping https://css-tricks.com/line-clampin/
 }
 

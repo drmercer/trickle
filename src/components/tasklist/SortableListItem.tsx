@@ -23,7 +23,12 @@ export function SortableListItem({ children, id }: SortableListItemProps) {
   return (
     <div ref={setNodeRef} style={style}>
       {children(
-        <UnstyledButton {...attributes} {...listeners} className={s.dragHandle}>
+        // "as any" to get preact to work
+        <UnstyledButton
+          {...(attributes as any)}
+          {...listeners}
+          className={s.dragHandle}
+        >
           ⇅
         </UnstyledButton>,
       )}

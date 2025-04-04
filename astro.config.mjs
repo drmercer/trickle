@@ -1,14 +1,15 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
-import react from '@astrojs/react';
-
-import vercel from '@astrojs/vercel/serverless';
+import vercel from '@astrojs/vercel';
+import preact from '@astrojs/preact';
 
 const isDevMode = process.env.NODE_ENV === 'development';
 
 // https://astro.build/config
 export default defineConfig({
-  integrations: [react()],
+  integrations: [
+    preact({ compat: true }),
+  ],
   adapter: vercel(),
   vite: {
     define: {

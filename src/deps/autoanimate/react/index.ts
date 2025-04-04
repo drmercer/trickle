@@ -21,12 +21,15 @@
  * SOFTWARE OR THE USE OR OTHER DEALINGS IN THE SOFTWARE.
  */
 
-import { useState, useCallback, type RefCallback, useMemo } from 'react';
+import { useState, useCallback, /*type RefCallback,*/ useMemo } from 'react';
 import autoAnimate, {
   type AutoAnimateOptions,
   type AutoAnimationPlugin,
   type AnimationController,
 } from '../index';
+
+// this type doesn't exist in preact
+type RefCallback<T> = any;
 
 /**
  * AutoAnimate hook for adding dead-simple transitions and animations to react.

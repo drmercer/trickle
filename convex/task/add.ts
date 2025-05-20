@@ -1,29 +1,25 @@
-import type { NewTask, TaskId } from '../../src/types/task';
-import { withAuth } from '../util/auth';
-import { deflateNewTask } from '../util/convextask';
-import type { Doc, Id } from '../_generated/dataModel';
-import { type MutationCtx, mutation } from '../_generated/server';
+import { mutation } from '../_generated/server';
+import { v } from 'convex/values';
+import { getAuthOwnerIdOrThrow } from '../util/auth';
 import { niceIdFromConvexId } from '../../src/utils/convex';
-import { ConvexError } from 'convex/values';
+import { vNewTask } from './taskschema';
 
-type P = { t?: NewTask };
-
-export default mutation(
-  withAuth<TaskId, MutationCtx, P>(async ({ db, user, connection }, { t }) => {
-    if (!t) {
-      // TODO use schema validation to not need this
-      throw new ConvexError('No NewTask provided');
+export const addTask = mutation({
+  args: {
+    t: vNewTask,
+    apiKey: v.optional(v.string()),
+  },
+  returns: v.string(),
+  handler: async (ctx, args) => {
+    if (!args.t) {
+      throw new Error('No NewTask provided');
     }
-    const ownerId = connection?.ownerId ?? user?._id;
-    if (!ownerId) {
-      throw new ConvexError('Not authenticated');
-    }
-    const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
+    const ownerId = await getAuthOwnerIdOrThrow(ctx, args);
+    const message = {
+      ...args.t,
       ownerId,
-      // TODO set projectId based on connection, if applicable
-      ...deflateNewTask(t),
     };
-    const newId = await db.insert('tasks', message);
+    const newId = await ctx.db.insert('tasks', message);
     return niceIdFromConvexId(newId);
-  }),
-);
+  },
+});

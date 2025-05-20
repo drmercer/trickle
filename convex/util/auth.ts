@@ -71,6 +71,21 @@ export function withAuth<T, C extends Ctx, P extends Record<string, any> = {}>(
   };
 }
 
+export async function getAuthOwnerIdOrThrow(
+  ctx: QueryCtx,
+  args: TrickleAuthParams,
+) {
+  const { db } = ctx;
+  const apiKey = args?.apiKey;
+  const connection = apiKey ? await findApiConnection(db, apiKey) : undefined;
+  const user = apiKey ? undefined : await maybeGetAuthUser(ctx);
+  const ownerId = user?._id ?? connection?.ownerId ?? undefined;
+  if (!ownerId) {
+    throw new ConvexError('Not authenticated');
+  }
+  return ownerId;
+}
+
 /**
  * Accepts only user auth (no connection auth allowed)
  */

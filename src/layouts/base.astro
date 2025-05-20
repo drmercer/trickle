@@ -1,9 +1,10 @@
 ---
 import '../css/globals.css';
+import '../deps/techstyle/techstyle.css';
 
 const title = 'Trickle';
 const description = 'Trickle: focus management ☔';
-const color = '09819f';
+const color = '0091a0';
 const svg = `https://danmercer.net/api/favicon?bg=${color}&text=fff`;
 const image = '';
 const webUrl = 'https://trickle.danmercer.net/';
@@ -51,6 +52,12 @@ const devMode = process.env.NODE_ENV === 'development';
       rel="stylesheet"
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0"
     />
+    {/* Techstyle */}
+    <style>
+      :root {
+        --t-hue: 200;
+      }
+    </style>
   </head>
   <body>
     <slot />

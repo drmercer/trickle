@@ -1,5 +1,6 @@
 import { defineSchema, defineTable } from 'convex/server';
 import { v, type Validator } from 'convex/values';
+import { nullish } from './util/v';
 
 const timing = v.object({
   at: v.number(),
@@ -57,8 +58,11 @@ export default defineSchema({
     parentProjectId: v.union(v.id('projects'), v.null()),
     archived: v.boolean(),
   }).index('by_owner', ['ownerId', 'archived']),
-});
 
-function nullish<T>(validator: Validator<T>) {
-  return v.optional(v.union(validator, v.null()));
-}
+  activities: defineTable({
+    type: v.string(),
+    timestamp: v.number(),
+    ownerId: v.id('users'),
+    taskId: v.id('tasks'),
+  }).index('by_owner', ['ownerId', 'timestamp']),
+});

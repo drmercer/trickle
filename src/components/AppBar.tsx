@@ -52,7 +52,10 @@ export function AppBar({}: AppBarProps) {
             💬
           </button>
         )}
-        <Link className={s.link} href="/app/user">
+        <Link className={s.link} href="/app/history" ariaLabel="Activity log">
+          📜
+        </Link>
+        <Link className={s.link} href="/app/user" ariaLabel="User account">
           👤
         </Link>
       </div>

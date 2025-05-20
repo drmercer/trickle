@@ -8,6 +8,7 @@ export interface LinkProps {
   disabled?: boolean;
   target?: '_blank';
   className?: string;
+  ariaLabel?: string;
 }
 
 export function Link({
@@ -16,7 +17,7 @@ export function Link({
   disabled,
   className,
   href,
-  ...linkProps
+  ariaLabel,
 }: LinkProps) {
   // TODO re-add aria-current props
   // https://amanexplains.com/using-aria-current-for-nav-links/
@@ -26,19 +27,13 @@ export function Link({
   if (disabled) {
     // See https://css-tricks.com/how-to-disable-links/
     return (
-      <a className={c} aria-disabled="true">
-        {children}
-      </a>
-    );
-  } else if (!target) {
-    return (
-      <a className={c} href={href} {...linkProps}>
+      <a className={c} aria-disabled="true" aria-label={ariaLabel}>
         {children}
       </a>
     );
   } else {
     return (
-      <a className={c} href={String(href)} target={target} rel="noreferrer">
+      <a className={c} href={href} target={target} aria-label={ariaLabel}>
         {children}
       </a>
     );

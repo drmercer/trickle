@@ -17,16 +17,24 @@ export const getRecentActivities = query({
       .filter((q) => q.gte(q.field('timestamp'), oneDayAgo))
       .order('desc')
       .collect();
-    const activitiesWithTasks = await Promise.all(
-      activities.map(async (activity) => {
-        const task = await ctx.db.get(activity.taskId);
-        // LEFT OFF HERE - validate that the task exists and is owned by owner
-        return {
-          ...activity,
-          task,
-        };
-      }),
-    );
+    const activitiesWithTasks = (
+      await Promise.all(
+        activities.map(async (activity) => {
+          const task = await ctx.db.get(activity.taskId);
+          // Validate that the task exists and is owned by owner
+          if (!task || task.ownerId !== ownerId) {
+            console.error(
+              `Activity ${activity._id} references missing or unauthorized task ${activity.taskId}`,
+            );
+            return null;
+          }
+          return {
+            ...activity,
+            task,
+          };
+        }),
+      )
+    ).filter((item) => item !== null);
     return activitiesWithTasks;
   },
 });

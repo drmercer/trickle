@@ -33,6 +33,16 @@ export default mutation(
           ...update,
         };
         await db.replace(tid, deflateTask(updated, ownerId));
+
+        // Write to the history log if the task was just completed
+        if (!orig.complete && updated.complete) {
+          await db.insert('activities', {
+            type: 'task_completed',
+            timestamp: Date.now(),
+            ownerId,
+            taskId: tid,
+          });
+        }
       }
     },
   ),

@@ -2,8 +2,10 @@ import { v } from 'convex/values';
 import { query } from '../_generated/server';
 import { getAuthOwnerIdOrThrow } from '../util/auth';
 import { vActivityWithTask } from './historyschema';
-import type { ActivityEntry } from '../../src/types/activityentry';
-import type { Doc } from '../_generated/dataModel';
+import type {
+  ActivityEntry,
+  ActivityWithTask,
+} from '../../src/types/activityentry';
 
 export const getRecentActivities = query({
   args: {
@@ -19,27 +21,24 @@ export const getRecentActivities = query({
       .filter((q) => q.gte(q.field('timestamp'), oneDayAgo))
       .order('desc')
       .collect();
-    const results = Promise.all(
-      activities.map(async (activity) => {
-        const task = await ctx.db.get(activity.taskId);
-        // Validate that the task exists and is owned by owner
-        if (!task || task.ownerId !== ownerId) {
-          console.error(
-            `Activity ${activity._id} references missing or unauthorized task ${activity.taskId}`,
-          );
-          return null;
-        } else {
-          return {
-            ...activity,
-            task,
-          };
-        }
-      }),
-    );
-    const activitiesWithTasks: (
-      | null
-      | (ActivityEntry & { task: Doc<'tasks'> })
-    )[] = await results;
+    const activitiesWithTasks: (null | ActivityWithTask)[] =
+      await Promise.all<null | ActivityWithTask>(
+        activities.map(async (activity): Promise<null | ActivityWithTask> => {
+          const task = await ctx.db.get(activity.taskId);
+          // Validate that the task exists and is owned by owner
+          if (!task || task.ownerId !== ownerId) {
+            console.error(
+              `Activity ${activity._id} references missing or unauthorized task ${activity.taskId}`,
+            );
+            return null;
+          } else {
+            return {
+              ...activity,
+              task,
+            };
+          }
+        }),
+      );
     return activitiesWithTasks.filter((item) => item !== null);
   },
 });

@@ -1,12 +1,11 @@
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { LoadingPage } from './LoadingPage';
-import type { ActivityEntry } from '../../types/activityentry';
+import { inflateTask } from '../../../convex/util/convextask';
 
 export function HistoryPage() {
-  const log: ActivityEntry[] | undefined = useQuery(
-    api.history.queries.getRecentActivities,
-    {},
+  const log = useQuery(api.history.queries.getRecentActivities, {})?.map(
+    (a) => ({ ...a, task: inflateTask(a.task) }),
   );
 
   if (!log) {

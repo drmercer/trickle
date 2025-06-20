@@ -1,3 +1,25 @@
 # Trickle
 
-Run `yarn dev`
+A web app to help you prioritize your tasks and focus on one thing at a time. You enter a prioritized task list and it displays one at a time.
+
+Features:
+* "Urgent tasks" that move to the top of your list at a certain time
+* Tasks can be "doable after" a certain time - if you get to them working through your list, you'll skip them until after they're doable
+* (experimental) Projects (soon to be replaced by a subtasks feature) allows you to group all your work-related tasks under a "Work" project, for example.
+* Everything other than your current "head task" is hidden, unless you are in "planning mode" (which is actually just a special kind of task!)
+
+## The codebase
+
+This is an Astro app with Preact islands for the app pages. The main app's route is at [`/app`](./src/pages/app/index.astro). Styles are provided by [`techstyle.css`](https://techstyle.danmercer.net).
+
+* `convex/` is where all the database logic lives. For docs on Convex see [here](`docs/for_copilot/convex.md`).
+* `src/components/` is where Preact components currently live
+* `src/db/hooks/` contains the Preact hooks for accessing the database from the frontend
+* `src/pages/` is the Astro routes.
+* `src/types/` contains the core TS types, like `Task`.
+* `src/fn/` is for pure functions that operate on those types.
+* `webext/` is an experimental Web Extension that adds extra features.
+
+## Development
+
+Run `yarn dev` to run the Astro dev server locally.

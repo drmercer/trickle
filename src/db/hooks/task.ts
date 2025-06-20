@@ -42,7 +42,7 @@ export function useTaskAdd(): (
 ) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
   const tempIds = useRef<TaskId[]>([]);
-  const f = useMutation(api.task.add.default).withOptimisticUpdate(
+  const f = useMutation(api.task.add.addTask).withOptimisticUpdate(
     (localStore, args: { t?: NewTask }) => {
       const tempId = newTempTaskId();
       tempIds.current.push(tempId);

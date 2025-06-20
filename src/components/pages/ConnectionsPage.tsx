@@ -32,7 +32,7 @@ export function ConnectionsPage() {
   const connections = useConnectionsList();
   const addNewConnection = useConnectionAdd();
   const revokeConnection = useConnectionRevoke();
-  const importIcal = useAction(api.connection.ical.import.default);
+  // const importIcal = useAction(api.connection.ical.import.default);
 
   const [newConnectionName, setNewConnectionName] = useState('');
   const [icalUrl, setIcalUrl] = useState('');
@@ -48,10 +48,10 @@ export function ConnectionsPage() {
     );
   }
 
-  async function importTasks(c: IcalConnection) {
-    const number = await importIcal({ connectionId: c.id });
-    showAlert(`Imported ${number} tasks`, 'success');
-  }
+  // async function importTasks(c: IcalConnection) {
+  //   const number = await importIcal({ connectionId: c.id });
+  //   showAlert(`Imported ${number} tasks`, 'success');
+  // }
 
   return (
     <StandardLayout>
@@ -73,11 +73,11 @@ export function ConnectionsPage() {
                 </Link>
               </>
             ) : null}
-            {isIcalConnection(c) && (
+            {/* isIcalConnection(c) && (
               <>
                 <Button onClick={() => importTasks(c)}>Import next 24h</Button>
               </>
-            )}
+            ) */}
           </li>
         ))}
       </ul>

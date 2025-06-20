@@ -2,11 +2,12 @@ import { mutation } from '../_generated/server';
 import { v } from 'convex/values';
 import { getAuthOwnerIdOrThrow } from '../util/auth';
 import { niceIdFromConvexId } from '../../src/utils/convex';
-import { vNewTask } from './taskschema';
+import type { NewTask } from '../../src/types/task';
+import { deflateNewTask } from '../util/convextask';
 
 export const addTask = mutation({
   args: {
-    t: vNewTask,
+    t: v.any(),
     apiKey: v.optional(v.string()),
   },
   returns: v.string(),
@@ -14,9 +15,10 @@ export const addTask = mutation({
     if (!args.t) {
       throw new Error('No NewTask provided');
     }
+    const newTask: NewTask = args.t;
     const ownerId = await getAuthOwnerIdOrThrow(ctx, args);
     const message = {
-      ...args.t,
+      ...deflateNewTask(newTask),
       ownerId,
     };
     const newId = await ctx.db.insert('tasks', message);

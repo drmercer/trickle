@@ -5,7 +5,7 @@ import type { ActivityEntry } from '../../types/activityentry';
 
 export function HistoryPage() {
   const log: ActivityEntry[] | undefined = useQuery(
-    api.history.getRecentActivities,
+    api.history.queries.getRecentActivities,
     {},
   );
 

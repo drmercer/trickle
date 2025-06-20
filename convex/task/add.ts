@@ -20,6 +20,13 @@ export const addTask = mutation({
       ownerId,
     };
     const newId = await ctx.db.insert('tasks', message);
+    // Write to the history log
+    await ctx.db.insert('activities', {
+      type: 'task_added',
+      timestamp: Date.now(),
+      ownerId,
+      taskId: newId,
+    });
     return niceIdFromConvexId(newId);
   },
 });

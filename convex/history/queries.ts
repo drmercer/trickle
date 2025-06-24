@@ -17,7 +17,7 @@ export const getRecentActivities = query({
       .query('activities')
       .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
       .filter((q) => q.gte(q.field('timestamp'), oneDayAgo))
-      .order('desc')
+      .order('asc')
       .collect();
     const activitiesWithTasks: (null | ActivityWithTask)[] =
       await Promise.all<null | ActivityWithTask>(

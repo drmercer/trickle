@@ -17,6 +17,7 @@ import { Input } from '../ui/Input';
 import type { Task } from '../../types/task';
 import { preventDefaultAnd } from '../../utils/reactutils';
 import { useOpenUrl } from '../../hooks/openUrls';
+import { useId } from 'react';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -82,6 +83,8 @@ export function FocusTaskCard({
     openUrl(e.currentTarget.href);
   }
 
+  const menuId = `focus-task-menu-${useId()}`;
+
   return (
     <div>
       <Card>
@@ -96,35 +99,45 @@ export function FocusTaskCard({
             {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
           </p>
         )}
-        <div>
+        <footer>
           <TaskQuickActionsBar t={headTask} />
           <div>
-            {startPip &&
-              (!pipActive ? (
-                <button
-                  onClick={() => startPip(true)}
-                  aria-label="Enter Picture-in-Picture"
-                >
-                  ↘️
-                </button>
-              ) : (
-                <button
-                  onClick={() => startPip(false)}
-                  aria-label="Exit Picture-in-Picture"
-                >
-                  ↖️
-                </button>
-              ))}
-            {!isPlanning && (
-              <button
-                onClick={() => setSnoozeVisible((v) => !v)}
-                aria-label="Snooze"
-              >
-                ⏰
-              </button>
-            )}
+            <button popoverTarget={menuId} aria-label="Task actions">
+              ☰
+            </button>
+            <menu popover id={menuId}>
+              {startPip && (
+                <li>
+                  {!pipActive ? (
+                    <button
+                      onClick={() => startPip(true)}
+                      aria-label="Enter Picture-in-Picture"
+                    >
+                      ↘️ Picture-in-Picture
+                    </button>
+                  ) : (
+                    <button
+                      onClick={() => startPip(false)}
+                      aria-label="Exit Picture-in-Picture"
+                    >
+                      ↖️ Exit Picture-in-Picture
+                    </button>
+                  )}
+                </li>
+              )}
+              {!isPlanning && (
+                <li>
+                  <button
+                    onClick={() => setSnoozeVisible((v) => !v)}
+                    aria-label="Snooze"
+                  >
+                    ⏰ Snooze
+                  </button>
+                </li>
+              )}
+            </menu>
           </div>
-        </div>
+        </footer>
       </Card>
       <div ref={subpanelsRef}>
         {isPlanning && (

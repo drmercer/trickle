@@ -5,6 +5,7 @@ import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { usePrefersDarkMode } from '../hooks/darkmode';
 import { UnstyledButton } from './ui/UnstyledButton';
+import { HistoryPage } from './pages/HistoryPage';
 
 export interface AppBarProps {
   // nothing here yet
@@ -14,6 +15,7 @@ export function AppBar({}: AppBarProps) {
   const { isDeveloper } = useAuthedUser();
   const conn = useNetworkState();
   const [showFailureDetails, setShowFailureDetails] = useState(false);
+  const [showHistory, setShowHistory] = useState(false);
   const darkMode = usePrefersDarkMode();
 
   useEffect(() => {
@@ -47,9 +49,9 @@ export function AppBar({}: AppBarProps) {
             💬
           </button>
         )}
-        <Link href="/app/history" ariaLabel="Activity log">
+        <button onClick={() => setShowHistory(true)} aria-label="Activity log">
           📜
-        </Link>
+        </button>
         <Link href="/app/user" ariaLabel="User account">
           👤
         </Link>
@@ -64,6 +66,9 @@ export function AppBar({}: AppBarProps) {
             <summary>Connection details</summary>
             <pre>{JSON.stringify(conn, null, 2)}</pre>
           </details>
+        </Modal>
+        <Modal open={showHistory} onEscape={() => setShowHistory(false)}>
+          <HistoryPage />
         </Modal>
       </div>
     </header>

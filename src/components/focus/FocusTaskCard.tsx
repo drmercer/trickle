@@ -1,12 +1,10 @@
 import { useState, useEffect, type MouseEvent } from 'react';
 import { useTaskUpdate } from '../../db/hooks/task';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
-import { classList } from '../../fn/classlist';
 import { taskLink } from '../../fn/task/link';
 import { isUrgentNow } from '../../fn/task/urgent';
 import { useNow } from '../../hooks/datetime';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
-import { TaskQuickActionsBar } from '../TaskQuickActionsBar';
 import { TaskText } from '../TaskText';
 import { AddTaskView } from '../newtask/AddTaskView';
 import { PlanPageContents } from '../pages/plan/PlanPageContents';
@@ -18,6 +16,7 @@ import type { Task } from '../../types/task';
 import { preventDefaultAnd } from '../../utils/reactutils';
 import { useOpenUrl } from '../../hooks/openUrls';
 import { useId } from 'react';
+import { useCompleteTask } from '../../hooks/quickactions';
 
 export interface FocusTaskCardProps {
   headTask: Task;
@@ -41,6 +40,8 @@ export function FocusTaskCard({
 
   const headTaskIsUrgent = isUrgentNow(now)(headTask);
   const isPlanning = headTask.special?.type === 'planning';
+
+  const completeTask = useCompleteTask(headTask);
 
   const [add, setAdd] = useState(false);
   const canAdd = !isPlanning;
@@ -100,7 +101,13 @@ export function FocusTaskCard({
           </p>
         )}
         <footer>
-          <TaskQuickActionsBar t={headTask} />
+          <div>
+            {completeTask && (
+              <button onClick={completeTask}>
+                {headTask.instanceOfProject ? 'Done for now' : 'Done'}
+              </button>
+            )}
+          </div>
           <div>
             <button popoverTarget={menuId} aria-label="Task actions">
               ☰

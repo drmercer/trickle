@@ -13,7 +13,7 @@ Features:
 
 This is an Astro app with Preact islands for the app pages. The main app's route is at [`/app`](./src/pages/app/index.astro).
 
-Styles are provided by [`techstyle.css`](https://techstyle.danmercer.net). See [`src/deps/techstyle/README.md`](./src/deps/techstyle/README.md) for more info on how to use it.
+Styles are provided by [`techstyle.css`](https://techstyle.danmercer.net). See [its readme](https://github.com/drmercer/techstyle?tab=readme-ov-file#readme) for more info on how to use it.
 
 * `convex/` is where all the database logic lives. For docs on Convex see [here](`docs/for_copilot/convex.md`).
 * `src/components/` is where Preact components currently live

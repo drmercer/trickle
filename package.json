@@ -20,6 +20,7 @@
     "test": "vitest run",
     "typecheck": "yarn convex codegen && yarn tsc --noEmit",
     "postinstall": "yarn bangle:fetchtypes",
+    "update:techstyle": "curl -fsSL https://techstyle.danmercer.net/techstyle.css -o src/deps/techstyle/techstyle.css",
     "vercel:build": "yarn convex codegen && yarn lint:check && yarn test && yarn build && yarn maybe-deploy",
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:bundle": "node webext/build.mjs",

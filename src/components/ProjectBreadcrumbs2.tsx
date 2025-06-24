@@ -1,12 +1,10 @@
-import { useState } from 'react';
+import { useId } from 'react';
 import { useHeadTask, useTaskStore } from '../db/hooks/taskstore';
 import { stripLink } from '../fn/task/link';
 import type { Project } from '../types/project';
 import type { Task } from '../types/task';
-import { LinkButton } from './ui/LinkButton';
 import { useTaskUpdate } from '../db/hooks/task';
 import { Button } from './ui/Button';
-import { useAutoAnimate } from '../deps/autoanimate/react';
 import { useSetSelectedProject } from './providers/SelectedProjectProvider';
 
 export interface ProjectBreadcrumbsProps {
@@ -23,8 +21,6 @@ interface Crumb {
 export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
   const { projects } = useTaskStore();
   const { headTask, ancestry } = useHeadTask();
-  const [selected, setSelected] = useState<string | undefined>();
-  const [selectedCrumbRef] = useAutoAnimate();
   const editPlan = useSetSelectedProject();
 
   const taskUpdate = useTaskUpdate();
@@ -53,40 +49,40 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
       })),
   ];
 
-  const selectedCrumb = crumbs.find((c) => c.key === selected);
-  const selectedTask = selectedCrumb?.task;
+  const popoverId = useId();
 
   return (
     <div>
       {/* TODO add tab aria roles and interactions? */}
-      {crumbs.map(({ key, title, task }) => (
-        <span key={key}>
-          {task && ' > '}
-          <LinkButton
-            onClick={() => setSelected((s) => (s === key ? undefined : key))}
-          >
-            {title}
-          </LinkButton>
-        </span>
-      ))}
-      <div ref={selectedCrumbRef}>
-        {selectedCrumb && (
-          <>
-            <div key={selectedCrumb.key}>
-              <Button
-                onClick={() => editPlan(selectedCrumb.project?.id ?? null)}
-              >
-                Edit
-              </Button>
-              {selectedTask && (
-                <Button onClick={() => completeTask(selectedTask)}>
-                  Done for now
+      {crumbs.map(({ key, title, task, project }) => {
+        const menuId = `project-crumb-menu-${key}-${popoverId}`;
+        return (
+          <span key={key}>
+            {task && ' > '}
+            <button
+              popoverTarget={menuId}
+              aria-label={`Project actions for ${title}`}
+              type="button"
+            >
+              {title}
+            </button>
+            <menu popover id={menuId}>
+              <li>
+                <Button onClick={() => editPlan(project?.id ?? null)}>
+                  Edit
                 </Button>
+              </li>
+              {task && (
+                <li>
+                  <Button onClick={() => completeTask(task)}>
+                    Done for now
+                  </Button>
+                </li>
               )}
-            </div>
-          </>
-        )}
-      </div>
+            </menu>
+          </span>
+        );
+      })}
     </div>
   );
 }

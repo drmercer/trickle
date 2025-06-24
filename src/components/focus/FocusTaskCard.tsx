@@ -161,7 +161,11 @@ export function FocusTaskCard({
             <PlanPageContents />
           </div>
         )}
-        {showAddTaskView && !snoozeVisible && <AddTaskView />}
+        {showAddTaskView && !snoozeVisible && (
+          <div className="t-card">
+            <AddTaskView />
+          </div>
+        )}
         {snoozeVisible && (
           <form key="snoozing" onSubmit={preventDefaultAnd(submitDoable)}>
             Doable at:

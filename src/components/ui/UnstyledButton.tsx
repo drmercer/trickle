@@ -1,5 +1,4 @@
 import { forwardRef } from 'react';
-import s from './UnstyledButton.module.css';
 
 export const UnstyledButton = forwardRef<
   HTMLButtonElement,
@@ -9,11 +8,7 @@ export const UnstyledButton = forwardRef<
   >
 >(function UnstyledButton(props, ref) {
   return (
-    <button
-      {...props}
-      className={`${s.UnstyledButton} ${props.className}`}
-      ref={ref}
-    >
+    <button {...props} className={`${props.className}`} ref={ref}>
       {props.children}
     </button>
   );

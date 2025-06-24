@@ -1,7 +1,0 @@
-.text {
-  /* Prevents wide task titles from breaking the layout */
-  word-break: break-word;
-  /* Doesn't do anything yet, but gives better defaults */
-  text-overflow: ellipsis;
-  /* display: inline-block; // this actually does do something, it make the bullets weird on the plan page when the text is multiline */
-}

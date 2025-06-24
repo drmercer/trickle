@@ -4,7 +4,6 @@ import { FocusTaskCard } from '../focus/FocusTaskCard';
 import { LoggedInPage } from '../layouts/LoggedInPage';
 import { AppProviders } from '../providers/AppProviders';
 import { TaskStoreProvider } from '../providers/TaskStoreProvider';
-import s from './DocPipRoot.module.css';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 
 export function DocPipPage() {
@@ -13,7 +12,7 @@ export function DocPipPage() {
   const [aa] = useAutoAnimate();
 
   return (
-    <div className={s.DocPipPage} ref={aa}>
+    <div ref={aa}>
       {headTask ? (
         <FocusTaskCard key={stableKey(headTask._id)} headTask={headTask} />
       ) : (

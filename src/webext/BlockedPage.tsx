@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { type BlockedPageData, makeCallFromIframeToWebext } from './shared';
 import { Card } from '../components/ui/Card';
-import s from './BlockedPage.module.css';
 
 export function BlockedPage() {
   const [data, setData] = useState<BlockedPageData | null>(null);
@@ -14,7 +13,7 @@ export function BlockedPage() {
   }, []);
 
   return (
-    <main className={s.main}>
+    <main>
       <Card>
         <p>This page is irrelevant to your current task</p>
         {data ? (

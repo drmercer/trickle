@@ -1,8 +1,6 @@
 import { useState } from 'react';
 import type { NewTask } from '../../types/task';
 import { Input } from '../ui/Input';
-import { classList } from '../../fn/classlist';
-import s from './NewTaskInput.module.css';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import { parseUserText, parsedOptionLabel } from '../../fn/task/shorthand';
@@ -71,12 +69,8 @@ export function NewTaskInput({
   }
 
   return (
-    <form
-      className={classList(s.NewTaskInput, className)}
-      onSubmit={preventDefaultAnd(submit)}
-    >
+    <form onSubmit={preventDefaultAnd(submit)}>
       <Input
-        className={s.input}
         disableAutofill
         enterKeyHint="done"
         value={newTaskText}
@@ -86,23 +80,18 @@ export function NewTaskInput({
       />
       <div ref={rootRef}>
         {(showSuggestions || newTaskText.includes(' ')) && (
-          <div className={s.suggestions}>
+          <div>
             {/* Double div because autoAnimate doesn't like directly-nested containers */}
             <div ref={optionsRef}>
               {parsedOptions
                 .filter((o) => !!o.parsed)
                 .map((o, i) => (
-                  <span
-                    className={classList(s.suggestion, o.valid && s.applied)}
-                    key={(o.parsed?.kind ?? o.keyword) + i + o.valid}
-                  >
+                  <span key={(o.parsed?.kind ?? o.keyword) + i + o.valid}>
                     {parsedOptionLabel(o)}
                   </span>
                 ))}
               {suggestions.map((suggestion) => (
-                <span className={s.suggestion} key={'s_' + suggestion.kind}>
-                  {suggestion.text}
-                </span>
+                <span key={'s_' + suggestion.kind}>{suggestion.text}</span>
               ))}
             </div>
           </div>

@@ -2,7 +2,6 @@ import { useHeadTask, useTaskStore } from '../../db/hooks/taskstore';
 import { stripLink } from '../../fn/task/link';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
 import { StandardLayout } from '../layouts/StandardLayout';
-import s from './FocusPage.module.css';
 import { AppBar } from '../AppBar';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
@@ -10,7 +9,6 @@ import { PlanningProjectProvider } from '../providers/SelectedProjectProvider';
 import type { ProjectId } from '../../types/project';
 import { useStableKeyGetter } from '../../db/hooks/task';
 import { getPlanningProjectId } from '../../fn/task/planning';
-import { classList } from '../../fn/classlist';
 import { usePipMode } from '../../hooks/pip';
 import { useCompleteTask } from '../../hooks/quickactions';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
@@ -52,19 +50,16 @@ export function FocusPage() {
 
   return (
     <PlanningProjectProvider>
-      <StandardLayout header={<AppBar />} innerClassName={s.page}>
-        <main
-          className={classList(s.main, isPlanning && s.planning)}
-          ref={mainRef}
-        >
+      <StandardLayout header={<AppBar />}>
+        <main ref={mainRef}>
           {!headTask && (
-            <div className={s.empty}>
+            <div>
               <p>Nothing left in your plan.</p>
               <ProjectLink projectId={null}>Plan more activities</ProjectLink>
             </div>
           )}
           {headTask && (
-            <div key={stableKey(headTask._id)} className={s.focusTaskWrapper}>
+            <div key={stableKey(headTask._id)}>
               <ProjectBreadcrumbs />
               <FocusTaskCard headTask={headTask} {...pip} />
             </div>

@@ -72,7 +72,6 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
       <div ref={selectedCrumbRef}>
         {selectedCrumb && (
           <>
-            <div style={{ height: 5 }}></div>
             <div key={selectedCrumb.key}>
               <Button
                 onClick={() => editPlan(selectedCrumb.project?.id ?? null)}

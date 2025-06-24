@@ -1,5 +1,4 @@
 import { Alert as ReachAlert } from '@reach/alert';
-import s from './Alerts.module.css';
 
 export interface Alert {
   kind: 'success' | 'info' | 'warn' | 'error';
@@ -13,9 +12,9 @@ export interface AlertsProps {
 
 export function Alerts({ alerts }: AlertsProps) {
   return (
-    <ol className={s.alerts}>
+    <ol>
       {alerts.map((a, i) => (
-        <li key={i} className={s.alert} data-alert-kind={a.kind}>
+        <li key={i} data-alert-kind={a.kind}>
           <ReachAlert>{`${emoji(a.kind)} ${a.message}`}</ReachAlert>
         </li>
       ))}

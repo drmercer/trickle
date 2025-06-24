@@ -1,5 +1,4 @@
 import type { ReactNode } from 'react';
-import s from './StandardLayout.module.css';
 
 export interface StandardLayoutProps {
   header?: ReactNode;
@@ -15,9 +14,9 @@ export function StandardLayout({
   innerClassName = '',
 }: StandardLayoutProps) {
   return (
-    <div className={s.page + ' ' + className}>
+    <div className={' ' + className}>
       {header}
-      <div className={s.inner + ' ' + innerClassName}>{children}</div>
+      <div className={' ' + innerClassName}>{children}</div>
     </div>
   );
 }

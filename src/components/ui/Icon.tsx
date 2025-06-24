@@ -1,5 +1,4 @@
 import type { HTMLAttributes } from 'react';
-import s from './Icon.module.css';
 
 // See base.astro where this font is included
 // <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0" />
@@ -15,10 +14,7 @@ export interface IconProps extends HTMLAttributes<HTMLSpanElement> {
 
 export function Icon({ name, className = '', ...props }: IconProps) {
   return (
-    <span
-      {...props}
-      className={s.Icon + ' material-symbols-outlined ' + className}
-    >
+    <span {...props} className={'material-symbols-outlined ' + className}>
       {name}
     </span>
   );

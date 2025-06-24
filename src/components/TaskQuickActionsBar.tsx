@@ -1,7 +1,6 @@
 import { useCompleteTask } from '../hooks/quickactions';
 import type { Task } from '../types/task';
 import { Button } from './ui/Button';
-import s from './TaskQuickActionsBar.module.css';
 
 export interface TaskQuickActionsBarProps {
   t: Task;
@@ -24,7 +23,7 @@ export function TaskQuickActionsBar({
   // const siblings = useTasksByProject(t.projectId).filter(isPlanned);
   // const { doNow, doNext, prioritizeLater } = useAvailableQuickActions(t, siblings);
   return (
-    <div className={s.TaskQuickActionsBar}>
+    <div>
       {completeTask && (
         <Button onClick={completeTask}>
           {t.instanceOfProject ? 'Done for now' : 'Done'}

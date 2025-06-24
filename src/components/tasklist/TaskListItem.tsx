@@ -2,7 +2,6 @@ import { useDebug } from '../../hooks/debug';
 import { isPlanned, type Task } from '../../types/task';
 import { TaskQuickActionsBar } from '../TaskQuickActionsBar';
 import { TaskText } from '../TaskText';
-import s from './TaskListItem.module.css';
 import { isUrgentNow } from '../../fn/task/urgent';
 import { useNow } from '../../hooks/datetime';
 import { taskLink } from '../../fn/task/link';
@@ -39,7 +38,7 @@ export function TaskListItem({
 
   return (
     <Card data-task={JSON.stringify(task)}>
-      <div className={s.taskHeader}>
+      <div>
         {!isPlanned(task) && (
           <button aria-label="Add to plan" onClick={togglePrioritized}>
             ➕
@@ -52,32 +51,19 @@ export function TaskListItem({
         )}
 
         <UnstyledButton
-          className={s.title}
           onClick={
             onSelectedChange && (() => onSelectedChange(task, !selected))
           }
         >
-          <TaskText
-            style={{ textDecoration: task.complete ? 'line-through' : '' }}
-          >
+          <TaskText>
             {isDebug && !!task.displayOrder && `(${task.displayOrder}) `}
             {text || '"" (nameless task)'}
           </TaskText>
-          {urgentNow && (
-            <span className={s.urgent}>
-              {` (Urgent! as of ${urgentTimeStr})`}
-            </span>
-          )}
+          {urgentNow && <span>{` (Urgent! as of ${urgentTimeStr})`}</span>}
           {!urgentNow && task.urgent?.at && (
-            <span className={s.urgentSoon}>
-              {` (Urgent at ${urgentTimeStr})`}
-            </span>
+            <span>{` (Urgent at ${urgentTimeStr})`}</span>
           )}
-          {notDoableUntil && (
-            <span className={s.urgentSoon}>
-              {` (Doable at ${notDoableUntil})`}
-            </span>
-          )}
+          {notDoableUntil && <span>{` (Doable at ${notDoableUntil})`}</span>}
         </UnstyledButton>
 
         {link && (

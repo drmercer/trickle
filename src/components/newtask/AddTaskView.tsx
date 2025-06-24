@@ -7,7 +7,6 @@ import {
   type TasksStore,
 } from '../../types/task';
 import { getDisplayOrderForMovingToIdx } from '../../fn/task/plan';
-import s from './AddTaskView.module.css';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import { stripLink } from '../../fn/task/link';
@@ -135,15 +134,10 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
 
   return (
     <div>
-      <header className={s.header}>Add an activity</header>
-      <NewTaskInput
-        showSuggestions
-        className={s.input}
-        addTask={addTaskFromInput}
-      />
+      <header>Add an activity</header>
+      <NewTaskInput showSuggestions addTask={addTaskFromInput} />
       <div>
         <select
-          className={s.select}
           defaultValue={projectId || ''}
           onChange={(e) =>
             setProjectId((e.currentTarget.value || null) as ProjectId | null)
@@ -157,7 +151,6 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           ))}
         </select>
         <select
-          className={s.select}
           defaultValue={priority}
           onChange={(e) => setPriority(e.currentTarget.value as Priority)}
         >

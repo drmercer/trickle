@@ -1,5 +1,4 @@
 import { type ReactElement, useEffect, useRef } from 'react';
-import s from './BareModal.module.css';
 import { AlertsProvider } from '../providers/AlertsProvider';
 
 export interface BareModalProps {
@@ -34,7 +33,7 @@ export function BareModal({
   return (
     <dialog
       ref={ref}
-      className={`${s.baremodal} ${className}`}
+      className={className}
       onClick={
         onEscape &&
         ((e) => {

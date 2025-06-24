@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
 import { useNetworkState } from '../hooks/network';
-import s from './AppBar.module.css';
 import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { usePrefersDarkMode } from '../hooks/darkmode';
@@ -26,19 +25,15 @@ export function AppBar({}: AppBarProps) {
   }, [conn]);
 
   return (
-    <header className={s.AppBar}>
+    <header>
       {conn.failed && (
-        <UnstyledButton
-          className={s.networkproblembar}
-          onClick={() => setShowFailureDetails((show) => !show)}
-        >
+        <UnstyledButton onClick={() => setShowFailureDetails((show) => !show)}>
           Network offline :(
         </UnstyledButton>
       )}
-      <div className={s.appbar}>
+      <div>
         {isDeveloper && (
           <button
-            className={s.feedbackButton}
             onClick={() =>
               window.open(
                 `https://todoist.com/add?project_id=2301528574&theme=${
@@ -52,10 +47,10 @@ export function AppBar({}: AppBarProps) {
             💬
           </button>
         )}
-        <Link className={s.link} href="/app/history" ariaLabel="Activity log">
+        <Link href="/app/history" ariaLabel="Activity log">
           📜
         </Link>
-        <Link className={s.link} href="/app/user" ariaLabel="User account">
+        <Link href="/app/user" ariaLabel="User account">
           👤
         </Link>
       </div>

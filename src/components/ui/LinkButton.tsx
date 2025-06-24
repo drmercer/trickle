@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import { UnstyledButton } from './UnstyledButton';
-import s from './Link.module.css';
 
 export interface LinkButtonProps {
   children: ReactNode;
@@ -8,9 +7,5 @@ export interface LinkButtonProps {
 }
 
 export function LinkButton({ children, onClick }: LinkButtonProps) {
-  return (
-    <UnstyledButton className={s.link} onClick={onClick}>
-      {children}
-    </UnstyledButton>
-  );
+  return <UnstyledButton onClick={onClick}>{children}</UnstyledButton>;
 }

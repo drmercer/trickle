@@ -54,23 +54,10 @@ export function OptionsPage() {
   }
 
   return (
-    <div
-      style={{
-        padding: 20,
-        maxWidth: 700,
-        margin: '20px auto',
-        background: '#ffffff44',
-      }}
-    >
+    <div>
       <h1>Trickle extension settings</h1>
       <h2>Restricted URLs</h2>
-      <ul
-        style={{
-          listStyle: 'none',
-          padding: 20,
-          ['marginCollapse' as any]: 'block',
-        }}
-      >
+      <ul>
         {settings?.rules.map((rule, i) => (
           <li key={`${i}_${deletes}`}>
             <PageRulesUi
@@ -91,13 +78,6 @@ export function OptionsPage() {
         {settings && (
           <textarea
             defaultValue={settings.neverCloseUrls.join('\n')}
-            style={{
-              padding: 10,
-              maxWidth: '100%',
-              minWidth: 100,
-              ['fieldSizing' as any]: 'content',
-              resize: 'none',
-            }}
             placeholder="https://example.com"
             onInput={(e) => saveNeverCloseUrls(e.currentTarget.value)}
           ></textarea>
@@ -117,19 +97,12 @@ function PageRulesUi({
   index: number;
 }) {
   return (
-    <div style={{ marginBottom: 30 }}>
+    <div>
       <strong>Rule {index + 1}</strong>
       <label>
         <div>URL patterns:</div>
         <textarea
           defaultValue={pageRules.allowedUrls.join('\n')}
-          style={{
-            padding: 10,
-            maxWidth: '100%',
-            minWidth: 100,
-            ['fieldSizing' as any]: 'content',
-            resize: 'none',
-          }}
           placeholder="https://example.com"
           onInput={(e) =>
             onChange({
@@ -142,12 +115,6 @@ function PageRulesUi({
       <label>
         <div>Allowed for tag:</div>
         <input
-          style={{
-            maxWidth: '100%',
-            minWidth: 50,
-            ['fieldSizing' as any]: 'content',
-            resize: 'none',
-          }}
           pattern="\w+"
           defaultValue={pageRules.tag}
           onInput={(e) =>

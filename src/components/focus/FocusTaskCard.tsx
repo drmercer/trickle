@@ -15,7 +15,6 @@ import { Button } from '../ui/Button';
 import { Card } from '../ui/Card';
 import { Input } from '../ui/Input';
 import type { Task } from '../../types/task';
-import s from './FocusTaskCard.module.css';
 import { preventDefaultAnd } from '../../utils/reactutils';
 import { useOpenUrl } from '../../hooks/openUrls';
 
@@ -85,19 +84,19 @@ export function FocusTaskCard({
 
   return (
     <div>
-      <Card className={classList(s.focusTask, isPlanning && s.planning)}>
-        <div className={s.focusTaskTitle}>
+      <Card>
+        <div>
           <a href={link} onClick={openTaskUrl} target="_blank" rel="noreferrer">
             <TaskText>{headTaskText}</TaskText>
           </a>
         </div>
         {headTaskIsUrgent && (
-          <p className={s.urgent}>
+          <p>
             Urgent as of{' '}
             {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
           </p>
         )}
-        <div className={s.focusTaskFooter}>
+        <div>
           <TaskQuickActionsBar t={headTask} />
           <div>
             {startPip &&
@@ -160,7 +159,7 @@ export function FocusTaskCard({
         )}
       </div>
       {canAdd && (
-        <div className={s.addBtnRow}>
+        <div>
           <button onClick={() => setAdd((v) => !v)} aria-label="Add for later">
             ➕
           </button>

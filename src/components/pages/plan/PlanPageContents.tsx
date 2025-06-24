@@ -27,7 +27,6 @@ import { TaskListItem } from '../../tasklist/TaskListItem';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
 import { Input } from '../../ui/Input';
-import s from './PlanPageContents.module.css';
 import { ProjectLink } from '../../ProjectLink';
 import { useSelectedProject } from '../../providers/SelectedProjectProvider';
 
@@ -90,7 +89,7 @@ export function PlanPageContents({}: PlanPageProps) {
   }
 
   return (
-    <div className={s.PlanPageContents} ref={pageRef}>
+    <div ref={pageRef}>
       <h1>
         {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
       </h1>
@@ -102,7 +101,7 @@ export function PlanPageContents({}: PlanPageProps) {
       {!!scheduledUnplanned.length && (
         <>
           <h2>Scheduled activities:</h2>
-          <ul ref={scheduledUnplannedRef} className={s.unsortedTasks}>
+          <ul ref={scheduledUnplannedRef}>
             {scheduledUnplanned.sort(sortByUrgentAt).map((t) => (
               <li key={stableKey(t._id)}>
                 <TaskListItem
@@ -119,7 +118,7 @@ export function PlanPageContents({}: PlanPageProps) {
       {!!unscheduledUnplanned.length && (
         <>
           <h2>Unprioritized activities:</h2>
-          <ul ref={unscheduledUnplannedRef} className={s.unsortedTasks}>
+          <ul ref={unscheduledUnplannedRef}>
             {unscheduledUnplanned.map((t) => (
               <li key={stableKey(t._id)}>
                 <TaskListItem
@@ -136,7 +135,7 @@ export function PlanPageContents({}: PlanPageProps) {
       <h2>Projects</h2>
       <div>
         {!!childProjects.length ? (
-          <ul ref={projectsRef} className={s.unsortedTasks}>
+          <ul ref={projectsRef}>
             {childProjects.map((p) => (
               <li key={p.id}>
                 <Card>
@@ -160,7 +159,6 @@ export function PlanPageContents({}: PlanPageProps) {
           <label>
             Project title:
             <Input
-              className={s.input}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();

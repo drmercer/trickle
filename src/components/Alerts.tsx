@@ -12,9 +12,9 @@ export interface AlertsProps {
 
 export function Alerts({ alerts }: AlertsProps) {
   return (
-    <ol>
+    <ol style={{ position: 'fixed', right: 10, top: 60 }}>
       {alerts.map((a, i) => (
-        <li key={i} data-alert-kind={a.kind}>
+        <li key={i} data-alert-kind={a.kind} className="t-card">
           <ReachAlert>{`${emoji(a.kind)} ${a.message}`}</ReachAlert>
         </li>
       ))}

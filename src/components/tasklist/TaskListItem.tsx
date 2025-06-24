@@ -1,28 +1,23 @@
 import { useDebug } from '../../hooks/debug';
 import { isPlanned, type Task } from '../../types/task';
-import { TaskQuickActionsBar } from '../TaskQuickActionsBar';
 import { TaskText } from '../TaskText';
 import { isUrgentNow } from '../../fn/task/urgent';
 import { useNow } from '../../hooks/datetime';
 import { taskLink } from '../../fn/task/link';
-import { UnstyledButton } from '../ui/UnstyledButton';
 import { Card } from '../ui/Card';
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { ProjectLink } from '../ProjectLink';
 import { stringifyUserDateTime } from '../../utils/userdate';
+import { useCompleteTask } from '../../hooks/quickactions';
 
 export interface TaskListItemProps {
   task: Task;
-  selected?: boolean;
-  onSelectedChange?: (t: Task, newSelected: boolean) => void;
   dragHandle?: ReactNode;
   togglePrioritized: () => void;
 }
 
 export function TaskListItem({
   task,
-  selected,
-  onSelectedChange,
   dragHandle,
   togglePrioritized,
 }: TaskListItemProps) {
@@ -36,25 +31,26 @@ export function TaskListItem({
       : '';
   const [text, link] = taskLink(task.text);
 
+  const completeTask = useCompleteTask(task);
+
+  const menuId = `task-item-menu-${useId()}`;
+
   return (
     <Card data-task={JSON.stringify(task)}>
-      <div>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          gap: 5,
+        }}
+      >
         {!isPlanned(task) && (
           <button aria-label="Add to plan" onClick={togglePrioritized}>
             ➕
           </button>
         )}
-        {isPlanned(task) && (
-          <button aria-label="Remove from plan" onClick={togglePrioritized}>
-            ➖
-          </button>
-        )}
 
-        <UnstyledButton
-          onClick={
-            onSelectedChange && (() => onSelectedChange(task, !selected))
-          }
-        >
+        <div style={{ flex: 1 }}>
           <TaskText>
             {isDebug && !!task.displayOrder && `(${task.displayOrder}) `}
             {text || '"" (nameless task)'}
@@ -64,7 +60,7 @@ export function TaskListItem({
             <span>{` (Urgent at ${urgentTimeStr})`}</span>
           )}
           {notDoableUntil && <span>{` (Doable at ${notDoableUntil})`}</span>}
-        </UnstyledButton>
+        </div>
 
         {link && (
           <a href={link} target="_blank" rel="noreferrer">
@@ -78,14 +74,24 @@ export function TaskListItem({
           </ProjectLink>
         )}
 
+        <button popoverTarget={menuId} aria-label="Task actions">
+          ☰
+        </button>
+
         {dragHandle}
       </div>
-      {selected && (
-        <div>
-          {task.urgent?.at && `Urgent at ${urgentTimeStr}`}
-          <TaskQuickActionsBar t={task} allowReconsider={false} />
-        </div>
-      )}
+      <menu popover id={menuId}>
+        {completeTask && (
+          <li>
+            <button onClick={completeTask}>
+              {task.instanceOfProject ? 'Done for now' : 'Done'}
+            </button>
+          </li>
+        )}
+        {isPlanned(task) && (
+          <button onClick={togglePrioritized}>Remove from plan</button>
+        )}
+      </menu>
     </Card>
   );
 }

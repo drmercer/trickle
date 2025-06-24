@@ -159,7 +159,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           <option value={Priority.PrioritizeLater}>Sort later</option>
         </select>
         {/* // TODO fix this button (lift out NTI state into a hook and pass it in?)
-      <Button className={s.submit} onClick={}>
+      <Button onClick={}>
         Add
       </Button> */}
       </div>

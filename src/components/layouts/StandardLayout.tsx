@@ -3,20 +3,13 @@ import type { ReactNode } from 'react';
 export interface StandardLayoutProps {
   header?: ReactNode;
   children: ReactNode;
-  className?: string;
-  innerClassName?: string;
 }
 
-export function StandardLayout({
-  header,
-  children,
-  className = '',
-  innerClassName = '',
-}: StandardLayoutProps) {
+export function StandardLayout({ header, children }: StandardLayoutProps) {
   return (
-    <div className={' ' + className}>
+    <div>
       {header}
-      <div className={' ' + innerClassName}>{children}</div>
+      <div>{children}</div>
     </div>
   );
 }

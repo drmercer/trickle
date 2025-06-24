@@ -5,7 +5,6 @@ export interface LinkProps {
   href: string;
   disabled?: boolean;
   target?: '_blank';
-  className?: string;
   ariaLabel?: string;
 }
 
@@ -13,7 +12,6 @@ export function Link({
   children,
   target,
   disabled,
-  className,
   href,
   ariaLabel,
 }: LinkProps) {
@@ -23,18 +21,13 @@ export function Link({
   if (disabled) {
     // See https://css-tricks.com/how-to-disable-links/
     return (
-      <a className={className} aria-disabled="true" aria-label={ariaLabel}>
+      <a aria-disabled="true" aria-label={ariaLabel}>
         {children}
       </a>
     );
   } else {
     return (
-      <a
-        className={className}
-        href={href}
-        target={target}
-        aria-label={ariaLabel}
-      >
+      <a href={href} target={target} aria-label={ariaLabel}>
         {children}
       </a>
     );

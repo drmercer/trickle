@@ -4,7 +4,6 @@ import { AlertsProvider } from '../providers/AlertsProvider';
 export interface BareModalProps {
   open: boolean;
   children?: ReactElement | ReactElement[];
-  className?: string;
   /** Fired when the user clicks outside the modal or presses 'Esc' */
   onEscape?: () => void;
 }
@@ -14,12 +13,7 @@ export interface BareModalProps {
  *
  * Don't use this by itself!
  */
-export function BareModal({
-  open = true,
-  children,
-  className = '',
-  onEscape,
-}: BareModalProps) {
+export function BareModal({ open = true, children, onEscape }: BareModalProps) {
   const ref = useRef<HTMLDialogElement | null>(null);
 
   useEffect(() => {
@@ -33,7 +27,6 @@ export function BareModal({
   return (
     <dialog
       ref={ref}
-      className={className}
       onClick={
         onEscape &&
         ((e) => {

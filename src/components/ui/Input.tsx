@@ -8,7 +8,6 @@ import {
 export interface InputProps {
   onFocusChange?: (isFocused: boolean) => void;
   children?: ReactNode;
-  className?: string;
   value?: string;
   onInput?: (newValue: string) => void;
   onKeyDown?: KeyboardEventHandler<HTMLInputElement>;
@@ -39,7 +38,6 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       enterKeyHint={enterKeyHint}
       onInput={(e) => onInput?.((e.target as HTMLInputElement).value)}
       onKeyDown={onKeyDown}
-      className={props.className}
       placeholder={props.placeholder}
       value={props.value}
     >

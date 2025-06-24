@@ -11,8 +11,7 @@ export interface AppBarProps {
 }
 
 export function AppBar({}: AppBarProps) {
-  const { user, isDeveloper } = useAuthedUser();
-  const email = user.email ?? 'unknown user';
+  const { isDeveloper } = useAuthedUser();
   const conn = useNetworkState();
   const [showFailureDetails, setShowFailureDetails] = useState(false);
   const darkMode = usePrefersDarkMode();
@@ -26,6 +25,7 @@ export function AppBar({}: AppBarProps) {
 
   return (
     <header>
+      <h1>Trickle</h1>
       {conn.failed && (
         <UnstyledButton onClick={() => setShowFailureDetails((show) => !show)}>
           Network offline :(
@@ -53,19 +53,19 @@ export function AppBar({}: AppBarProps) {
         <Link href="/app/user" ariaLabel="User account">
           👤
         </Link>
+        <Modal
+          open={showFailureDetails}
+          onEscape={() => setShowFailureDetails(false)}
+        >
+          <h1>Network offline</h1>
+          <p>A connection problem happened :(</p>
+          <p>Please refresh the page</p>
+          <details>
+            <summary>Connection details</summary>
+            <pre>{JSON.stringify(conn, null, 2)}</pre>
+          </details>
+        </Modal>
       </div>
-      <Modal
-        open={showFailureDetails}
-        onEscape={() => setShowFailureDetails(false)}
-      >
-        <h1>Network offline</h1>
-        <p>A connection problem happened :(</p>
-        <p>Please refresh the page</p>
-        <details>
-          <summary>Connection details</summary>
-          <pre>{JSON.stringify(conn, null, 2)}</pre>
-        </details>
-      </Modal>
     </header>
   );
 }

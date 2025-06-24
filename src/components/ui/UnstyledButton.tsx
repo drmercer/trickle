@@ -8,7 +8,7 @@ export const UnstyledButton = forwardRef<
   >
 >(function UnstyledButton(props, ref) {
   return (
-    <button {...props} className={`${props.className}`} ref={ref}>
+    <button {...props} ref={ref}>
       {props.children}
     </button>
   );

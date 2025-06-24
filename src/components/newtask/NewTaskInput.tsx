@@ -10,14 +10,12 @@ export interface NewTaskInputProps {
   addTask: (
     newTask: Omit<NewTask, 'displayOrder' | 'projectId'>,
   ) => Promise<unknown>;
-  className?: string;
   showSuggestions?: boolean;
   filled?: boolean;
 }
 
 export function NewTaskInput({
   addTask,
-  className,
   showSuggestions,
   filled,
 }: NewTaskInputProps) {

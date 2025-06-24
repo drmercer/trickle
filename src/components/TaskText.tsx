@@ -4,14 +4,9 @@ type HtmlProps = React.DetailedHTMLProps<
 >;
 
 export interface TaskTextProps extends HtmlProps {
-  className?: string;
   // TODO (someday if needed) support multiline clamping https://css-tricks.com/line-clampin/
 }
 
-export function TaskText({ className = '', ...props }: TaskTextProps) {
-  return (
-    <span {...props} className={className}>
-      {props.children}
-    </span>
-  );
+export function TaskText(props: TaskTextProps) {
+  return <span {...props}>{props.children}</span>;
 }

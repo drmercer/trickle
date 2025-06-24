@@ -90,9 +90,18 @@ export function FocusTaskCard({
     <div>
       <Card>
         <div>
-          <a href={link} onClick={openTaskUrl} target="_blank" rel="noreferrer">
+          {link ? (
+            <a
+              href={link}
+              onClick={openTaskUrl}
+              target="_blank"
+              rel="noreferrer"
+            >
+              <TaskText>{headTaskText}</TaskText>
+            </a>
+          ) : (
             <TaskText>{headTaskText}</TaskText>
-          </a>
+          )}
         </div>
         {headTaskIsUrgent && (
           <p>

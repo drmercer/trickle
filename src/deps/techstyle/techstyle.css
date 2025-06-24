@@ -1,5 +1,5 @@
-/* Source: https://github.com/drmercer/techstyle/blob/a48cc0eb87ebd19d4fbf56f60525ede932fbe906/src/techstyle.css */
-/**
+/* Source: https://github.com/drmercer/techstyle/blob/89bd1dba9f226192a62a8d31815becc5f1388125/src/techstyle.css */
+/*!
 @see https://techstyle.danmercer.net/
 
 @license
@@ -451,9 +451,6 @@ SOFTWARE.
     display: block;
     margin-block: 20px;
     position: relative;
-
-    /* list of cards */
-    list-style: none;
   }
   .t-card,
   dialog,
@@ -487,9 +484,13 @@ SOFTWARE.
     }
   }
 
-  /* list of cards */
-  ul:has(> .t-card) {
+  /* lists that contain cards should not have decoration */
+  :is(ul, ol):has(.t-card) {
     padding: 0;
+
+    li {
+      list-style: none;
+    }
   }
 
   menu {

@@ -9,6 +9,13 @@
       "group": "build",
       "problemMatcher": ["$tsc"],
       "detail": "Runs the TypeScript type checker using Yarn."
+    },
+    {
+      "type": "npm",
+      "script": "dev",
+      "problemMatcher": [],
+      "label": "npm: dev",
+      "detail": "convex dev & astro dev"
     }
   ]
 }

@@ -1,7 +1,6 @@
 import { v } from 'convex/values';
 import { query } from '../_generated/server';
 import { getAuthOwnerIdOrThrow } from '../util/auth';
-import { vActivityWithTask } from './historyschema';
 import type {
   ActivityEntry,
   ActivityWithTask,
@@ -11,7 +10,6 @@ export const getRecentActivities = query({
   args: {
     apiKey: v.optional(v.string()),
   },
-  returns: v.array(vActivityWithTask),
   handler: async (ctx, args) => {
     const ownerId = await getAuthOwnerIdOrThrow(ctx, args);
     const oneDayAgo = Date.now() - 24 * 60 * 60 * 1000;

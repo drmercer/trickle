@@ -7,6 +7,7 @@ Features:
 * Tasks can be "doable after" a certain time - if you get to them working through your list, you'll skip them until after they're doable
 * (experimental) Projects (soon to be replaced by a subtasks feature) allows you to group all your work-related tasks under a "Work" project, for example.
 * Everything other than your current "head task" is hidden, unless you are in "planning mode" (which is actually just a special kind of task!)
+* An "activity log" showing your recent task activity (completed tasks, new tasks added, etc.)
 
 ## The codebase
 

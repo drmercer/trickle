@@ -43,11 +43,12 @@ Implement a history log page that displays user activity over the past 24 hours,
     - `convex/task/add.ts`
     - `convex/task/update.ts`
     - `convex/history/queries.ts`
-- [ ] **Display Events**
+- [x] **Display Events**
   - **TODO:** Improve event display:
-    - Show user-friendly event type ("Completed a task" or "Added a task").
-    - Show task title (and optionally a link to the task).
-    - Format timestamp as relative time (e.g., "2 hours ago").
+    - Show user-friendly event type ("Completed: {task text}" or "Added: {task text}").
+    - Make each task a `t-card`.
+    - Show task title.
+    - Format timestamp using `stringifyUserDateTime` from `src/utils/userdate.ts`.
   - **Files:**
     - `src/components/pages/HistoryPage.tsx`
 - [x] **Empty State**
@@ -56,12 +57,12 @@ Implement a history log page that displays user activity over the past 24 hours,
     - `src/components/pages/HistoryPage.tsx`
 
 ## 4. Styling & UX
-- [ ] **Consistent UI**
+- [x] **Consistent UI**
   - Match the app’s existing design system (colors, typography, spacing).
   - **Files:**
     - `src/components/pages/HistoryPage.tsx`
     - `src/deps/techstyle/README.md` (for reference)
-- [ ] **Accessibility**
+- [x] **Accessibility**
   - Ensure the page is accessible (semantic HTML, ARIA labels as needed).
   - **Files:**
     - `src/components/pages/HistoryPage.tsx`

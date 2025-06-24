@@ -13,28 +13,47 @@ export function HistoryPage() {
     return <LoadingPage why="loading history"></LoadingPage>;
   }
 
+  // Group log items by time string
+  const grouped = log.reduce(
+    (acc, item) => {
+      const timeStr = stringifyUserDateTime(new Date(item.timestamp));
+      if (!acc[timeStr]) acc[timeStr] = [];
+      acc[timeStr].push(item);
+      return acc;
+    },
+    {} as Record<string, typeof log>,
+  );
+
+  const timeGroups: [string, typeof log][] = Object.entries(grouped);
+
   return (
     <div>
       {log.length ? (
         <ul>
-          {log.map((item) => {
-            let eventText = '';
-            if (item.type === 'task_completed') {
-              eventText = `Completed: ${item.task?.text ?? '(unknown task)'}`;
-            } else if (item.type === 'task_added') {
-              eventText = `Added: ${item.task?.text ?? '(unknown task)'}`;
-            } else {
-              eventText = `${item.type} for task ${item.taskId}`;
-            }
-            return (
-              <li key={item._id} className="t-card">
-                <strong>
-                  {stringifyUserDateTime(new Date(item.timestamp))}
-                </strong>
-                {eventText}
-              </li>
-            );
-          })}
+          {timeGroups.map(([timeStr, items]) => (
+            <li key={timeStr}>
+              <strong>{timeStr}</strong>
+              <ul>
+                {items.map((item) => {
+                  let eventText = '';
+                  if (item.type === 'task_completed') {
+                    eventText = `Completed: ${
+                      item.task?.text ?? '(unknown task)'
+                    }`;
+                  } else if (item.type === 'task_added') {
+                    eventText = `Added: ${item.task?.text ?? '(unknown task)'}`;
+                  } else {
+                    eventText = `${item.type} for task ${item.taskId}`;
+                  }
+                  return (
+                    <li key={item._id} className="t-card">
+                      {eventText}
+                    </li>
+                  );
+                })}
+              </ul>
+            </li>
+          ))}
         </ul>
       ) : (
         <div>No activity to display :(</div>

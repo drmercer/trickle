@@ -40,7 +40,7 @@ export function HistoryPage() {
                     eventText = `✅ Completed: ${
                       item.task?.text ?? '(unknown task)'
                     }`;
-                    } else if (item.type === 'task_added') {
+                  } else if (item.type === 'task_added') {
                     eventText = `🆕 Added: ${
                       item.task?.text ?? '(unknown task)'
                     }`;

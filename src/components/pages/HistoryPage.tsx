@@ -37,11 +37,13 @@ export function HistoryPage() {
                 {items.map((item) => {
                   let eventText = '';
                   if (item.type === 'task_completed') {
-                    eventText = `Completed: ${
+                    eventText = `✅ Completed: ${
                       item.task?.text ?? '(unknown task)'
                     }`;
-                  } else if (item.type === 'task_added') {
-                    eventText = `Added: ${item.task?.text ?? '(unknown task)'}`;
+                    } else if (item.type === 'task_added') {
+                    eventText = `🆕 Added: ${
+                      item.task?.text ?? '(unknown task)'
+                    }`;
                   } else {
                     eventText = `${item.type} for task ${item.taskId}`;
                   }

@@ -1,11 +1,11 @@
 import { useEffect, useState } from 'react';
 import { useAuthedUser } from '../hooks/auth';
 import { useNetworkState } from '../hooks/network';
-import { Link } from './ui/Link';
 import { Modal } from './ui/Modal';
 import { usePrefersDarkMode } from '../hooks/darkmode';
 import { UnstyledButton } from './ui/UnstyledButton';
 import { HistoryPage } from './pages/HistoryPage';
+import { UserPage } from './pages/UserPage';
 
 export interface AppBarProps {
   // nothing here yet
@@ -16,6 +16,7 @@ export function AppBar({}: AppBarProps) {
   const conn = useNetworkState();
   const [showFailureDetails, setShowFailureDetails] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
+  const [showAccount, setShowAccount] = useState(false);
   const darkMode = usePrefersDarkMode();
 
   useEffect(() => {
@@ -52,9 +53,9 @@ export function AppBar({}: AppBarProps) {
         <button onClick={() => setShowHistory(true)} aria-label="Activity log">
           📜
         </button>
-        <Link href="/app/user" ariaLabel="User account">
+        <button onClick={() => setShowAccount(true)} aria-label="User account">
           👤
-        </Link>
+        </button>
         <Modal
           open={showFailureDetails}
           onEscape={() => setShowFailureDetails(false)}
@@ -69,6 +70,9 @@ export function AppBar({}: AppBarProps) {
         </Modal>
         <Modal open={showHistory} onEscape={() => setShowHistory(false)}>
           <HistoryPage />
+        </Modal>
+        <Modal open={showAccount} onEscape={() => setShowAccount(false)}>
+          <UserPage />
         </Modal>
       </div>
     </header>

@@ -1,5 +1,5 @@
 import { useStableKeyGetter, useTaskUpdates } from '../../db/hooks/task';
-import type { Task, TaskId } from '../../types/task';
+import type { TaskId } from '../../types/task';
 import {
   DndContext,
   closestCenter,
@@ -31,15 +31,9 @@ import { dropWhile } from '../../fn/generic/array';
 
 export interface TaskListProps {
   newTaskPlaceholderData: NewTaskPlaceholderData;
-  selectedTaskId?: string;
-  onSelectedChange?: (t: Task, newSelected: boolean) => void;
 }
 
-export function TaskList({
-  selectedTaskId,
-  onSelectedChange,
-  newTaskPlaceholderData,
-}: TaskListProps) {
+export function TaskList({ newTaskPlaceholderData }: TaskListProps) {
   const [unscheduledUnplannedRef, enableAnimations] = useAutoAnimate();
   const pauseAnimationsWhile = usePauseAnimationsWhile(enableAnimations);
   const stableKey = useStableKeyGetter();
@@ -106,8 +100,6 @@ export function TaskList({
                 <li key={stableKey(t._id)}>
                   <SortableTaskListItem
                     task={t}
-                    selected={t._id === selectedTaskId}
-                    onSelectedChange={onSelectedChange}
                     togglePrioritized={() =>
                       updateTasks([{ _id: t._id, displayOrder: null }])
                     }

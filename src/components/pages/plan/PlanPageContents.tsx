@@ -76,28 +76,12 @@ export function PlanPageContents({}: PlanPageProps) {
   const [unscheduledUnplannedRef] = useAutoAnimate();
   const stableKey = useStableKeyGetter();
 
-  const [selectedTaskId, setSelectedTaskId] = useState<string | undefined>(
-    undefined,
-  );
-
-  function setTaskIsSelected(t: Task, isSelected: boolean) {
-    if (isSelected) {
-      setSelectedTaskId(t._id);
-    } else if (selectedTaskId === t._id) {
-      setSelectedTaskId(undefined);
-    }
-  }
-
   return (
     <div ref={pageRef}>
       <h1>
         {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
       </h1>
-      <TaskList
-        newTaskPlaceholderData={newTaskPlaceholderData}
-        selectedTaskId={selectedTaskId}
-        onSelectedChange={setTaskIsSelected}
-      />
+      <TaskList newTaskPlaceholderData={newTaskPlaceholderData} />
       {!!scheduledUnplanned.length && (
         <>
           <h2>Scheduled activities:</h2>
@@ -106,8 +90,6 @@ export function PlanPageContents({}: PlanPageProps) {
               <li key={stableKey(t._id)}>
                 <TaskListItem
                   task={t}
-                  selected={t._id === selectedTaskId}
-                  onSelectedChange={setTaskIsSelected}
                   togglePrioritized={() => moveTaskToPlaceholder(t._id)}
                 />
               </li>
@@ -123,8 +105,6 @@ export function PlanPageContents({}: PlanPageProps) {
               <li key={stableKey(t._id)}>
                 <TaskListItem
                   task={t}
-                  selected={t._id === selectedTaskId}
-                  onSelectedChange={setTaskIsSelected}
                   togglePrioritized={() => moveTaskToPlaceholder(t._id)}
                 />
               </li>

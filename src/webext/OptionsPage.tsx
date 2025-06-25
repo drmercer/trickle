@@ -77,7 +77,7 @@ export function OptionsPage() {
       <div>
         {settings && (
           <textarea
-            defaultValue={settings.neverCloseUrls.join('\n')}
+            defaultValue={settings.neverCloseUrls?.join('\n') ?? ''}
             placeholder="https://example.com"
             onInput={(e) => saveNeverCloseUrls(e.currentTarget.value)}
           ></textarea>

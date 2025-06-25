@@ -1,6 +1,4 @@
 import { useAutoAnimate } from '../../../deps/autoanimate/react';
-import { useState } from 'react';
-import { useAddProject } from '../../../db/hooks/project';
 import {
   useTaskAdd,
   useTaskUpdates,
@@ -26,7 +24,6 @@ import { TaskList } from '../../tasklist/TaskList';
 import { TaskListItem } from '../../tasklist/TaskListItem';
 import { Button } from '../../ui/Button';
 import { Card } from '../../ui/Card';
-import { Input } from '../../ui/Input';
 import { ProjectLink } from '../../ProjectLink';
 import { useSelectedProject } from '../../providers/SelectedProjectProvider';
 
@@ -49,7 +46,6 @@ export function PlanPageContents({}: PlanPageProps) {
   const childProjects = useTaskStore().projects.filter(
     (p) => p.parentProjectId === projectId,
   );
-  const addProject = useAddProject();
   const addTask = useTaskAdd();
   const updateTasks = useTaskUpdates();
 
@@ -112,48 +108,29 @@ export function PlanPageContents({}: PlanPageProps) {
           </ul>
         </>
       )}
-      <h2>Projects</h2>
-      <div>
-        {!!childProjects.length ? (
-          <ul ref={projectsRef}>
-            {childProjects.map((p) => (
-              <li key={p.id}>
-                <Card>
-                  <details>
-                    <summary>{p.title}</summary>
-                    <Button onClick={() => addProjectInstance(p)}>Add</Button>
-                    &nbsp;
-                    <ProjectLink projectId={p.id}>
-                      {`Plan "${p.title}" activities`}
-                    </ProjectLink>
-                  </details>
-                </Card>
-              </li>
-            ))}
-          </ul>
-        ) : (
-          <p>No projects yet</p>
-        )}
-        <details>
-          <summary>Add a project:</summary>
-          <label>
-            Project title:
-            <Input
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') {
-                  e.preventDefault();
-                  addProject({
-                    parentProjectId: projectId,
-                    title: e.currentTarget.value,
-                  });
-                  e.currentTarget.value = '';
-                  e.currentTarget.focus();
-                }
-              }}
-            />
-          </label>
-        </details>
-      </div>
+      {!!childProjects.length && (
+        <>
+          <h2>Projects (legacy)</h2>
+          <div>
+            <ul ref={projectsRef}>
+              {childProjects.map((p) => (
+                <li key={p.id}>
+                  <Card>
+                    <details>
+                      <summary>{p.title}</summary>
+                      <Button onClick={() => addProjectInstance(p)}>Add</Button>
+                      &nbsp;
+                      <ProjectLink projectId={p.id}>
+                        {`Plan "${p.title}" activities`}
+                      </ProjectLink>
+                    </details>
+                  </Card>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </>
+      )}
     </div>
   );
 }

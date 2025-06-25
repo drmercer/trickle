@@ -7,8 +7,17 @@ export function LoginPage() {
 
   return (
     <StandardLayout>
-      <h1>Welcome to Trickle</h1>
-      <p>You need to log in.</p>
+      <h1>Trickle</h1>
+      <p>
+        A web app to help you prioritize your tasks and focus on one thing at a
+        time.
+      </p>
+      <p>
+        <strong>
+          Looks like you're not logged in yet. Log in or sign up using the
+          button below!
+        </strong>
+      </p>
       <Button onClick={logIn}>Log in</Button>
     </StandardLayout>
   );

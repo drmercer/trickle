@@ -74,9 +74,9 @@ export function PlanPageContents({}: PlanPageProps) {
 
   return (
     <div ref={pageRef}>
-      <h1>
+      <h2>
         {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
-      </h1>
+      </h2>
       <TaskList newTaskPlaceholderData={newTaskPlaceholderData} />
       {!!scheduledUnplanned.length && (
         <>

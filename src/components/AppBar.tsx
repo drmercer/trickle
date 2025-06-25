@@ -60,7 +60,7 @@ export function AppBar({}: AppBarProps) {
           open={showFailureDetails}
           onEscape={() => setShowFailureDetails(false)}
         >
-          <h1>Network offline</h1>
+          <h2>Network offline</h2>
           <p>A connection problem happened :(</p>
           <p>Please refresh the page</p>
           <details>

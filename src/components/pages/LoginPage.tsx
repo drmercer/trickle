@@ -1,12 +1,11 @@
 import { useAuthState } from '../../hooks/auth';
-import { StandardLayout } from '../layouts/StandardLayout';
 import { Button } from '../ui/Button';
 
 export function LoginPage() {
   const { logIn } = useAuthState();
 
   return (
-    <StandardLayout>
+    <div>
       <h1>Trickle</h1>
       <p>
         A web app to help you prioritize your tasks and focus on one thing at a
@@ -19,6 +18,6 @@ export function LoginPage() {
         </strong>
       </p>
       <Button onClick={logIn}>Log in</Button>
-    </StandardLayout>
+    </div>
   );
 }

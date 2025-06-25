@@ -4,7 +4,6 @@ import {
   useConnectionRevoke,
   useConnectionsList,
 } from '../../db/hooks/connection';
-import { StandardLayout } from '../layouts/StandardLayout';
 import { Link } from '../ui/Link';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
@@ -54,7 +53,7 @@ export function ConnectionsPage() {
   // }
 
   return (
-    <StandardLayout>
+    <div>
       <p>
         Anyone with an <strong>API key</strong> can use it to access your plan.
       </p>
@@ -122,6 +121,6 @@ export function ConnectionsPage() {
           Add iCal connection
         </Button>
       </p>
-    </StandardLayout>
+    </div>
   );
 }

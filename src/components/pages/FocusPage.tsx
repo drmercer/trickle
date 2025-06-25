@@ -1,7 +1,6 @@
 import { useHeadTask, useTaskStore } from '../../db/hooks/taskstore';
 import { stripLink } from '../../fn/task/link';
 import { useBumpUrgentTasksWithSoundAndNotification } from '../../hooks/urgent';
-import { StandardLayout } from '../layouts/StandardLayout';
 import { AppBar } from '../AppBar';
 import { useAutoAnimate } from '../../deps/autoanimate/react';
 import { ProjectLink } from '../ProjectLink';
@@ -50,7 +49,8 @@ export function FocusPage() {
 
   return (
     <PlanningProjectProvider>
-      <StandardLayout header={<AppBar />}>
+      <div>
+        <AppBar />
         <main ref={mainRef}>
           {!headTask && (
             <div>
@@ -65,7 +65,7 @@ export function FocusPage() {
             </div>
           )}
         </main>
-      </StandardLayout>
+      </div>
     </PlanningProjectProvider>
   );
 }

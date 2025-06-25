@@ -89,7 +89,7 @@ export function FocusTaskCard({
   return (
     <div>
       <Card>
-        <div>
+        <div style={{ fontSize: '2em' }}>
           {link ? (
             <a
               href={link}
@@ -187,6 +187,9 @@ export function FocusTaskCard({
             </p>
             <div>
               <Button type="submit">Save</Button>
+              <Button type="button" onClick={() => setSnoozeVisible(false)}>
+                Cancel
+              </Button>
             </div>
           </form>
         )}

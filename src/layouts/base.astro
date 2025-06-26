@@ -16,9 +16,9 @@ const env = process.env.VERCEL_ENV;
 if (env === 'production') {
   hue = 200;
 } else if (env === 'preview') {
-  hue = 220;
+  hue = 100;
 } else {
-  hue = 240;
+  hue = 0;
 }
 ---
 

@@ -10,12 +10,8 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import {
   type ApiConnection,
-  type IcalConnection,
   isApiConnection,
-  isIcalConnection,
 } from '../../types/connection';
-import { useAction } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {
@@ -31,10 +27,8 @@ export function ConnectionsPage() {
   const connections = useConnectionsList();
   const addNewConnection = useConnectionAdd();
   const revokeConnection = useConnectionRevoke();
-  // const importIcal = useAction(api.connection.ical.import.default);
 
   const [newConnectionName, setNewConnectionName] = useState('');
-  const [icalUrl, setIcalUrl] = useState('');
   const showAlert = useShowAlert();
 
   async function copyKey(c: ApiConnection) {
@@ -46,11 +40,6 @@ export function ConnectionsPage() {
       success ? 'success' : 'error',
     );
   }
-
-  // async function importTasks(c: IcalConnection) {
-  //   const number = await importIcal({ connectionId: c.id });
-  //   showAlert(`Imported ${number} tasks`, 'success');
-  // }
 
   return (
     <div>
@@ -72,11 +61,6 @@ export function ConnectionsPage() {
                 </Link>
               </>
             ) : null}
-            {/* isIcalConnection(c) && (
-              <>
-                <Button onClick={() => importTasks(c)}>Import next 24h</Button>
-              </>
-            ) */}
           </li>
         ))}
       </ul>
@@ -101,24 +85,6 @@ export function ConnectionsPage() {
           }
         >
           Add API key
-        </Button>
-      </p>
-      <p>
-        <label>
-          iCal URL: <Input value={icalUrl} onInput={(e) => setIcalUrl(e)} />
-        </label>
-        <Button
-          onClick={() =>
-            addNewConnection({
-              name: newConnectionName,
-              typeDetails: {
-                type: 'ical',
-                url: icalUrl,
-              },
-            })
-          }
-        >
-          Add iCal connection
         </Button>
       </p>
     </div>

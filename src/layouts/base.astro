@@ -10,6 +10,16 @@ const image = '';
 const webUrl = 'https://trickle.danmercer.net/';
 
 const devMode = process.env.NODE_ENV === 'development';
+
+let hue;
+const env = process.env.VERCEL_ENV;
+if (env === 'production') {
+  hue = 200;
+} else if (env === 'preview') {
+  hue = 100;
+} else {
+  hue = 0;
+}
 ---
 
 <html lang="en" data-devmode={devMode}>
@@ -53,9 +63,9 @@ const devMode = process.env.NODE_ENV === 'development';
       href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0"
     />
     {/* Techstyle */}
-    <style>
+    <style define:vars={{ hue }}>
       :root {
-        --t-hue: 200;
+        --t-hue: var(--hue);
       }
     </style>
   </head>

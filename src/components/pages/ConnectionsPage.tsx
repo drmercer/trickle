@@ -8,10 +8,7 @@ import { Link } from '../ui/Link';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import {
-  type ApiConnection,
-  isApiConnection,
-} from '../../types/connection';
+import { type ApiConnection, isApiConnection } from '../../types/connection';
 
 async function copyToClipboard(id: string): Promise<boolean> {
   try {

@@ -17,7 +17,7 @@ export default defineSchema({
         apiKey: v.string(),
       }),
       v.object({
-         type: v.literal('ical'), // Deprecated: ical connections no longer import tasks.
+        type: v.literal('ical'), // Deprecated: ical connections no longer import tasks.
         url: v.string(),
       }),
     ),

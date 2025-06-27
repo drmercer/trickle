@@ -17,6 +17,13 @@ import { useMutation, useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';
 import { useWithWaitForAuth } from './waitforauth';
+import type { Id } from '../../../convex/_generated/dataModel';
+
+// Helper to find the first non-complete task in a list
+// Assumes the list is already sorted by display order.
+function getFirstNonCompleteTask(tasks: Task[]): Task | undefined {
+  return tasks.find(task => !task.complete);
+}
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
@@ -119,13 +126,39 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
     useWithSavingState(
       useCallback(
         (updates: TaskUpdate[]) => {
+          const currentTasks = open ?? [];
+          let historyEvent:
+            | { type: 'activeTaskChanged'; taskId: Id<'tasks'> }
+            | undefined = undefined;
+
+          if (currentTasks.length > 0 || updates.some(u => u.text !== undefined && u.complete !== true)) {
+            // Determine current head task
+            // currentTasks is already sorted as it comes from useTaskList (optimistic updates maintain sort)
+            const currentHeadTask = getFirstNonCompleteTask(currentTasks);
+
+            // Predict task list after updates
+            // applyUpdates returns a new sorted list
+            const predictedTasks = applyUpdates(currentTasks, updates);
+            const newHeadTask = getFirstNonCompleteTask(predictedTasks);
+
+            if (currentHeadTask?._id !== newHeadTask?._id && newHeadTask) {
+              // Head task has changed and there is a new head task
+              historyEvent = {
+                type: 'activeTaskChanged',
+                // Cast NiceId (Task['_id']) to Convex Id type
+                taskId: newHeadTask._id as unknown as Id<'tasks'>,
+              };
+            }
+          }
+
           const dueUpdates = getMutationTriggeredUpdates(
-            open ?? [],
+            currentTasks, // Use currentTasks for calculating due updates
             updates,
             Date.now(),
           );
           const fullUpdates = updates.concat(dueUpdates);
-          return mutation({ updates: fullUpdates });
+          // The mutation will be updated in a later step to accept historyEvent
+          return mutation({ updates: fullUpdates, historyEvent });
         },
         [mutation, open],
       ),

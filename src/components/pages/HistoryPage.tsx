@@ -44,6 +44,10 @@ export function HistoryPage() {
                     eventText = `🆕 Added: ${
                       item.task?.text ?? '(unknown task)'
                     }`;
+                  } else if (item.type === 'activeTaskChanged') {
+                    eventText = `💫 Active task changed to: ${
+                      item.task?.text ?? '(unknown task)'
+                    }`;
                   } else {
                     eventText = `${item.type} for task ${item.taskId}`;
                   }

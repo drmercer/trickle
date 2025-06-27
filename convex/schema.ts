@@ -65,4 +65,9 @@ export default defineSchema({
     ownerId: v.id('users'),
     taskId: v.id('tasks'),
   }).index('by_owner', ['ownerId', 'timestamp']),
+
+  extensions: defineTable({
+    url: v.string(),
+    ownerId: v.id('users'),
+  }).index('by_owner', ['ownerId']),
 });

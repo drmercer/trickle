@@ -11,7 +11,7 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
   const [openStates, setOpenStates] = useState<Record<string, boolean>>({});
 
   const handleClose = (extensionId: string) => {
-    setOpenStates(prev => ({ ...prev, [extensionId]: false }));
+    setOpenStates((prev) => ({ ...prev, [extensionId]: false }));
   };
 
   return (

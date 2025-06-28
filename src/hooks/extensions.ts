@@ -3,7 +3,7 @@
 export interface ExtensionState {
   isOpen: boolean;
   isLoaded: boolean;
-  iframeEl: HTMLIFrameElement | null; // Changed from iframeRef
+  iframeEl: HTMLIFrameElement | null;
 }
 
 export interface ExtensionStatesMap {

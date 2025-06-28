@@ -13,11 +13,7 @@ import {
   defaultExtensionState,
 } from '../../hooks/extensions';
 import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
-// Removed: import { Extension } from '../../db/models/extension';
 
-// Assuming Extension type is implicitly defined by the return type of useExtensions()
-// and we'll use that to build ExtensionWithState.
-// We might need to explicitly define Extension if type inference isn't enough.
 type ExtensionList = NonNullable<ReturnType<typeof useExtensions>>;
 type Extension = ExtensionList[number];
 
@@ -75,13 +71,11 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
     dispatch({ type: 'TOGGLE_MODAL', payload: { extensionId, isOpen: false } });
   };
 
-  // Callback ref function to set the iframe element in state
   const iframeCallbackRef =
     (extensionId: string) => (element: HTMLIFrameElement | null) => {
       dispatch({ type: 'SET_IFRAME_EL', payload: { extensionId, element } });
     };
 
-  // onLoad event handler for the iframe
   const handleIframeOnLoad = (extensionId: string) => {
     dispatch({ type: 'SET_LOADED', payload: { extensionId } });
   };

@@ -6,30 +6,23 @@ import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError, v } from 'convex/values';
 import type { Id } from '../_generated/dataModel';
 
-const historyEventValidator = v.optional(
-  v.object({
-    type: v.literal('activeTaskChanged'),
-    taskId: v.id('tasks'),
-  }),
-);
-
 type P = {
   updates?: TaskUpdate[]; // TaskUpdate is 'any' in the args validation for now
-  historyEvent?: { type: 'activeTaskChanged'; taskId: Id<'tasks'> };
+  newHeadTask?: Id<'tasks'>;
 };
 
 export default mutation({
   args: {
-    updates: v.optional(v.array(v.any())), // Keeping original flexibility for TaskUpdate for now
-    historyEvent: historyEventValidator,
-    apiKey: v.optional(v.string()), // Add apiKey to satisfy client-side type generation for withAuth
+    // TODO(someday) prevent arbitrary properties from being included in TaskUpdates
+    updates: v.optional(v.array(v.any())),
+    newHeadTask: v.optional(v.id('tasks')),
+    apiKey: v.optional(v.string()),
   },
   handler: withAuth<void, MutationCtx, P>(
-    // apiKey will be destructured from args by withAuth, but P (handler's args) doesn't include it
-    async ({ db, user, connection }, { updates, historyEvent }) => {
-      if (!updates && !historyEvent) {
-        // If there's nothing to do, throw an error or return early.
-        if (!updates) throw new ConvexError('Invalid args: updates missing');
+    async ({ db, user, connection }, { updates, newHeadTask }) => {
+      if (!updates) {
+        // nothing to do if there are no updates
+        throw new ConvexError('Invalid args: updates missing');
       }
       const ownerId = connection?.ownerId ?? user?._id;
       if (!ownerId) {
@@ -47,7 +40,6 @@ export default mutation({
           const orig: Task = inflateTask(t);
           const updated: Task = {
             ...orig,
-            // TODO(someday) prevent arbitrary properties from being included here
             ...update,
           };
           await db.replace(tid, deflateTask(updated, ownerId));
@@ -65,19 +57,19 @@ export default mutation({
       }
 
       // Log the active task changed event if provided
-      if (historyEvent?.type === 'activeTaskChanged') {
-        // Ensure the target task for the activeTaskChanged event exists and is owned by the user
-        const targetTask = await db.get(historyEvent.taskId);
+      if (newHeadTask) {
+        // Ensure the target task for the event exists and is owned by the user
+        const targetTask = await db.get(newHeadTask);
         if (!targetTask || targetTask.ownerId !== ownerId) {
           console.error(
-            `activeTaskChanged event references missing or unauthorized task ${historyEvent.taskId}. Event not logged.`,
+            `activeTaskChanged event references missing or unauthorized task ${newHeadTask}. Event not logged.`,
           );
         } else {
           await db.insert('activities', {
             type: 'activeTaskChanged',
+            taskId: newHeadTask,
             timestamp: Date.now(),
             ownerId,
-            taskId: historyEvent.taskId, // This is the ID of the new active task
           });
         }
       }

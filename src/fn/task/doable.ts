@@ -1,17 +1,25 @@
+import type { Id } from '../../../convex/_generated/dataModel';
 import type { ProjectId } from '../../types/project';
 import { type Task, type TaskUpdate, applyUpdates } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
 import { byIdFn, byProjectFn } from './store';
-import { getSafeUpdates } from './updates';
+import { getSafeUpdatesPlus } from './updates';
+
+export interface MutationTriggeredUpdates {
+  updates: TaskUpdate[];
+  newHeadTask?: Id<'tasks'>;
+}
 
 export function getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
-): TaskUpdate[] {
-  return getSafeUpdates(open, (open) =>
-    _getMutationTriggeredUpdates(open, updates, currentTime),
+): MutationTriggeredUpdates {
+  return getSafeUpdatesPlus(
+    open,
+    (open) => _getMutationTriggeredUpdates(open, updates, currentTime),
+    (result) => result.updates,
   );
 }
 
@@ -19,7 +27,7 @@ function _getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
-): TaskUpdate[] {
+): MutationTriggeredUpdates {
   const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
   const updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
   const byProjectAfter = byProjectFn(updatedOpen);
@@ -30,7 +38,11 @@ function _getMutationTriggeredUpdates(
     byProjectAfter,
     currentTime,
   );
-  return dueUpdates;
+  return {
+    updates: dueUpdates,
+    // TODO(someday) remove NiceId type and just use Convex Id type everywhere
+    newHeadTask: activeAfter[0]?._id as unknown as Id<'tasks'> | undefined,
+  };
 }
 
 /**

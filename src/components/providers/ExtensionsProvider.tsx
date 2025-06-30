@@ -4,6 +4,7 @@ import React, {
   useRef,
   createContext,
   useContext,
+  useCallback,
 } from 'react';
 import type { Dispatch } from 'react';
 import { useExtensions } from '../../db/hooks/extensions';
@@ -67,39 +68,54 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
     }));
   }, [extensions, extensionStatesMap]);
 
-  const handleClose = (extensionId: string) => {
-    dispatch({ type: 'TOGGLE_MODAL', payload: { extensionId, isOpen: false } });
-  };
-
-  const iframeCallbackRef =
-    (extensionId: string) => (element: HTMLIFrameElement | null) => {
-      dispatch({ type: 'SET_IFRAME_EL', payload: { extensionId, element } });
-    };
-
-  const handleIframeOnLoad = (extensionId: string) => {
-    dispatch({ type: 'SET_LOADED', payload: { extensionId } });
-  };
-
   return (
     <ExtensionsStateContext.Provider value={extensionStatesList}>
       <ExtensionsDispatchContext.Provider value={dispatch}>
         {children}
         {extensionStatesList.map((ext) => (
-          <Modal
-            key={ext._id}
-            open={ext.state.isOpen}
-            onEscape={() => handleClose(ext._id)}
-          >
-            <iframe
-              ref={iframeCallbackRef(ext._id)}
-              src={ext.url}
-              style={{ width: '100%', height: '100%', border: 'none' }}
-              title={`Extension ${ext._id}`}
-              onLoad={() => handleIframeOnLoad(ext._id)}
-            />
-          </Modal>
+          <ExtensionModal key={ext._id} extension={ext} dispatch={dispatch} />
         ))}
       </ExtensionsDispatchContext.Provider>
     </ExtensionsStateContext.Provider>
+  );
+}
+
+interface ExtensionModalProps {
+  extension: ExtensionWithState;
+  dispatch: Dispatch<ExtensionAction>;
+}
+
+function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
+  const handleClose = () => {
+    dispatch({
+      type: 'TOGGLE_MODAL',
+      payload: { extensionId: extension._id, isOpen: false },
+    });
+  };
+
+  const iframeCallbackRef = useCallback(
+    (element: HTMLIFrameElement | null) => {
+      dispatch({
+        type: 'SET_IFRAME_EL',
+        payload: { extensionId: extension._id, element },
+      });
+    },
+    [dispatch, extension._id],
+  );
+
+  const handleIframeOnLoad = () => {
+    dispatch({ type: 'SET_LOADED', payload: { extensionId: extension._id } });
+  };
+
+  return (
+    <Modal open={extension.state.isOpen} onEscape={handleClose}>
+      <iframe
+        ref={iframeCallbackRef}
+        src={extension.url}
+        style={{ width: '100%', height: '100%', border: 'none' }}
+        title={`Extension ${extension._id}`}
+        onLoad={handleIframeOnLoad}
+      />
+    </Modal>
   );
 }

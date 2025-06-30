@@ -45,7 +45,9 @@ export function useExtensions(): ClientExtension[] | undefined {
     if (typeof window === 'undefined') {
       // Cannot construct absolute URL on the server if this code runs during SSR/SSG for some reason.
       // Or if useQuery hasn't hydrated yet.
-      return dbExtensions === undefined ? undefined : (dbExtensions as ClientExtension[]);
+      return dbExtensions === undefined
+        ? undefined
+        : (dbExtensions as ClientExtension[]);
     }
 
     const currentTestExtension: ClientExtension = {

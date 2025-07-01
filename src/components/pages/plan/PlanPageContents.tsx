@@ -9,6 +9,11 @@ import {
   useProjectById,
   useTaskStore,
 } from '../../../db/hooks/taskstore';
+import {
+  useExtensionsState,
+  useExtensionsDispatch,
+} from '../../providers/ExtensionsProvider';
+import { useState, useId } from 'react';
 import { stripLink } from '../../../fn/task/link';
 import { sortByUrgentAt } from '../../../fn/task/urgent';
 import { useNewTaskPlaceholder } from '../../../hooks/placeholder';
@@ -23,6 +28,7 @@ import {
 import { TaskList } from '../../tasklist/TaskList';
 import { TaskListItem } from '../../tasklist/TaskListItem';
 import { Button } from '../../ui/Button';
+import { Modal } from '../../ui/Modal';
 import { Card } from '../../ui/Card';
 import { ProjectLink } from '../../ProjectLink';
 import { useSelectedProject } from '../../providers/SelectedProjectProvider';
@@ -72,11 +78,44 @@ export function PlanPageContents({}: PlanPageProps) {
   const [unscheduledUnplannedRef] = useAutoAnimate();
   const stableKey = useStableKeyGetter();
 
+  const extensions = useExtensionsState();
+  const dispatchExtensions = useExtensionsDispatch();
+  const [isManageExtensionsModalOpen, setIsManageExtensionsModalOpen] =
+    useState(false);
+  const extensionMenuId = useId();
+
+  const importableExtensions = extensions.filter(
+    (ext) =>
+      ext.state.manifest?.import && ext.state.manifest.import.trim() !== '',
+  );
+
   return (
     <div ref={pageRef}>
       <h2>
         {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
       </h2>
+      <Button popovertarget={extensionMenuId}>Import</Button>
+      <menu id={extensionMenuId} popover="auto">
+        {importableExtensions.map((ext) => (
+          <li key={ext._id}>
+            <Button
+              onClick={() =>
+                dispatchExtensions({
+                  type: 'TOGGLE_MODAL',
+                  payload: { extensionId: ext._id, isOpen: true },
+                })
+              }
+            >
+              {ext.state.manifest?.import}
+            </Button>
+          </li>
+        ))}
+        <li>
+          <Button onClick={() => setIsManageExtensionsModalOpen(true)}>
+            Manage extensions
+          </Button>
+        </li>
+      </menu>
       <TaskList newTaskPlaceholderData={newTaskPlaceholderData} />
       {!!scheduledUnplanned.length && (
         <>
@@ -131,6 +170,12 @@ export function PlanPageContents({}: PlanPageProps) {
           </div>
         </>
       )}
+      <Modal
+        open={isManageExtensionsModalOpen}
+        onEscape={() => setIsManageExtensionsModalOpen(false)}
+      >
+        <div>TODO extension management</div>
+      </Modal>
     </div>
   );
 }

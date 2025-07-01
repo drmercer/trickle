@@ -6,6 +6,7 @@ export interface ButtonProps {
   className?: string;
   type?: 'button' | 'reset' | 'submit';
   children?: ReactNode;
+  popovertarget?: string; // Added for popover API
 }
 
 export function Button({ children, ...props }: ButtonProps) {

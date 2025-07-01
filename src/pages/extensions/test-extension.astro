@@ -90,7 +90,7 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
         document.getElementById('importStatus').textContent = 'Textarea is empty.';
         return;
       }
-      const tasksArray = tasksRaw.split('\\n').map(t => t.trim()).filter(t => t.length > 0);
+      const tasksArray = tasksRaw.split('\n').map(t => t.trim()).filter(t => t.length > 0);
 
       if (tasksArray.length === 0) {
         document.getElementById('importStatus').textContent = 'No valid tasks entered.';

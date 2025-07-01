@@ -5,6 +5,7 @@ import React, {
   createContext,
   useContext,
   useCallback,
+  useEffect, // Added
 } from 'react';
 import type { Dispatch } from 'react';
 import { useExtensions } from '../../db/hooks/extensions';
@@ -106,6 +107,56 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
   const handleIframeOnLoad = () => {
     dispatch({ type: 'SET_LOADED', payload: { extensionId: extension._id } });
   };
+
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      // Ensure the iframe element is available
+      if (!extension.state.iframeEl?.contentWindow) {
+        return;
+      }
+
+      // Check if the message is from the correct iframe content window
+      if (event.source !== extension.state.iframeEl.contentWindow) {
+        return;
+      }
+
+      // Check origin
+      try {
+        const extensionOrigin = new URL(extension.url).origin;
+        if (event.origin !== extensionOrigin) {
+          console.warn(
+            `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
+          );
+          return;
+        }
+      } catch (e) {
+        console.error('Invalid extension URL for origin check:', extension.url);
+        return;
+      }
+
+      const { data } = event;
+      if (data && data.trickleAction === 'init') {
+        dispatch({
+          type: 'SET_EXT_MANIFEST',
+          payload: {
+            extensionId: extension._id,
+            manifest: { import: data.import },
+          },
+        });
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, [
+    dispatch,
+    extension._id,
+    extension.url,
+    extension.state.iframeEl, // Depend on iframeEl to ensure it's available
+  ]);
 
   return (
     <Modal open={extension.state.isOpen} onEscape={handleClose}>

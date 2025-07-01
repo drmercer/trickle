@@ -50,7 +50,8 @@ export function PlanPageContents({}: PlanPageProps) {
     .filter(isUnplanned)
     .filter((t) => !isUrgent(t));
 
-  const childProjects = useTaskStore().projects.filter(
+  const taskStore = useTaskStore(); // Explicitly define and use this instance
+  const childProjects = taskStore.projects.filter(
     (p) => p.parentProjectId === projectId,
   );
   const addTask = useTaskAdd();
@@ -148,7 +149,7 @@ export function PlanPageContents({}: PlanPageProps) {
           urgentAt,
           doableAfter,
           instanceOfProject: parsedInstanceOfProject,
-        } = parseUserText(taskString, taskStore); // taskStore is available in this component's scope
+        } = parseUserText(taskString, { projects: taskStore.projects });
 
         if (taskText) {
           // Use addTaskAtPlaceholder instead of addTask

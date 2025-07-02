@@ -30,9 +30,7 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
   <p id="importStatus"></p>
 
   <script>
-    // Store the determined target origin
-    let targetOrigin = '*'; // Default to '*' for simplicity in local dev
-    // Attempt to get a more specific origin if possible
+    let targetOrigin = '*';
     if (document.referrer) {
       try {
         targetOrigin = new URL(document.referrer).origin;
@@ -41,7 +39,6 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
       }
     }
 
-    // Send init message when the page loads and is ready
     const initMessagePayload = {
       trickleAction: "init",
       import: "Test Extension",
@@ -52,13 +49,11 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
     const taskArea = document.getElementById('taskImportArea');
     const localStorageKey = "testExtensionTasks";
 
-    // Load tasks from localStorage on page load
     const savedTasks = localStorage.getItem(localStorageKey);
     if (savedTasks) {
       taskArea.value = savedTasks;
     }
 
-    // Save tasks to localStorage when textarea content changes
     taskArea.addEventListener('input', () => {
       localStorage.setItem(localStorageKey, taskArea.value);
     });
@@ -85,7 +80,6 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
       console.log('Test Extension: Sent import message', messagePayload);
     }
 
-    // Event listeners
     document.getElementById('importTasksButton').addEventListener('click', sendImportMessage);
   </script>
 </body>

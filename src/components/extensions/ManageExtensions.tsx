@@ -14,16 +14,14 @@ export function ManageExtensions() {
   const handleAddExtension = async (event: React.FormEvent) => {
     event.preventDefault();
     if (!newExtensionUrl.trim()) {
-      // Basic validation: prevent empty URLs
       alert('Please enter a valid URL.');
       return;
     }
     try {
       await addExtension({ url: newExtensionUrl });
-      setNewExtensionUrl(''); // Clear input field after successful addition
+      setNewExtensionUrl('');
     } catch (error) {
       console.error('Failed to add extension:', error);
-      // Display a more user-friendly error message if possible
       alert(
         `Error adding extension: ${
           error instanceof Error ? error.message : String(error)
@@ -40,8 +38,6 @@ export function ManageExtensions() {
           value={newExtensionUrl}
           onInput={setNewExtensionUrl}
           placeholder="Enter extension URL"
-          // The 'required' prop is not supported by the custom Input component.
-          // Form validation should be handled by the form onSubmit or similar.
         />
         <Button type="submit">Add Extension</Button>
       </form>

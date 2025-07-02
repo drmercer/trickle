@@ -5,7 +5,7 @@ import React, {
   createContext,
   useContext,
   useCallback,
-  useEffect, // Added
+  useEffect,
 } from 'react';
 import type { Dispatch } from 'react';
 import { useExtensions } from '../../db/hooks/extensions';
@@ -110,17 +110,14 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
-      // Ensure the iframe element is available
       if (!extension.state.iframeEl?.contentWindow) {
         return;
       }
 
-      // Check if the message is from the correct iframe content window
       if (event.source !== extension.state.iframeEl.contentWindow) {
         return;
       }
 
-      // Check origin
       try {
         const extensionOrigin = new URL(extension.url).origin;
         if (event.origin !== extensionOrigin) {
@@ -155,7 +152,7 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
     dispatch,
     extension._id,
     extension.url,
-    extension.state.iframeEl, // Depend on iframeEl to ensure it's available
+    extension.state.iframeEl,
   ]);
 
   return (

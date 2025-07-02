@@ -51,7 +51,7 @@ export function PlanPageContents({}: PlanPageProps) {
     .filter(isUnplanned)
     .filter((t) => !isUrgent(t));
 
-  const taskStore = useTaskStore(); // Explicitly define and use this instance
+  const taskStore = useTaskStore();
   const childProjects = taskStore.projects.filter(
     (p) => p.parentProjectId === projectId,
   );
@@ -118,7 +118,6 @@ export function PlanPageContents({}: PlanPageProps) {
         return;
       }
 
-      // Check origin
       try {
         const extensionOrigin = new URL(openExtension.url).origin;
         if (event.origin !== extensionOrigin) {
@@ -153,13 +152,11 @@ export function PlanPageContents({}: PlanPageProps) {
         } = parseUserText(taskString, { projects: taskStore.projects });
 
         if (taskText) {
-          // Use addTaskAtPlaceholder instead of addTask
           addTaskAtPlaceholder({
             text: taskText,
             urgent: urgentAt ? { at: urgentAt } : undefined,
             doable: doableAfter ? { at: doableAfter } : undefined,
             instanceOfProject: parsedInstanceOfProject?.id ?? null,
-            // displayOrder and projectId are handled by addTaskAtPlaceholder
           });
         }
       });

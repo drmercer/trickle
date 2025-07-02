@@ -7,9 +7,9 @@ export interface ExtensionManifest {
 export interface ExtensionState {
   isOpen: boolean;
   isLoaded: boolean;
-  isInitialized: boolean; // Added
+  isInitialized: boolean;
   iframeEl: HTMLIFrameElement | null;
-  manifest: ExtensionManifest; // Added
+  manifest: ExtensionManifest;
 }
 
 export interface ExtensionStatesMap {
@@ -20,20 +20,20 @@ export type ExtensionAction =
   | {
       type: 'SET_IFRAME_EL';
       payload: { extensionId: string; element: HTMLIFrameElement | null };
-    } // Changed from SET_IFRAME_REF
-  | { type: 'SET_LOADED'; payload: { extensionId: string } } // Renamed from SET_IS_LOADED_FALSE
+    }
+  | { type: 'SET_LOADED'; payload: { extensionId: string } }
   | { type: 'TOGGLE_MODAL'; payload: { extensionId: string; isOpen: boolean } }
   | {
-      type: 'SET_EXT_MANIFEST'; // Added
+      type: 'SET_EXT_MANIFEST';
       payload: { extensionId: string; manifest: ExtensionManifest };
     };
 
 export const defaultExtensionState: ExtensionState = {
   isOpen: false,
   isLoaded: false,
-  isInitialized: false, // Added
-  iframeEl: null, // Changed from iframeRef
-  manifest: {}, // Added
+  isInitialized: false,
+  iframeEl: null,
+  manifest: {},
 };
 
 export const extensionsReducer = (
@@ -41,23 +41,23 @@ export const extensionsReducer = (
   action: ExtensionAction,
 ): ExtensionStatesMap => {
   switch (action.type) {
-    case 'SET_IFRAME_EL': // Changed from SET_IFRAME_REF
+    case 'SET_IFRAME_EL':
       return {
         ...state,
         [action.payload.extensionId]: {
           ...(state[action.payload.extensionId] || defaultExtensionState),
-          iframeEl: action.payload.element, // Changed from ref
-          isLoaded: false, // Reset isLoaded when element changes
-          isInitialized: false, // Reset isInitialized when element changes
-          manifest: {}, // Reset manifest when element changes
+          iframeEl: action.payload.element,
+          isLoaded: false,
+          isInitialized: false,
+          manifest: {},
         },
       };
-    case 'SET_LOADED': // Renamed from SET_IS_LOADED_FALSE
+    case 'SET_LOADED':
       return {
         ...state,
         [action.payload.extensionId]: {
           ...(state[action.payload.extensionId] || defaultExtensionState),
-          isLoaded: true, // Set to true
+          isLoaded: true,
         },
       };
     case 'TOGGLE_MODAL':
@@ -68,7 +68,7 @@ export const extensionsReducer = (
           isOpen: action.payload.isOpen,
         },
       };
-    case 'SET_EXT_MANIFEST': // Added
+    case 'SET_EXT_MANIFEST':
       return {
         ...state,
         [action.payload.extensionId]: {

@@ -5,7 +5,6 @@ import { Auth0Provider } from '@auth0/auth0-react';
 import { AlertsProvider, ErrorInfoId } from './AlertsProvider';
 import type { User } from '../../types/user';
 import { SavingStateProvider } from './SavingStateProvider';
-// import { ExtensionsProvider } from './ExtensionsProvider'; // Removed import
 import { api } from '../../../convex/_generated/api';
 
 if (globalThis.window) {

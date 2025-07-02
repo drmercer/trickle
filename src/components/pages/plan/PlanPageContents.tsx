@@ -33,6 +33,7 @@ import { Modal } from '../../ui/Modal';
 import { Card } from '../../ui/Card';
 import { ProjectLink } from '../../ProjectLink';
 import { useSelectedProject } from '../../providers/SelectedProjectProvider';
+import { ManageExtensions } from '../../extensions/ManageExtensions';
 
 export interface PlanPageProps {
   // nothing
@@ -256,7 +257,7 @@ export function PlanPageContents({}: PlanPageProps) {
         open={isManageExtensionsModalOpen}
         onEscape={() => setIsManageExtensionsModalOpen(false)}
       >
-        <div>TODO extension management</div>
+        <ManageExtensions />
       </Modal>
     </div>
   );

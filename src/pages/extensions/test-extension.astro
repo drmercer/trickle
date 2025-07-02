@@ -9,56 +9,25 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Test Extension</title>
+  <link rel="stylesheet" href="../../deps/techstyle/techstyle.css">
   <style>
-    body {
-      font-family: sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      height: 100vh;
-      margin: 0;
-      background-color: #f0f0f0;
-    }
-    .container {
-      padding: 20px;
-      background-color: white;
-      border-radius: 8px;
-      box-shadow: 0 4px 6px rgba(0,0,0,0.1);
-    }
-    button {
-      padding: 10px 15px;
-      font-size: 16px;
-      cursor: pointer;
-      border: none;
-      border-radius: 4px;
-      background-color: #007bff;
-      color: white;
-    }
-    button:hover {
-      background-color: #0056b3;
-    }
-    p {
-      margin-top: 15px;
+    :root {
+      --t-hue: 150;
     }
   </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Test Extension Page</h1>
-    <p>This page is a test extension for Trickle.</p>
-    <button id="sendMessageButton">Send Init Message</button>
-    <p id="status"></p>
+  <h1>Test Extension Page</h1>
+  <p>This page is a test extension for Trickle.</p>
 
-    <hr style="margin: 20px 0; width: 80%;">
+  <hr style="margin: 20px 0; width: 80%;">
 
-    <h2>Test Task Import</h2>
-    <textarea id="taskImportArea" rows="5" placeholder="Enter tasks, one per line...
+  <h2>Test Task Import</h2>
+  <textarea id="taskImportArea" rows="5" placeholder="Enter tasks, one per line...
 Example task one
 Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></textarea>
-    <button id="importTasksButton">Import Tasks</button>
-    <p id="importStatus"></p>
-  </div>
+  <button id="importTasksButton">Import Tasks</button>
+  <p id="importStatus"></p>
 
   <script>
     // Store the determined target origin
@@ -72,19 +41,29 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
       }
     }
 
+    // Send init message when the page loads and is ready
+    const initMessagePayload = {
+      trickleAction: "init",
+      import: "Test Extension",
+    };
+    window.parent.postMessage(initMessagePayload, targetOrigin);
+    console.log('Test Extension: Sent init message on load', initMessagePayload);
 
-    function sendInitMessage() {
-      const messagePayload = {
-        trickleAction: "init",
-        import: "Test App Importer", // Changed name for clarity
-      };
-      window.parent.postMessage(messagePayload, targetOrigin);
-      document.getElementById('status').textContent = 'Init message sent!';
-      console.log('Test Extension: Sent init message', messagePayload);
+    const taskArea = document.getElementById('taskImportArea');
+    const localStorageKey = "testExtensionTasks";
+
+    // Load tasks from localStorage on page load
+    const savedTasks = localStorage.getItem(localStorageKey);
+    if (savedTasks) {
+      taskArea.value = savedTasks;
     }
 
+    // Save tasks to localStorage when textarea content changes
+    taskArea.addEventListener('input', () => {
+      localStorage.setItem(localStorageKey, taskArea.value);
+    });
+
     function sendImportMessage() {
-      const taskArea = document.getElementById('taskImportArea');
       const tasksRaw = taskArea.value.trim();
       if (!tasksRaw) {
         document.getElementById('importStatus').textContent = 'Textarea is empty.';
@@ -106,11 +85,7 @@ Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></tex
       console.log('Test Extension: Sent import message', messagePayload);
     }
 
-    // Automatically send the init message when the page loads
-    sendInitMessage();
-
     // Event listeners
-    document.getElementById('sendMessageButton').addEventListener('click', sendInitMessage);
     document.getElementById('importTasksButton').addEventListener('click', sendImportMessage);
   </script>
 </body>

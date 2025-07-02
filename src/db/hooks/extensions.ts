@@ -13,27 +13,8 @@ export interface ClientExtension extends Doc<'extensions'> {
   // Doc<'extensions'> already includes _id, _creationTime, ownerId, url.
 }
 
-// Use a variable for the URL path to avoid magic strings
-const TEST_EXTENSION_PATH = '/extensions/test-extension';
-
-const testExtension: ClientExtension = {
-  _id: 'static-ext-trickle-test' as Id<'extensions'>,
-  _creationTime: Date.now(),
-  ownerId: 'static-owner-for-test-ext' as Id<'users'>,
-  // Generate absolute URL for the test extension to ensure origin matching works correctly.
-  // This needs to be client-side, so it's constructed dynamically.
-  // Note: This means `testExtension` object can't be a pure top-level const if `window` is needed at init.
-  // However, `useMemo` below runs client-side, so it's fine to construct it there.
-  // For now, we'll prepare the path and construct the full URL inside useMemo.
-  url: '', // Placeholder, will be replaced in useMemo
-  // name, icon, scope removed as per user feedback.
-  // These properties are presumably added/managed by UI components or other logic
-  // that consumes the data from this hook.
-};
-
 /**
- * Fetches the list of extensions for the current user from the database
- * and appends a static test extension for development/testing purposes.
+ * Fetches the list of extensions for the current user from the database.
  *
  * @returns An array of `ClientExtension` objects (effectively `Doc<'extensions'>[]`),
  *          or `undefined` if still loading.
@@ -41,38 +22,17 @@ const testExtension: ClientExtension = {
 export function useExtensions(): ClientExtension[] | undefined {
   const dbExtensions = useQuery(api.extensions.list, {}); // Returns Doc<'extensions'>[] | undefined
 
+  // Simply return the database extensions.
+  // The cast to ClientExtension[] is based on the assumption that Doc<'extensions'>
+  // is compatible with ClientExtension, or that ClientExtension is a superset or identical.
+  // If ClientExtension has fewer fields than Doc<'extensions'>, this cast is safe.
+  // If ClientExtension adds client-only fields not present in Doc<'extensions'>,
+  // further mapping would be needed if those fields are strictly required by consumers.
+  // Given the current definition of ClientExtension, this direct return should be fine.
   return useMemo(() => {
-    if (typeof window === 'undefined') {
-      // Cannot construct absolute URL on the server if this code runs during SSR/SSG for some reason.
-      // Or if useQuery hasn't hydrated yet.
-      return dbExtensions === undefined
-        ? undefined
-        : (dbExtensions as ClientExtension[]);
-    }
-
-    const currentTestExtension: ClientExtension = {
-      ...testExtension,
-      url: new URL(TEST_EXTENSION_PATH, window.location.origin).href,
-    };
-
     if (dbExtensions === undefined) {
-      // Data is not yet loaded or an error occurred
-      // Still, we might want to return the test extension if it's meant to be always available
-      // For now, let's only add it if dbExtensions are loaded, to keep behavior consistent.
-      // Or, decide if test extension should show even if DB fetch fails.
-      // Current logic: if dbExtensions is undefined, return undefined.
       return undefined;
     }
-
-    // Ensure dbExtensions are treated as ClientExtension[].
-    // This cast is safe if ClientExtension is indeed compatible with Doc<'extensions'>.
-    let allExtensions: ClientExtension[] = dbExtensions as ClientExtension[];
-
-    // Add the static test extension immutably if it's not already in the list.
-    if (!allExtensions.find((ext) => ext._id === currentTestExtension._id)) {
-      allExtensions = allExtensions.concat(currentTestExtension);
-    }
-
-    return allExtensions;
+    return dbExtensions as ClientExtension[];
   }, [dbExtensions]);
 }

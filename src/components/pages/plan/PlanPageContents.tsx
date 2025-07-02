@@ -13,7 +13,8 @@ import {
   useExtensionsState,
   useExtensionsDispatch,
 } from '../../providers/ExtensionsProvider';
-import { useState, useId } from 'react';
+import { useState, useId, useEffect } from 'react';
+import { parseUserText } from '../../../fn/task/shorthand';
 import { stripLink } from '../../../fn/task/link';
 import { sortByUrgentAt } from '../../../fn/task/urgent';
 import { useNewTaskPlaceholder } from '../../../hooks/placeholder';
@@ -49,7 +50,8 @@ export function PlanPageContents({}: PlanPageProps) {
     .filter(isUnplanned)
     .filter((t) => !isUrgent(t));
 
-  const childProjects = useTaskStore().projects.filter(
+  const taskStore = useTaskStore(); // Explicitly define and use this instance
+  const childProjects = taskStore.projects.filter(
     (p) => p.parentProjectId === projectId,
   );
   const addTask = useTaskAdd();
@@ -88,6 +90,86 @@ export function PlanPageContents({}: PlanPageProps) {
     (ext) =>
       ext.state.manifest?.import && ext.state.manifest.import.trim() !== '',
   );
+
+  useEffect(() => {
+    const handleImportMessage = (event: MessageEvent) => {
+      if (
+        !event.data ||
+        typeof event.data !== 'object' ||
+        event.data.trickleAction !== 'import' ||
+        !Array.isArray(event.data.tasks)
+      ) {
+        return;
+      }
+
+      const openExtension = extensions.find(
+        (ext) =>
+          ext.state.isOpen &&
+          ext.state.manifest?.import &&
+          ext.state.manifest.import.trim() !== '',
+      );
+
+      if (
+        !openExtension ||
+        !openExtension.state.iframeEl ||
+        event.source !== openExtension.state.iframeEl.contentWindow
+      ) {
+        return;
+      }
+
+      // Check origin
+      try {
+        const extensionOrigin = new URL(openExtension.url).origin;
+        if (event.origin !== extensionOrigin) {
+          console.warn(
+            `Extension message origin mismatch for import. Expected ${extensionOrigin}, got ${event.origin}`,
+          );
+          return;
+        }
+      } catch (e) {
+        console.error(
+          'Invalid extension URL for origin check during import:',
+          openExtension.url,
+        );
+        return;
+      }
+
+      dispatchExtensions({
+        type: 'TOGGLE_MODAL',
+        payload: { extensionId: openExtension._id, isOpen: false },
+      });
+
+      event.data.tasks.forEach((taskString: unknown) => {
+        if (typeof taskString !== 'string') {
+          console.warn('Received non-string task in import:', taskString);
+          return;
+        }
+        const {
+          taskText,
+          urgentAt,
+          doableAfter,
+          instanceOfProject: parsedInstanceOfProject,
+        } = parseUserText(taskString, { projects: taskStore.projects });
+
+        if (taskText) {
+          // Use addTaskAtPlaceholder instead of addTask
+          addTaskAtPlaceholder({
+            text: taskText,
+            urgent: urgentAt ? { at: urgentAt } : undefined,
+            doable: doableAfter ? { at: doableAfter } : undefined,
+            instanceOfProject: parsedInstanceOfProject?.id ?? null,
+            // displayOrder and projectId are handled by addTaskAtPlaceholder
+          });
+        }
+      });
+    };
+
+    window.addEventListener('message', handleImportMessage);
+
+    return () => {
+      window.removeEventListener('message', handleImportMessage);
+    };
+  }, [extensions, dispatchExtensions, addTaskAtPlaceholder, taskStore]);
 
   return (
     <div ref={pageRef}>

@@ -148,12 +148,7 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [
-    dispatch,
-    extension._id,
-    extension.url,
-    extension.state.iframeEl,
-  ]);
+  }, [dispatch, extension._id, extension.url, extension.state.iframeEl]);
 
   return (
     <Modal open={extension.state.isOpen} onEscape={handleClose}>

@@ -24,7 +24,8 @@
     "vercel:build": "yarn convex codegen && yarn lint:check && yarn test && yarn build && yarn deploy",
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:bundle": "node webext/build.mjs",
-    "webext:dev": "yarn webext:build --watch"
+    "webext:dev": "yarn webext:build --watch",
+    "agent-check": "yarn install && yarn typecheck && yarn lint && yarn test"
   },
   "resolutions": {
     "wrap-ansi": "7.0.0"

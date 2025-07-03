@@ -1,4 +1,4 @@
-If you haven't already, run `yarn install` before running any yarn commands. Use `yarn lint && yarn typecheck` to check your work.
+If you haven't already, run `yarn install` before running any yarn commands. Use `yarn agent-check` to check your work.
 
 Please read [the project README](./README.md) for additional context; it gives an essential overview of the architecture and implementation.
 

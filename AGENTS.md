@@ -1,3 +1,5 @@
+If you haven't already, run `yarn install` before running any yarn commands.
+
 Please read [the project README](./README.md) for additional context; it gives an essential overview of the architecture and implementation.
 
 Do NOT include ANY custom styles for your components - no style files, no CSS, no `style` attributes. It will feel weird, that's okay. `techstyle.css` provides global styles using semantic HTML plus a few utility classes:

@@ -2,6 +2,8 @@
 // This is an Astro page, but we only need an HTML page with a script.
 // So we'll use a minimal Astro layout or just output HTML directly.
 // For simplicity, we'll skip using a layout.
+
+import '../../deps/techstyle/techstyle.css';
 ---
 <!DOCTYPE html>
 <html lang="en">
@@ -9,25 +11,28 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Test Extension</title>
-  <link rel="stylesheet" href="../../deps/techstyle/techstyle.css">
   <style>
     :root {
       --t-hue: 150;
     }
   </style>
 </head>
-<body>
-  <h1>Test Extension Page</h1>
-  <p>This page is a test extension for Trickle.</p>
-
-  <hr style="margin: 20px 0; width: 80%;">
-
-  <h2>Test Task Import</h2>
-  <textarea id="taskImportArea" rows="5" placeholder="Enter tasks, one per line...
+<body class="t-fullheight">
+  <header>
+    <h1>Test Extension Page</h1>
+  </header>
+  <div>
+    <p>This page is a test extension for Trickle.</p>
+    <hr style="margin: 20px 0; width: 80%;">
+    <h2>Test Task Import</h2>
+    <textarea id="taskImportArea" rows="5" placeholder="Enter tasks, one per line...
 Example task one
 Example task two !urgent 12:00pm" style="width: 80%; margin-bottom: 10px;"></textarea>
-  <button id="importTasksButton">Import Tasks</button>
-  <p id="importStatus"></p>
+    <p id="importStatus"></p>
+  </div>
+  <footer>
+    <button id="importTasksButton">Import Tasks</button>
+  </footer>
 
   <script>
     let targetOrigin = '*';

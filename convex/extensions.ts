@@ -10,8 +10,6 @@ export const add = mutation({
     url: v.string(),
   },
   handler: async (ctx, args) => {
-
-
     const ownerId = await getAuthOwnerIdOrThrow(ctx, {});
 
     const newExtensionId = await ctx.db.insert('extensions', {

@@ -1,6 +1,6 @@
 # Trickle
 
-A web app to help you prioritize your tasks and focus on one thing at a time. You enter a prioritized task list and it displays one at a time.
+A web app to help you prioritize your tasks and focus on one thing at a time. You enter a prioritized task list and it displays one task at a time.
 
 Features:
 * "Urgent tasks" that move to the top of your list at a certain time
@@ -8,6 +8,7 @@ Features:
 * (experimental) Projects (soon to be replaced by a subtasks feature) allows you to group all your work-related tasks under a "Work" project, for example.
 * Everything other than your current "head task" is hidden, unless you are in "planning mode" (which is actually just a special kind of task!)
 * An "activity log" showing your recent task activity (completed tasks, new tasks added, etc.)
+* An extension system, powered by iframes. ✨
 
 ## The codebase
 

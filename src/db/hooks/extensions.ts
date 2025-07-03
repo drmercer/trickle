@@ -6,8 +6,7 @@ import type { Doc, Id } from '../../../convex/_generated/dataModel';
 // This interface defines the shape of extension objects as returned by the database.
 // It should align with Doc<'extensions'> or be a subset of it if further client-side processing adds more fields.
 // Based on user feedback, 'name', 'icon', 'scope' are not part of this base DB type.
-export interface ClientExtension extends Doc<'extensions'> {
-}
+export interface ClientExtension extends Doc<'extensions'> {}
 
 /**
  * Fetches the list of extensions for the current user from the database.

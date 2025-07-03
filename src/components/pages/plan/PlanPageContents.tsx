@@ -29,11 +29,10 @@ import {
 import { TaskList } from '../../tasklist/TaskList';
 import { TaskListItem } from '../../tasklist/TaskListItem';
 import { Button } from '../../ui/Button';
-import { Modal } from '../../ui/Modal';
 import { Card } from '../../ui/Card';
 import { ProjectLink } from '../../ProjectLink';
 import { useSelectedProject } from '../../providers/SelectedProjectProvider';
-import { ManageExtensions } from '../../extensions/ManageExtensions';
+import { ManageExtensionsButton } from './ManageExtensionsButton';
 
 export interface PlanPageProps {
   // nothing
@@ -83,8 +82,6 @@ export function PlanPageContents({}: PlanPageProps) {
 
   const extensions = useExtensionsState();
   const dispatchExtensions = useExtensionsDispatch();
-  const [isManageExtensionsModalOpen, setIsManageExtensionsModalOpen] =
-    useState(false);
   const extensionMenuId = useId();
 
   const importableExtensions = extensions.filter(
@@ -191,9 +188,7 @@ export function PlanPageContents({}: PlanPageProps) {
           </li>
         ))}
         <li>
-          <Button onClick={() => setIsManageExtensionsModalOpen(true)}>
-            Manage extensions
-          </Button>
+          <ManageExtensionsButton />
         </li>
       </menu>
       <TaskList newTaskPlaceholderData={newTaskPlaceholderData} />
@@ -250,12 +245,6 @@ export function PlanPageContents({}: PlanPageProps) {
           </div>
         </>
       )}
-      <Modal
-        open={isManageExtensionsModalOpen}
-        onEscape={() => setIsManageExtensionsModalOpen(false)}
-      >
-        <ManageExtensions />
-      </Modal>
     </div>
   );
 }

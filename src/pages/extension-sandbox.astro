@@ -1,0 +1,8 @@
+---
+import ExtensionSandboxRoot from "@components/ExtensionSandboxRoot";
+import PageLayout from "@layouts/PageLayout.astro";
+---
+
+<PageLayout title="Extension Sandbox">
+  <ExtensionSandboxRoot client:only="preact" />
+</PageLayout>

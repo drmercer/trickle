@@ -8,6 +8,17 @@ import React, {
   useEffect,
 } from 'react';
 import type { Dispatch } from 'react';
+
+// Define the IncomingMessage type
+export type IncomingMessage =
+  | { type: 'init'; manifest: { import?: string[] } }
+  | { type: 'import'; action: any }
+  | { type: 'invalid'; reason: string; originalMessage?: any }
+  | { type: 'ignored'; originalMessage?: any };
+
+// Define the OnMessageFromExtension callback type
+export type OnMessageFromExtension = (m: IncomingMessage) => void;
+
 import { useExtensions } from '../../db/hooks/extensions';
 import { Modal } from '../ui/Modal';
 import {
@@ -69,12 +80,31 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
     }));
   }, [extensions, extensionStatesMap]);
 
+  // This is the central handler for messages from extensions
+  const handleMessageFromExtension: OnMessageFromExtension = useCallback(
+    (message) => {
+      // TODO: Implement actual message processing logic here based on message type
+      console.log('Message received in ExtensionsProvider:', message);
+      if (message.type === 'init') {
+        // Example: dispatch an action or update state based on init message
+      } else if (message.type === 'import') {
+        // Example: handle import action
+      }
+    },
+    [], // Add dependencies if needed, e.g., dispatch
+  );
+
   return (
     <ExtensionsStateContext.Provider value={extensionStatesList}>
       <ExtensionsDispatchContext.Provider value={dispatch}>
         {children}
         {extensionStatesList.map((ext) => (
-          <ExtensionModal key={ext._id} extension={ext} dispatch={dispatch} />
+          <ExtensionModal
+            key={ext._id}
+            extension={ext}
+            dispatch={dispatch}
+            onMessage={handleMessageFromExtension}
+          />
         ))}
       </ExtensionsDispatchContext.Provider>
     </ExtensionsStateContext.Provider>
@@ -84,9 +114,14 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
 interface ExtensionModalProps {
   extension: ExtensionWithState;
   dispatch: Dispatch<ExtensionAction>;
+  onMessage: OnMessageFromExtension;
 }
 
-function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
+function ExtensionModal({
+  extension,
+  dispatch,
+  onMessage,
+}: ExtensionModalProps) {
   const handleClose = () => {
     dispatch({
       type: 'TOGGLE_MODAL',
@@ -94,6 +129,28 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
     });
   };
 
+  return (
+    <Modal open={extension.state.isOpen} onEscape={handleClose}>
+      <ExtensionIframe
+        extension={extension}
+        dispatch={dispatch}
+        onMessage={onMessage} // Pass the onMessage prop down
+      />
+    </Modal>
+  );
+}
+
+interface ExtensionIframeProps {
+  extension: ExtensionWithState;
+  dispatch: Dispatch<ExtensionAction>;
+  onMessage: OnMessageFromExtension;
+}
+
+function ExtensionIframe({
+  extension,
+  dispatch,
+  onMessage,
+}: ExtensionIframeProps) {
   const iframeCallbackRef = useCallback(
     (element: HTMLIFrameElement | null) => {
       dispatch({
@@ -121,17 +178,45 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
       try {
         const extensionOrigin = new URL(extension.url).origin;
         if (event.origin !== extensionOrigin) {
-          console.warn(
-            `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
-          );
+          onMessage({
+            type: 'invalid',
+            reason: `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
+            originalMessage: event.data,
+          });
           return;
         }
       } catch (e) {
-        console.error('Invalid extension URL for origin check:', extension.url);
+        onMessage({
+          type: 'invalid',
+          reason: `Invalid extension URL for origin check: ${extension.url}`,
+          originalMessage: event.data,
+        });
         return;
       }
 
-      const { data } = event;
+      let data;
+      if (typeof event.data === 'string') {
+        try {
+          data = JSON.parse(event.data);
+        } catch (e) {
+          onMessage({
+            type: 'invalid',
+            reason: 'Non-JSON message data',
+            originalMessage: event.data,
+          });
+          return;
+        }
+      } else if (typeof event.data === 'object' && event.data !== null) {
+        data = event.data;
+      } else {
+        onMessage({
+          type: 'invalid',
+          reason: 'Non-object message data',
+          originalMessage: event.data,
+        });
+        return;
+      }
+
       if (data && data.trickleAction === 'init') {
         dispatch({
           type: 'SET_EXT_MANIFEST',
@@ -140,6 +225,14 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
             manifest: { import: data.import },
           },
         });
+        onMessage({
+          type: 'init',
+          manifest: { import: data.import },
+        });
+      } else if (data && data.trickleAction === 'import') {
+        onMessage({ type: 'import', action: data });
+      } else {
+        onMessage({ type: 'ignored', originalMessage: data });
       }
     };
 
@@ -148,17 +241,21 @@ function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
     return () => {
       window.removeEventListener('message', handleMessage);
     };
-  }, [dispatch, extension._id, extension.url, extension.state.iframeEl]);
+  }, [
+    dispatch,
+    extension._id,
+    extension.url,
+    extension.state.iframeEl,
+    onMessage,
+  ]);
 
   return (
-    <Modal open={extension.state.isOpen} onEscape={handleClose}>
-      <iframe
-        ref={iframeCallbackRef}
-        src={extension.url}
-        style={{ width: '100%', height: '100%', border: 'none' }}
-        title={`Extension ${extension._id}`}
-        onLoad={handleIframeOnLoad}
-      />
-    </Modal>
+    <iframe
+      ref={iframeCallbackRef}
+      src={extension.url}
+      style={{ width: '100%', height: '100%', border: 'none' }}
+      title={`Extension ${extension._id}`}
+      onLoad={handleIframeOnLoad}
+    />
   );
 }

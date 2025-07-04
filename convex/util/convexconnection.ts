@@ -1,13 +1,11 @@
 import type { WithoutSystemFields } from 'convex/server';
 import type { Connection, NewConnection } from '../../src/types/connection';
-import { niceIdFromConvexId } from '../../src/utils/convex';
 import type { Doc } from '../_generated/dataModel';
 import type { UserId } from '../../src/types/user';
 
 export function inflateConnection(doc: Doc<'connections'>): Connection {
-  const id = niceIdFromConvexId(doc._id);
   return {
-    id,
+    id: doc._id,
     name: doc.name,
     typeDetails: doc.typeDetails,
   };

@@ -1,6 +1,6 @@
-import type { NiceId } from '../utils/niceid';
+import type { Id } from '../types/convexid';
 
-export type ConnectionId = NiceId<'connections'>;
+export type ConnectionId = Id<'connections'>;
 
 export interface Connection {
   readonly id: ConnectionId;

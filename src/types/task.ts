@@ -1,17 +1,18 @@
-import { type NiceId, isTempNiceId, tempNiceId } from '../utils/niceid';
 import type { Project, ProjectId } from './project';
+import type { Id } from '../../convex/_generated/dataModel';
+import { tempId, isTempId } from '../types/convexid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
 
-export type TaskId = NiceId<'tasks'>;
+export type TaskId = Id<'tasks'>;
 
 export function newTempTaskId(): TaskId {
-  return tempNiceId<'tasks'>();
+  return tempId('tasks');
 }
 
 export function isTempTaskId(id: TaskId | string) {
-  return isTempNiceId(id);
+  return isTempId('tasks', id);
 }
 
 export interface TaskTiming {

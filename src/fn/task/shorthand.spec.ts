@@ -1,6 +1,5 @@
 import { describe, expect, it } from 'vitest';
 import type { Project } from '../../types/project';
-import { tempNiceId } from '../../utils/niceid';
 import { parseUserDate } from '../../utils/userdate';
 import {
   OptionKind,
@@ -8,6 +7,7 @@ import {
   type ParsedOption,
   parseUserText,
 } from './shorthand';
+import { tempId } from '../../types/convexid';
 
 const UrgentSuggestion = OptionSuggestions[0];
 const ProjectSuggestion = OptionSuggestions[1];
@@ -61,7 +61,7 @@ describe('parseUserText', () => {
   it('should parse text with project', () => {
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        id: tempId('projects'),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -97,7 +97,7 @@ describe('parseUserText', () => {
   it('should parse text with ONLY project', () => {
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        id: tempId('projects'),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -137,7 +137,7 @@ describe('parseUserText', () => {
     }
     const projects: Project[] = [
       {
-        id: tempNiceId<'projects'>(),
+        id: tempId('projects'),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,

@@ -1,7 +1,6 @@
 import { mutation } from '../_generated/server';
 import { v } from 'convex/values';
 import { getAuthOwnerIdOrThrow } from '../util/auth';
-import { niceIdFromConvexId } from '../../src/utils/convex';
 import type { NewTask } from '../../src/types/task';
 import { deflateNewTask } from '../util/convextask';
 
@@ -29,6 +28,6 @@ export const addTask = mutation({
       ownerId,
       taskId: newId,
     });
-    return niceIdFromConvexId(newId);
+    return newId;
   },
 });

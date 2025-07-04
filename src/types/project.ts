@@ -1,16 +1,16 @@
-import { type NiceId, tempNiceId } from '../utils/niceid';
+import { type Id, tempId, isTempId as isTempConvexId } from '../types/convexid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
 
-export type ProjectId = NiceId<'projects'>;
+export type ProjectId = Id<'projects'>;
 
 export function randomTaskId(): ProjectId {
-  return tempNiceId<'projects'>();
+  return tempId('projects');
 }
 
 export function isTempId(id: ProjectId) {
-  return String(id).endsWith('_temp');
+  return isTempConvexId('projects', id);
 }
 
 export interface Project {

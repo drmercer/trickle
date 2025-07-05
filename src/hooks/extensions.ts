@@ -2,6 +2,9 @@
 
 export interface ExtensionManifest {
   import?: string;
+  events?: {
+    headTask?: boolean;
+  };
 }
 
 export interface ExtensionState {

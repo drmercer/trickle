@@ -11,8 +11,10 @@ export function UserPage() {
       <div>
         You are logged in as <strong>{user.email || 'unknown'}</strong>
       </div>
-      <Button onClick={logOut}>Log out</Button>
-      <Button onClick={() => window.location.reload()}>Reload</Button>
+      <div>
+        <Button onClick={logOut}>Log out</Button>
+        <Button onClick={() => window.location.reload()}>Reload</Button>
+      </div>
       {isDeveloper && (
         <div>
           <DebugLinks />

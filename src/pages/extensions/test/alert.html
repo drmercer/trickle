@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+</head>
+
+<body>
+  <h1>Nothing to see here</h1>
+  <script>
+    const trickleOrigin = window.location.origin;
+
+    window.parent.postMessage({
+      trickleAction: 'init',
+      events: {
+        headTask: true, // listen for head task changes
+      },
+    }, trickleOrigin);
+
+    window.addEventListener('message', (event) => {
+      if (event.origin !== trickleOrigin || event.source !== window.parent) return;
+
+      const data = event.data;
+      if (data.trickleEvent === 'headTask') {
+        console.log('%cNew head task:', 'color: green;', data.newHeadTask);
+        alert('Head task changed!\n' + JSON.stringify(data.newHeadTask, null, 2));
+      }
+    });
+  </script>
+</body>
+
+</html>

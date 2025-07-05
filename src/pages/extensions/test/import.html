@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <!-- This is technically not safe, because breaking changes could break this. -->
+  <!-- The recommended approach for techstyle.css is to download a copy and host it yourself. -->
+  <link rel="stylesheet" href="https://techstyle.danmercer.net/techstyle.css">
+  <style>
+    :root {
+      --t-hue: 150;
+    }
+  </style>
+</head>
+
+<body>
+  <div class="t-fullheight">
+    <header>
+      <h1>Test Import</h1>
+    </header>
+    <div>
+      <textarea id="taskImportArea" placeholder="Enter tasks, one per line..."></textarea>
+    </div>
+    <footer>
+      <button id="importTasksButton">Import Tasks</button>
+    </footer>
+  </div>
+
+  <script>
+    const trickleOrigin = window.location.origin;
+
+    // extension manifest
+    window.parent.postMessage({
+      trickleAction: "init",
+      import: "Test Extension",
+    }, trickleOrigin);
+
+    const taskArea = document.getElementById('taskImportArea');
+
+    // persist tasks in localStorage
+    const localStorageKey = "testExtensionTasks";
+
+    const savedTasks = localStorage.getItem(localStorageKey);
+    if (savedTasks) {
+      taskArea.value = savedTasks;
+    }
+
+    taskArea.oninput = () => {
+      localStorage.setItem(localStorageKey, taskArea.value);
+    };
+
+    function sendImportMessage() {
+      const tasksRaw = taskArea.value.trim();
+      const tasksArray = tasksRaw.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+
+      if (tasksArray.length === 0) {
+        return;
+      }
+
+      window.parent.postMessage({
+        trickleAction: "import",
+        tasks: tasksArray,
+      }, trickleOrigin);
+      console.log('Test Extension: Sent import message');
+    }
+
+    document.getElementById('importTasksButton').onclick = sendImportMessage;
+  </script>
+</body>
+
+</html>

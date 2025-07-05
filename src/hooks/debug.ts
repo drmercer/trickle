@@ -11,7 +11,7 @@ interface SafeEffectInfo {
   lastCallTimes: number[];
 }
 
-const _useSafeEffect: typeof useEffect = function (effect, deps) {
+const useSafeEffect_: typeof useEffect = function (effect, deps) {
   const ref = useRef<SafeEffectInfo>();
   useEffect(() => {
     const info: SafeEffectInfo = (ref.current = ref.current || {
@@ -40,7 +40,7 @@ const _useSafeEffect: typeof useEffect = function (effect, deps) {
 };
 
 export const useSafeEffect: typeof useEffect =
-  import.meta.env.NODE_ENV !== 'development' ? useEffect : _useSafeEffect;
+  import.meta.env.NODE_ENV !== 'development' ? useEffect : useSafeEffect_;
 
 export function useLogChanges(tag: string, x: unknown): void {
   useEffect(() => {

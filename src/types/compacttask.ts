@@ -41,7 +41,7 @@ export function compactTask(
   // only apply displayOrderOverride if task actually has a displayOrder
   const displayOrder =
     task.displayOrder != null
-      ? displayOrderOverride ?? task.displayOrder
+      ? (displayOrderOverride ?? task.displayOrder)
       : null;
   // convert "integer or null" to just "number" for compactness
   const safeDisplayOrder = displayOrder === 0 ? 0.1 : displayOrder;

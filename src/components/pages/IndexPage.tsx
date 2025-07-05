@@ -2,7 +2,7 @@ import { Link } from '../ui/Link';
 
 export function Index() {
   return (
-    <div class="t-fullheight">
+    <div className="t-fullheight">
       <div>
         <h1>Welcome to Trickle!</h1>
         <div>

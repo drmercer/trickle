@@ -17,7 +17,7 @@ function wrapText(
 ) {
   const words = text.split(' ');
   let line = '';
-  let wrappedLines = [];
+  const wrappedLines = [];
 
   for (let i = 0; i < words.length; i++) {
     const word = words[i];

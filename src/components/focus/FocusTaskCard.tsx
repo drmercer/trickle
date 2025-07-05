@@ -172,7 +172,8 @@ export function FocusTaskCard({
             <Input
               value={snoozeUntil}
               onInput={(newValue) => (
-                console.log(newValue), setSnoozeUntil(newValue)
+                console.log(newValue),
+                setSnoozeUntil(newValue)
               )}
             />
             <p>

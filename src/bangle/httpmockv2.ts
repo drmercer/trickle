@@ -2,6 +2,7 @@
 // phone: "6c:97:6d:2f:27:7b public"
 
 // The "Android integration" Bangle app adds Bangle.http() for making HTTP requests via Gadgetbridge
+// eslint-disable-next-line @typescript-eslint/no-namespace
 declare namespace Bangle {
   interface HttpOpts {
     timeout?: number;

@@ -47,10 +47,10 @@ export function useAuthState() {
   const isLoading = auth0IsLoading
     ? 'Auth0 is loading'
     : convexIsLoading
-    ? 'Convex auth is loading'
-    : isAuthenticated && !tokenIsSet
-    ? 'Waiting for token'
-    : false;
+      ? 'Convex auth is loading'
+      : isAuthenticated && !tokenIsSet
+        ? 'Waiting for token'
+        : false;
 
   // We only trust the cache data while auth is loading
   const isAuthedOrCached =

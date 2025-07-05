@@ -108,7 +108,7 @@ export class MainUi extends BangleUi {
   }
 
   private drawTime() {
-    var d = new Date();
+    const d = new Date();
     const minutes = this.nextChangeAt
       ? Math.ceil((this.nextChangeAt - d.getTime()) / 60000)
       : 0;

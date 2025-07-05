@@ -3,13 +3,24 @@
 
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <!-- This is technically not safe, because breaking changes could break this. -->
+  <!-- The recommended approach for techstyle.css is to download a copy and host it yourself. -->
+  <link rel="stylesheet" href="https://techstyle.danmercer.net/techstyle.css">
+  <style>
+    :root {
+      --t-hue: 150;
+    }
+  </style>
 </head>
 
 <body>
   <p>Install this in Trickle and then set up MacroDroid listening at <code>http://localhost:8080/trickle/task</code></p>
+  <button id="test-macrodroid-btn" type="button">Send fake task for testing</button>
   <script>
     const trickleOrigin = window.location.origin;
 
+    // extension manifest
     window.parent.postMessage({
       trickleAction: 'init',
       events: {
@@ -17,24 +28,40 @@
       },
     }, trickleOrigin);
 
-    window.addEventListener('message', async (event) => {
+    async function sendToMacroDroid(payload) {
+      try {
+        const res = await fetch('http://localhost:8080/trickle/task?trickletask=' + encodeURIComponent(JSON.stringify(payload)));
+        if (!res.ok) {
+          // TODO someday report network errors to Trickle to display in the UI instead of alerting
+          alert('Failed to send task to MacroDroid: ' + res.status + ' ' + res.statusText);
+        }
+        return res.ok;
+      } catch (error) {
+        console.error('Error sending task to MacroDroid:', error);
+        alert('Caught error: ' + (error instanceof Error ? error.message : String(error)));
+        return false;
+      }
+    }
+
+    window.onmessage = async (event) => {
       if (event.origin !== trickleOrigin || event.source !== window.parent) return;
 
       const data = event.data;
       if (data.trickleEvent === 'headTask') {
-        // TODO someday report network errors to Trickle
-        const res = await fetch('http://localhost:8080/trickle/task', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json',
-          },
-          body: JSON.stringify(data.newHeadTask),
-        });
-        if (!res.ok) {
-          alert('Failed to send task to MacroDroid: ' + res.status + ' ' + res.statusText);
-        }
+        await sendToMacroDroid(data.newHeadTask);
       }
-    });
+    };
+
+    document.getElementById('test-macrodroid-btn').onclick = async () => {
+      const testTask = {
+        _id: 'fake',
+        text: 'Test Task ' + new Date().toLocaleTimeString(),
+      };
+      const success = await sendToMacroDroid(testTask);
+      if (success) {
+        alert('Test task sent to MacroDroid!');
+      }
+    };
   </script>
 </body>
 

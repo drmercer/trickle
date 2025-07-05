@@ -87,15 +87,15 @@ function getAffectedProjects(
         break;
       } else {
         // project started
-        affected.add(after.projectId);
+        affected.add(after.projectId ?? null);
       }
     } else if (!after) {
       // project ended
-      affected.add(before.projectId);
+      affected.add(before.projectId ?? null);
     } else if (before._id !== after._id) {
       // active task in project(s) changed
-      affected.add(before.projectId);
-      affected.add(after.projectId);
+      affected.add(before.projectId ?? null);
+      affected.add(after.projectId ?? null);
     }
   }
   return affected;

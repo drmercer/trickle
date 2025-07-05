@@ -16,7 +16,7 @@ export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
 
   const { projects } = useTaskStore();
-  const projectById = (pid: ProjectId | null) =>
+  const projectById = (pid: ProjectId | null | undefined) =>
     projects.find((p) => p.id === pid);
   const { headTask } = useHeadTask();
   const stableKey = useStableKeyGetter();

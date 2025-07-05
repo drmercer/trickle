@@ -1,8 +1,8 @@
-import type { Task, TaskUpdate } from '../../src/types/task';
+import type { TaskUpdate } from '../../src/types/task';
 import { withAuth } from '../util/auth';
-import { deflateTask, inflateTask } from '../util/convextask';
 import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
+import type { Doc } from '../_generated/dataModel';
 
 type P = { updates?: TaskUpdate[] };
 
@@ -20,17 +20,16 @@ export default mutation(
       // Note: any due updates should be computed before calling this mutation
 
       for (const { _id, ...update } of updates) {
-        const t = await db.get(_id);
-        if (!t || t.ownerId !== ownerId) {
+        const orig = await db.get(_id);
+        if (!orig || orig.ownerId !== ownerId) {
           throw new ConvexError('Task not found ' + _id);
         }
-        const orig: Task = inflateTask(t);
-        const updated: Task = {
+        const updated: Doc<'tasks'> = {
           ...orig,
           // TODO(someday) prevent arbitrary properties from being included here
           ...update,
         };
-        await db.replace(_id, deflateTask(updated, ownerId));
+        await db.replace(_id, updated);
 
         // Write to the history log if the task was just completed
         if (!orig.complete && updated.complete) {

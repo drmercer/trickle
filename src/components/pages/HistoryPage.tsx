@@ -1,13 +1,10 @@
 import { useQuery } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { LoadingPage } from './LoadingPage';
-import { inflateTask } from '../../../convex/util/convextask';
 import { stringifyUserDateTime } from '../../utils/userdate';
 
 export function HistoryPage() {
-  const log = useQuery(api.history.queries.getRecentActivities, {})?.map(
-    (a) => ({ ...a, task: inflateTask(a.task) }),
-  );
+  const log = useQuery(api.history.queries.getRecentActivities, {});
 
   if (!log) {
     return <LoadingPage why="loading history"></LoadingPage>;

@@ -1,6 +1,6 @@
 import {
   applyUpdates,
-  newTask,
+  fillNewTask,
   type NewTask,
   newTempTaskId,
   sortByDisplayOrder,
@@ -64,7 +64,7 @@ export function useTaskAdd(): (
             {
               _id: tempId,
               _creationTime: Date.now(),
-              ...newTask(t),
+              ...fillNewTask(t),
             },
           ].sort(sortByDisplayOrder);
           return [tasks, currentProjects];

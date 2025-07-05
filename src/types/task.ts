@@ -1,5 +1,5 @@
 import type { Project, ProjectId } from './project';
-import type { Id } from '../../convex/_generated/dataModel';
+import type { Doc, Id } from '../../convex/_generated/dataModel';
 import { tempId, isTempId } from '../types/convexid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
@@ -20,27 +20,7 @@ export interface TaskTiming {
   readonly appliedAt?: number;
 }
 
-export interface Task {
-  readonly _id: TaskId;
-  /**
-   * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
-   */
-  readonly _creationTime: number;
-  readonly text: string;
-  readonly displayOrder: number | null;
-  readonly parentId?: TaskId;
-  readonly urgent?: TaskTiming;
-  readonly doable?: TaskTiming;
-  readonly complete?: boolean;
-  readonly special: null | {
-    type: 'planning';
-    project: ProjectId | null;
-  };
-  /** @deprecated */
-  readonly projectId: ProjectId | null;
-  /** @deprecated */
-  readonly instanceOfProject: ProjectId | null;
-}
+export interface Task extends Omit<Doc<'tasks'>, 'ownerId'> {}
 
 export interface PlannedTask extends Task {
   readonly displayOrder: number;
@@ -85,7 +65,10 @@ export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
 // Used in optimistic updates and in tests
 // On the Convex side of things, use deflateNewTask() instead
-export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
+// TODO: make all nullable fields optional instead of nullable
+export function fillNewTask(
+  params: NewTask,
+): Omit<Task, '_id' | '_creationTime'> {
   return {
     ...params,
     urgent: params.urgent ?? undefined,
@@ -96,7 +79,7 @@ export function newTask(params: NewTask): Omit<Task, '_id' | '_creationTime'> {
   };
 }
 
-export type TaskUpdate = Omit<Partial<Task>, 'ownerId'> & Pick<Task, '_id'>;
+export type TaskUpdate = Partial<Task> & Pick<Task, '_id'>;
 
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (!isPlanned(b)) {

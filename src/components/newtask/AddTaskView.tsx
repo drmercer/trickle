@@ -26,7 +26,7 @@ function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
   const { byProject } = store;
   const { ancestry } = activeTaskAncestryForStore(store);
   const activeProjects = new Set<ProjectId | null>([
-    ...ancestry.map((t) => t.instanceOfProject),
+    ...ancestry.map((t) => t.instanceOfProject ?? null),
     null, // root project is always active
   ]);
   const siblings: PlannedTask[] =

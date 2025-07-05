@@ -1,8 +1,8 @@
 import { mutation } from '../_generated/server';
 import { v } from 'convex/values';
 import { getAuthOwnerIdOrThrow } from '../util/auth';
-import type { NewTask } from '../../src/types/task';
-import { deflateNewTask } from '../util/convextask';
+import { fillNewTask, type NewTask } from '../../src/types/task';
+import type { Doc } from '../_generated/dataModel';
 
 export const addTask = mutation({
   args: {
@@ -16,8 +16,8 @@ export const addTask = mutation({
     }
     const newTask: NewTask = args.t;
     const ownerId = await getAuthOwnerIdOrThrow(ctx, args);
-    const message = {
-      ...deflateNewTask(newTask),
+    const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
+      ...fillNewTask(newTask),
       ownerId,
     };
     const newId = await ctx.db.insert('tasks', message);

@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+</head>
+
+<body>
+  <p>Install this in Trickle and then set up MacroDroid listening at <code>http://localhost:8080/trickle/task</code></p>
+  <script>
+    const trickleOrigin = window.location.origin;
+
+    window.parent.postMessage({
+      trickleAction: 'init',
+      events: {
+        headTask: true, // listen for head task changes
+      },
+    }, trickleOrigin);
+
+    window.addEventListener('message', async (event) => {
+      if (event.origin !== trickleOrigin || event.source !== window.parent) return;
+
+      const data = event.data;
+      if (data.trickleEvent === 'headTask') {
+        // TODO someday report network errors to Trickle
+        const res = await fetch('http://localhost:8080/trickle/task', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify(data.newHeadTask),
+        });
+        if (!res.ok) {
+          alert('Failed to send task to MacroDroid: ' + res.status + ' ' + res.statusText);
+        }
+      }
+    });
+  </script>
+</body>
+
+</html>

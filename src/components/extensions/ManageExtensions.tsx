@@ -6,6 +6,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useExtensionsState } from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
+import { useDeviceId } from '../../hooks/auth';
 
 export function ManageExtensions() {
   const runningExtensions = useExtensionsState();
@@ -17,7 +18,10 @@ export function ManageExtensions() {
   const addExtension = useMutation(api.extensions.add);
   const removeExtension = useMutation(api.extensions.remove);
 
+  const deviceId = useDeviceId();
+
   const [newExtensionUrl, setNewExtensionUrl] = useState('');
+  const [isDeviceSpecific, setIsDeviceSpecific] = useState(false);
 
   const handleAddExtension = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -27,7 +31,10 @@ export function ManageExtensions() {
       return;
     }
     try {
-      await addExtension({ url: newExtensionUrl });
+      await addExtension({
+        url: newExtensionUrl,
+        deviceId: isDeviceSpecific ? deviceId : undefined,
+      });
       setNewExtensionUrl('');
     } catch (error) {
       console.error('Failed to add extension:', error);
@@ -48,6 +55,16 @@ export function ManageExtensions() {
           onInput={setNewExtensionUrl}
           placeholder="Enter extension URL"
         />
+        <label>
+          <input
+            type="checkbox"
+            checked={isDeviceSpecific}
+            onInput={(e) =>
+              setIsDeviceSpecific((e.target as HTMLInputElement)?.checked)
+            }
+          />
+          Device specific (only run on this device)
+        </label>
         <Button type="submit">Add Extension</Button>
       </form>
       <h3>Running extensions:</h3>
@@ -77,6 +94,7 @@ export function ManageExtensions() {
                 >
                   Remove
                 </Button>
+                {ext.record.deviceId && <div>(Specific to this device)</div>}
               </li>
             ))}
           </ul>

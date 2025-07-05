@@ -17,6 +17,7 @@ import {
   defaultExtensionState,
 } from '../../hooks/extensions';
 import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
+import { useDeviceId } from '../../hooks/auth';
 
 // Define the IncomingMessage type
 export type IncomingMessage =
@@ -69,16 +70,20 @@ export function useExtensionsDispatch() {
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
   const rawExtensions = useRawValidExtensions();
+  const deviceId = useDeviceId();
+  const extensionsForThisDevice = rawExtensions?.filter(
+    (ext) => !ext.deviceId || ext.deviceId === deviceId,
+  );
   const [extensionStatesMap, dispatch] = useReducer(extensionsReducer, {});
 
   const extensionStatesList: ExtensionWithState[] = useMemo(() => {
     return (
-      rawExtensions?.map((e) => ({
+      extensionsForThisDevice?.map((e) => ({
         record: e,
         state: extensionStatesMap[e._id] ?? defaultExtensionState,
       })) ?? []
     );
-  }, [rawExtensions, extensionStatesMap]);
+  }, [extensionsForThisDevice, extensionStatesMap]);
 
   // This is the central handler for messages from extensions
   const handleMessageFromExtension: OnMessageFromExtension = useCallback(

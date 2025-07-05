@@ -1,6 +1,6 @@
 // This file will group all extension-related Convex functions.
 
-import { mutation, query } from './_generated/server';
+import { mutation } from './_generated/server';
 import { v } from 'convex/values';
 import { list } from './extensions/list';
 import { getAuthOwnerIdOrThrow } from './util/auth';
@@ -8,6 +8,7 @@ import { getAuthOwnerIdOrThrow } from './util/auth';
 export const add = mutation({
   args: {
     url: v.string(),
+    deviceId: v.optional(v.string()),
   },
   handler: async (ctx, args) => {
     const ownerId = await getAuthOwnerIdOrThrow(ctx, {});
@@ -15,6 +16,7 @@ export const add = mutation({
     const newExtensionId = await ctx.db.insert('extensions', {
       url: args.url,
       ownerId: ownerId,
+      deviceId: args.deviceId,
     });
 
     return newExtensionId;

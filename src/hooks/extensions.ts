@@ -1,6 +1,7 @@
 // No import for RefObject needed anymore
 
 export interface ExtensionManifest {
+  title?: string;
   import?: string;
   events?: {
     headTask?: boolean;

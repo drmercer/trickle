@@ -69,5 +69,7 @@ export default defineSchema({
   extensions: defineTable({
     url: v.string(),
     ownerId: v.id('users'),
+    // if the deviceId is set, then the extension only runs on that device
+    deviceId: v.optional(v.string()),
   }).index('by_owner', ['ownerId']),
 });

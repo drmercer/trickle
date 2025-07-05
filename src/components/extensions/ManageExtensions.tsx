@@ -1,12 +1,12 @@
 import React, { useState } from 'react';
-import { useExtensions } from '../../db/hooks/extensions';
+import { useConfiguredExtensionList } from '../../db/hooks/extensions';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 
 export function ManageExtensions() {
-  const extensions = useExtensions();
+  const extensions = useConfiguredExtensionList();
   const addExtension = useMutation(api.extensions.add);
   const removeExtension = useMutation(api.extensions.remove);
   const [newExtensionUrl, setNewExtensionUrl] = useState('');

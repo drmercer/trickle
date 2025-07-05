@@ -19,15 +19,16 @@ export type IncomingMessage =
 // Define the OnMessageFromExtension callback type
 export type OnMessageFromExtension = (m: IncomingMessage) => void;
 
-import { useExtensions } from '../../db/hooks/extensions';
+import { useConfiguredExtensionList } from '../../db/hooks/extensions';
 import { Modal } from '../ui/Modal';
 import {
   extensionsReducer,
   defaultExtensionState,
 } from '../../hooks/extensions';
 import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
+import { validateExtensionUrl } from '../../fn/extensionfns';
 
-type ExtensionList = NonNullable<ReturnType<typeof useExtensions>>;
+type ExtensionList = NonNullable<ReturnType<typeof useConfiguredExtensionList>>;
 type Extension = ExtensionList[number];
 
 interface ExtensionsProviderProps {
@@ -69,8 +70,10 @@ export function useExtensionsDispatch() {
 }
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
-  const rawExtensions = useExtensions();
-  const extensions = useMemo(() => rawExtensions || [], [rawExtensions]);
+  const rawExtensions = useConfiguredExtensionList() ?? [];
+  const extensions = rawExtensions?.filter(
+    (ext) => validateExtensionUrl(ext.url).valid,
+  );
   const [extensionStatesMap, dispatch] = useReducer(extensionsReducer, {});
 
   const extensionStatesList: ExtensionWithState[] = useMemo(() => {

@@ -115,25 +115,16 @@ export function PlanPageContents({}: PlanPageProps) {
         return;
       }
 
-      try {
-        const extensionOrigin = new URL(openExtension.url).origin;
-        if (event.origin !== extensionOrigin) {
-          console.warn(
-            `Extension message origin mismatch for import. Expected ${extensionOrigin}, got ${event.origin}`,
-          );
-          return;
-        }
-      } catch (e) {
-        console.error(
-          'Invalid extension URL for origin check during import:',
-          openExtension.url,
+      if (event.origin !== openExtension.record.url.origin) {
+        console.warn(
+          `Received import message from unexpected origin: ${event.origin}. Expected: ${openExtension.record.url.origin}`,
         );
         return;
       }
 
       dispatchExtensions({
         type: 'TOGGLE_MODAL',
-        payload: { extensionId: openExtension._id, isOpen: false },
+        payload: { extensionId: openExtension.record._id, isOpen: false },
       });
 
       event.data.tasks.forEach((taskString: unknown) => {
@@ -174,12 +165,12 @@ export function PlanPageContents({}: PlanPageProps) {
       <Button popovertarget={extensionMenuId}>Import</Button>
       <menu id={extensionMenuId} popover="auto">
         {importableExtensions.map((ext) => (
-          <li key={ext._id}>
+          <li key={ext.record._id}>
             <Button
               onClick={() =>
                 dispatchExtensions({
                   type: 'TOGGLE_MODAL',
-                  payload: { extensionId: ext._id, isOpen: true },
+                  payload: { extensionId: ext.record._id, isOpen: true },
                 })
               }
             >

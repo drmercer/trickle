@@ -1,13 +1,22 @@
 import React, {
   useReducer,
   useMemo,
-  useRef,
   createContext,
   useContext,
   useCallback,
   useEffect,
 } from 'react';
 import type { Dispatch } from 'react';
+import {
+  useRawValidExtensions,
+  type ValidExtension,
+} from '../../db/hooks/extensions';
+import { Modal } from '../ui/Modal';
+import {
+  extensionsReducer,
+  defaultExtensionState,
+} from '../../hooks/extensions';
+import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
 
 // Define the IncomingMessage type
 export type IncomingMessage =
@@ -19,23 +28,12 @@ export type IncomingMessage =
 // Define the OnMessageFromExtension callback type
 export type OnMessageFromExtension = (m: IncomingMessage) => void;
 
-import { useConfiguredExtensionList } from '../../db/hooks/extensions';
-import { Modal } from '../ui/Modal';
-import {
-  extensionsReducer,
-  defaultExtensionState,
-} from '../../hooks/extensions';
-import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
-import { validateExtensionUrl } from '../../fn/extensionfns';
-
-type ExtensionList = NonNullable<ReturnType<typeof useConfiguredExtensionList>>;
-type Extension = ExtensionList[number];
-
 interface ExtensionsProviderProps {
   children: React.ReactNode;
 }
 
-export interface ExtensionWithState extends Extension {
+export interface ExtensionWithState {
+  record: ValidExtension;
   state: ExtensionState;
 }
 
@@ -70,18 +68,17 @@ export function useExtensionsDispatch() {
 }
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
-  const rawExtensions = useConfiguredExtensionList() ?? [];
-  const extensions = rawExtensions?.filter(
-    (ext) => validateExtensionUrl(ext.url).valid,
-  );
+  const rawExtensions = useRawValidExtensions();
   const [extensionStatesMap, dispatch] = useReducer(extensionsReducer, {});
 
   const extensionStatesList: ExtensionWithState[] = useMemo(() => {
-    return extensions.map((e) => ({
-      ...e,
-      state: extensionStatesMap[e._id] ?? defaultExtensionState,
-    }));
-  }, [extensions, extensionStatesMap]);
+    return (
+      rawExtensions?.map((e) => ({
+        record: e,
+        state: extensionStatesMap[e._id] ?? defaultExtensionState,
+      })) ?? []
+    );
+  }, [rawExtensions, extensionStatesMap]);
 
   // This is the central handler for messages from extensions
   const handleMessageFromExtension: OnMessageFromExtension = useCallback(
@@ -103,7 +100,7 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
         {children}
         {extensionStatesList.map((ext) => (
           <ExtensionModal
-            key={ext._id}
+            key={ext.record._id}
             extension={ext}
             dispatch={dispatch}
             onMessage={handleMessageFromExtension}
@@ -128,7 +125,7 @@ function ExtensionModal({
   const handleClose = () => {
     dispatch({
       type: 'TOGGLE_MODAL',
-      payload: { extensionId: extension._id, isOpen: false },
+      payload: { extensionId: extension.record._id, isOpen: false },
     });
   };
 
@@ -158,15 +155,20 @@ function ExtensionIframe({
     (element: HTMLIFrameElement | null) => {
       dispatch({
         type: 'SET_IFRAME_EL',
-        payload: { extensionId: extension._id, element },
+        payload: { extensionId: extension.record._id, element },
       });
     },
-    [dispatch, extension._id],
+    [dispatch, extension.record._id],
   );
 
   const handleIframeOnLoad = () => {
-    dispatch({ type: 'SET_LOADED', payload: { extensionId: extension._id } });
+    dispatch({
+      type: 'SET_LOADED',
+      payload: { extensionId: extension.record._id },
+    });
   };
+
+  const extensionOrigin = extension.record.url.origin;
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {
@@ -178,20 +180,10 @@ function ExtensionIframe({
         return;
       }
 
-      try {
-        const extensionOrigin = new URL(extension.url).origin;
-        if (event.origin !== extensionOrigin) {
-          onMessage({
-            type: 'invalid',
-            reason: `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
-            originalMessage: event.data,
-          });
-          return;
-        }
-      } catch (e) {
+      if (event.origin !== extensionOrigin) {
         onMessage({
           type: 'invalid',
-          reason: `Invalid extension URL for origin check: ${extension.url}`,
+          reason: `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
           originalMessage: event.data,
         });
         return;
@@ -224,13 +216,13 @@ function ExtensionIframe({
         dispatch({
           type: 'SET_EXT_MANIFEST',
           payload: {
-            extensionId: extension._id,
-            manifest: { import: data.import },
+            extensionId: extension.record._id,
+            manifest: data,
           },
         });
         onMessage({
           type: 'init',
-          manifest: { import: data.import },
+          manifest: data,
         });
       } else if (data && data.trickleAction === 'import') {
         onMessage({ type: 'import', action: data });
@@ -246,8 +238,8 @@ function ExtensionIframe({
     };
   }, [
     dispatch,
-    extension._id,
-    extension.url,
+    extensionOrigin,
+    extension.record._id,
     extension.state.iframeEl,
     onMessage,
   ]);
@@ -255,9 +247,9 @@ function ExtensionIframe({
   return (
     <iframe
       ref={iframeCallbackRef}
-      src={extension.url}
+      src={extension.record.url.url}
       style={{ width: '100%', height: '100%', border: 'none' }}
-      title={`Extension ${extension._id}`}
+      title={`Extension ${extension.record._id}`}
       onLoad={handleIframeOnLoad}
     />
   );

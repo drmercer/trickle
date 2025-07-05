@@ -1,20 +1,29 @@
 import React, { useState } from 'react';
-import { useConfiguredExtensionList } from '../../db/hooks/extensions';
+import { useRawInvalidExtensions } from '../../db/hooks/extensions';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
+import { useExtensionsState } from '../providers/ExtensionsProvider';
+import { validateExtensionUrl } from '../../fn/extensionfns';
 
 export function ManageExtensions() {
-  const extensions = useConfiguredExtensionList();
+  const runningExtensions = useExtensionsState();
+  const invalidExtensions = useRawInvalidExtensions();
+  const extensionsInstalled: boolean | undefined =
+    invalidExtensions &&
+    (invalidExtensions.length > 0 || runningExtensions.length > 0);
+
   const addExtension = useMutation(api.extensions.add);
   const removeExtension = useMutation(api.extensions.remove);
+
   const [newExtensionUrl, setNewExtensionUrl] = useState('');
 
   const handleAddExtension = async (event: React.FormEvent) => {
     event.preventDefault();
-    if (!newExtensionUrl.trim()) {
-      alert('Please enter a valid URL.');
+    const validation = validateExtensionUrl(newExtensionUrl);
+    if (!validation.valid) {
+      alert(`Invalid URL: ${validation.errorMessage}`);
       return;
     }
     try {
@@ -41,35 +50,53 @@ export function ManageExtensions() {
         />
         <Button type="submit">Add Extension</Button>
       </form>
-      <h3>Installed Extensions:</h3>
-      {extensions === undefined ? (
+      <h3>Running extensions:</h3>
+      {extensionsInstalled === undefined ? (
         <p>Loading extensions...</p>
-      ) : extensions.length === 0 ? (
+      ) : extensionsInstalled === false ? (
         <p>No extensions installed.</p>
       ) : (
-        <ul>
-          {extensions.map((ext) => (
-            <li key={ext._id} className="t-card">
-              <span>{ext.url}</span>
-              <Button
-                onClick={async () => {
-                  try {
-                    await removeExtension({ id: ext._id });
-                  } catch (error) {
-                    console.error('Failed to remove extension:', error);
-                    alert(
-                      `Error removing extension: ${
-                        error instanceof Error ? error.message : String(error)
-                      }`,
-                    );
-                  }
-                }}
-              >
-                Remove
-              </Button>
-            </li>
-          ))}
-        </ul>
+        <>
+          <ul>
+            {runningExtensions.map((ext) => (
+              <li key={ext.record._id} className="t-card">
+                <span>{ext.record.url.url}</span>
+                <Button
+                  onClick={async () => {
+                    try {
+                      await removeExtension({ id: ext.record._id });
+                    } catch (error) {
+                      console.error('Failed to remove extension:', error);
+                      alert(
+                        `Error removing extension: ${
+                          error instanceof Error ? error.message : String(error)
+                        }`,
+                      );
+                    }
+                  }}
+                >
+                  Remove
+                </Button>
+              </li>
+            ))}
+          </ul>
+          {invalidExtensions && invalidExtensions.length > 0 && (
+            <>
+              <h3>Invalid extensions</h3>
+              <ul>
+                {invalidExtensions.map((ext) => (
+                  <li key={ext._id} className="t-card">
+                    <span>{ext.url.unsafeUrl}</span>
+                    <Button onClick={() => removeExtension({ id: ext._id })}>
+                      Remove
+                    </Button>
+                    <div>{ext.url.errorMessage}</div>
+                  </li>
+                ))}
+              </ul>
+            </>
+          )}
+        </>
       )}
     </div>
   );

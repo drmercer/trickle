@@ -9,6 +9,7 @@ export type ValidatedExtensionUrl =
       valid: false;
       errorMessage: string;
       unsafeUrl: string;
+      url?: undefined;
     };
 
 const allowedProtocols = ['http:', 'https:', 'data:', 'chrome-extension:'];

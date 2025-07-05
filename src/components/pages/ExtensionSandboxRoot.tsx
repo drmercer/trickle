@@ -1,10 +1,13 @@
 import React, { useState, useEffect, useRef } from 'react';
+import { validateExtensionUrl } from '../../fn/extensionfns';
 
 export default function ExtensionSandboxRoot() {
   const [iframeUrl, setIframeUrl] = useState('');
   const [events, setEvents] = useState<Array<{ name: string; data: any }>>([]);
   const [iframeKey, setIframeKey] = useState(0);
   const iframeRef = useRef<HTMLIFrameElement>(null);
+
+  const validatedUrl = validateExtensionUrl(iframeUrl).url ?? '';
 
   const handleUrlChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setIframeUrl((event.target as HTMLInputElement).value);
@@ -50,7 +53,7 @@ export default function ExtensionSandboxRoot() {
           <iframe
             ref={iframeRef}
             key={iframeKey}
-            src={iframeUrl}
+            src={validatedUrl}
             style={{ width: '100%', height: '400px', border: '1px solid #ccc' }}
             title="Extension Sandbox"
           />

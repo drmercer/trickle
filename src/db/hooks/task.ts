@@ -36,68 +36,44 @@ export function useStableKeyGetter(): (tid: TaskId) => string {
   );
 }
 
-export function useTaskAdd(): (
-  params: NewTask,
+function useTaskMutation(): (
+  args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
   const tempIds = useRef<TaskId[]>([]);
-  const f = useMutation(api.task.add.addTask).withOptimisticUpdate(
-    (localStore, args: { t?: NewTask }) => {
-      const tempId = newTempTaskId();
-      tempIds.current.push(tempId);
-      const { t } = args;
-      if (!t) {
-        throw new Error('NewTask not provided!');
-      }
-      transformQueryIfLoaded(
-        localStore,
-        api.task.list.default,
-        {},
-        (data): [Task[], Project[]] => {
-          if (!data) {
-            return [[], []];
-          }
-          const [currentList, currentProjects] = data;
-          const tasks = [
-            ...currentList,
-            {
-              _id: tempId,
-              _creationTime: Date.now(),
-              ...fillNewTask(t),
-            },
-          ].sort(sortByDisplayOrder);
-          return [tasks, currentProjects];
-        },
-      );
-    },
-  );
-  return useWithWaitForAuth(
-    useWithSavingState(
-      useCallback(
-        async (t: NewTask, authParams?: TrickleAuthParams) => {
-          const realId = await f({ t, ...authParams });
-          // track the
-          const tempId = tempIds.current.shift();
-          if (tempId && realId) {
-            taskIdMap.set(realId, tempId);
-          } else {
-            console.warn('An ID is missing after adding a task', {
-              realId,
-              tempId,
-            });
-          }
-        },
-        [f, taskIdMap],
-      ),
-    ),
-  );
-}
-
-export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
   const mutation = useMutation(api.task.update.default).withOptimisticUpdate(
-    (localStore, args?: { updates?: TaskUpdate[] }) => {
-      const updates = args?.updates;
+    (
+      localStore,
+      args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
+    ): void => {
+      const { updates, newTasks } = args;
+      if (newTasks) {
+        for (const t of newTasks) {
+          const tempId = newTempTaskId();
+          tempIds.current.push(tempId);
+          transformQueryIfLoaded(
+            localStore,
+            api.task.list.default,
+            {},
+            (data): [Task[], Project[]] => {
+              if (!data) {
+                return [[], []];
+              }
+              const [currentList, currentProjects] = data;
+              const tasks = [
+                ...currentList,
+                {
+                  _id: tempId,
+                  _creationTime: Date.now(),
+                  ...fillNewTask(t),
+                },
+              ].sort(sortByDisplayOrder);
+              return [tasks, currentProjects];
+            },
+          );
+        }
+      }
       if (updates && updates.length) {
         transformQueryIfLoaded(
           localStore,
@@ -115,22 +91,60 @@ export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
     },
   );
   const open: Task[] | undefined = useTaskList()?.[0];
+
   return useWithWaitForAuth(
     useWithSavingState(
       useCallback(
-        (updates: TaskUpdate[]) => {
+        async (
+          args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
+          authParams?: TrickleAuthParams,
+        ) => {
+          const { updates, newTasks } = args;
           const dueUpdates = getMutationTriggeredUpdates(
             open ?? [],
-            updates,
+            updates ?? [],
             Date.now(),
           );
-          const fullUpdates = updates.concat(dueUpdates);
-          return mutation({ updates: fullUpdates });
+          const fullUpdates = (updates ?? []).concat(dueUpdates);
+          const newIds = await mutation({
+            updates: fullUpdates,
+            newTasks,
+            ...authParams,
+          });
+
+          // track the
+          const tempId = tempIds.current.shift();
+          if (tempId && newIds) {
+            const realId = (newIds as any)?.[0];
+            taskIdMap.set(realId, tempId);
+          } else if (tempId || newIds) {
+            console.warn('An ID is missing after adding a task', {
+              realId: newIds,
+              tempId,
+            });
+          }
         },
-        [mutation, open],
+        [mutation, open, taskIdMap],
       ),
     ),
   );
+}
+
+export function useTaskAdd(): (
+  params: NewTask,
+  authParams?: TrickleAuthParams,
+) => Promise<unknown> {
+  const mutate = useTaskMutation();
+  return useCallback(
+    (t: NewTask, authParams?: TrickleAuthParams) =>
+      mutate({ newTasks: [t] }, authParams),
+    [mutate],
+  );
+}
+
+export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {
+  const mutate = useTaskMutation();
+  return useCallback((updates) => mutate({ updates }), [mutate]);
 }
 
 export function useTaskUpdate(): (update: TaskUpdate) => Promise<unknown> {

@@ -1,15 +1,20 @@
-import type { TaskUpdate } from '../../src/types/task';
+import { v } from 'convex/values';
+import {
+  fillNewTask,
+  type NewTask,
+  type TaskUpdate,
+} from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 
-type P = { updates?: TaskUpdate[] };
+type P = { updates?: TaskUpdate[]; newTasks?: NewTask[] };
 
 export default mutation(
-  withAuth<void, MutationCtx, P>(
-    async ({ db, user, connection }, { updates }) => {
-      if (!updates) {
+  withAuth<any, MutationCtx, P>(
+    async ({ db, user, connection }, { updates, newTasks }) => {
+      if (!updates && !newTasks) {
         throw new ConvexError('Invalid args');
       }
       const ownerId = connection?.ownerId ?? user?._id;
@@ -17,30 +22,51 @@ export default mutation(
         throw new ConvexError('Not authenticated');
       }
 
-      // Note: any due updates should be computed before calling this mutation
-
-      for (const { _id, ...update } of updates) {
-        const orig = await db.get(_id);
-        if (!orig || orig.ownerId !== ownerId) {
-          throw new ConvexError('Task not found ' + _id);
-        }
-        const updated: Doc<'tasks'> = {
-          ...orig,
-          // TODO(someday) prevent arbitrary properties from being included here
-          ...update,
-        };
-        await db.replace(_id, updated);
-
-        // Write to the history log if the task was just completed
-        if (!orig.complete && updated.complete) {
+      const newIds: Doc<'tasks'>['_id'][] = [];
+      if (newTasks) {
+        for (const newTask of newTasks) {
+          const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
+            ...fillNewTask(newTask),
+            ownerId,
+          };
+          const newId = await db.insert('tasks', message);
+          newIds.push(newId);
+          // Write to the history log
           await db.insert('activities', {
-            type: 'task_completed',
+            type: 'task_added',
             timestamp: Date.now(),
             ownerId,
-            taskId: _id,
+            taskId: newId,
           });
         }
       }
+
+      // Note: any due updates should be computed before calling this mutation
+      if (updates) {
+        for (const { _id, ...update } of updates) {
+          const orig = await db.get(_id);
+          if (!orig || orig.ownerId !== ownerId) {
+            throw new ConvexError('Task not found ' + _id);
+          }
+          const updated: Doc<'tasks'> = {
+            ...orig,
+            // TODO(someday) prevent arbitrary properties from being included here
+            ...update,
+          };
+          await db.replace(_id, updated);
+
+          // Write to the history log if the task was just completed
+          if (!orig.complete && updated.complete) {
+            await db.insert('activities', {
+              type: 'task_completed',
+              timestamp: Date.now(),
+              ownerId,
+              taskId: _id,
+            });
+          }
+        }
+      }
+      return newIds;
     },
   ),
 );

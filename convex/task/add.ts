@@ -1,3 +1,5 @@
+// This mutation is no longer used by the frontend, which now uses the `update`
+// mutation with the `newTasks` property.
 import { mutation } from '../_generated/server';
 import { v } from 'convex/values';
 import { getAuthOwnerIdOrThrow } from '../util/auth';

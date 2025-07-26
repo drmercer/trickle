@@ -2,6 +2,7 @@ import { v } from 'convex/values';
 import {
   fillNewTask,
   type NewTask,
+  type NewTaskWithTempId,
   type TaskUpdate,
 } from '../../src/types/task';
 import { withAuth } from '../util/auth';
@@ -9,7 +10,7 @@ import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 
-type P = { updates?: TaskUpdate[]; newTasks?: NewTask[] };
+type P = { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[] };
 
 export default mutation(
   withAuth<any, MutationCtx, P>(
@@ -22,15 +23,16 @@ export default mutation(
         throw new ConvexError('Not authenticated');
       }
 
-      const newIds: Doc<'tasks'>['_id'][] = [];
+      const newIds: { newId: Doc<'tasks'>['_id']; tempId: string }[] = [];
       if (newTasks) {
         for (const newTask of newTasks) {
+          const { tempId, ...rest } = newTask;
           const message: Omit<Doc<'tasks'>, '_id' | '_creationTime'> = {
-            ...fillNewTask(newTask),
+            ...fillNewTask(rest),
             ownerId,
           };
           const newId = await db.insert('tasks', message);
-          newIds.push(newId);
+          newIds.push({ newId, tempId });
           // Write to the history log
           await db.insert('activities', {
             type: 'task_added',

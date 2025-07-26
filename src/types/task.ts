@@ -63,6 +63,8 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
+export type NewTaskWithTempId = NewTask & { tempId: TaskId };
+
 // Used in optimistic updates and in tests
 // On the Convex side of things, use deflateNewTask() instead
 // TODO: make all nullable fields optional instead of nullable

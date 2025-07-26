@@ -2,6 +2,7 @@ import {
   applyUpdates,
   fillNewTask,
   type NewTask,
+  type NewTaskWithTempId,
   newTempTaskId,
   sortByDisplayOrder,
   type Task,
@@ -41,17 +42,14 @@ function useTaskMutation(): (
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
-  const tempIds = useRef<TaskId[]>([]);
   const mutation = useMutation(api.task.update.default).withOptimisticUpdate(
     (
       localStore,
-      args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
+      args: { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[] },
     ): void => {
       const { updates, newTasks } = args;
       if (newTasks) {
         for (const t of newTasks) {
-          const tempId = newTempTaskId();
-          tempIds.current.push(tempId);
           transformQueryIfLoaded(
             localStore,
             api.task.list.default,
@@ -61,12 +59,13 @@ function useTaskMutation(): (
                 return [[], []];
               }
               const [currentList, currentProjects] = data;
+              const { tempId, ...rest } = t;
               const tasks = [
                 ...currentList,
                 {
                   _id: tempId,
                   _creationTime: Date.now(),
-                  ...fillNewTask(t),
+                  ...fillNewTask(rest),
                 },
               ].sort(sortByDisplayOrder);
               return [tasks, currentProjects];
@@ -106,22 +105,23 @@ function useTaskMutation(): (
             Date.now(),
           );
           const fullUpdates = (updates ?? []).concat(dueUpdates);
-          const newIds = await mutation({
+
+          const newTasksWithTempId = newTasks?.map((t) => ({
+            ...t,
+            tempId: newTempTaskId(),
+          }));
+
+          const result = await mutation({
             updates: fullUpdates,
-            newTasks,
+            newTasks: newTasksWithTempId,
             ...authParams,
           });
 
           // track the
-          const tempId = tempIds.current.shift();
-          if (tempId && newIds) {
-            const realId = (newIds as any)?.[0];
-            taskIdMap.set(realId, tempId);
-          } else if (tempId || newIds) {
-            console.warn('An ID is missing after adding a task', {
-              realId: newIds,
-              tempId,
-            });
+          if (result) {
+            for (const { newId, tempId } of result) {
+              taskIdMap.set(newId, tempId);
+            }
           }
         },
         [mutation, open, taskIdMap],

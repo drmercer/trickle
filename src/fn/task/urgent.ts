@@ -46,7 +46,10 @@ export function getDueAutomaticUpdates(
   currentTime: number,
 ): TaskUpdate[] {
   // add other automatic updates here if needed
-  return getSafeUpdates(open, (open) => getDueUrgentUpdates(open, currentTime));
+  return getSafeUpdates(open, (open) => ({
+    updates: getDueUrgentUpdates(open, currentTime),
+    additions: [],
+  })).updates;
 }
 
 /**

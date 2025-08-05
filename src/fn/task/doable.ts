@@ -10,9 +10,10 @@ export function getMutationTriggeredUpdates(
   updates: TaskUpdate[],
   currentTime: number,
 ): TaskUpdate[] {
-  return getSafeUpdates(open, (open) =>
-    _getMutationTriggeredUpdates(open, updates, currentTime),
-  );
+  return getSafeUpdates(open, (open) => ({
+    updates: _getMutationTriggeredUpdates(open, updates, currentTime),
+    additions: [],
+  })).updates;
 }
 
 function _getMutationTriggeredUpdates(

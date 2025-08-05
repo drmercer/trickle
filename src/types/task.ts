@@ -83,6 +83,16 @@ export function fillNewTask(
 
 export type TaskUpdate = Partial<Task> & Pick<Task, '_id'>;
 
+export interface TaskUpdatesAndAdditions {
+  updates: TaskUpdate[];
+  additions: NewTask[];
+}
+
+export interface TaskUpdatesAndAdditionsWithIds
+  extends TaskUpdatesAndAdditions {
+  additions: NewTaskWithTempId[];
+}
+
 export function sortByDisplayOrder(a: Task, b: Task) {
   if (!isPlanned(b)) {
     if (!isPlanned(a)) {
@@ -107,6 +117,21 @@ export function applyUpdates(
   return applyUpdatesWithoutSorting(currentList, updates).sort(
     sortByDisplayOrder,
   );
+}
+
+// Used in optimistic updates and in tests
+export function applyUpdatesAndAdditions(
+  currentList: Task[],
+  changes: TaskUpdatesAndAdditionsWithIds,
+): Task[] {
+  const { updates, additions } = changes;
+  const updatedList = applyUpdatesWithoutSorting(currentList, updates);
+  const newTasks: Task[] = additions.map((a) => ({
+    ...fillNewTask(a),
+    _id: a.tempId,
+    _creationTime: Date.now(),
+  }));
+  return updatedList.concat(newTasks).sort(sortByDisplayOrder);
 }
 
 /**

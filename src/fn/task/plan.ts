@@ -13,9 +13,10 @@ import { getSafeUpdates } from './updates';
  * TODO make this fail if any moveToTop task is not in open (or getSafeUpdates will definitely throw)
  */
 export function moveTasksToTop(open: Task[], moveToTop: Task[]): TaskUpdate[] {
-  return getSafeUpdates(open, (open) =>
-    _moveTasksToTop(open.filter(isPlanned), moveToTop),
-  );
+  return getSafeUpdates(open, (open) => ({
+    updates: _moveTasksToTop(open.filter(isPlanned), moveToTop),
+    additions: [],
+  })).updates;
 }
 
 function _moveTasksToTop(plan: PlannedTask[], moveToTop: Task[]): TaskUpdate[] {

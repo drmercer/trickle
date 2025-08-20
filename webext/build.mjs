@@ -2,7 +2,7 @@
 // #!/bin/bash
 // set -e
 // cd "$(dirname "$0")"
-// yarn run webext:build
+// npm run webext:build
 // mkdir -p ../public/experimental
 // zip ../public/experimental/tricklewebext.zip manifest.json src/*.js src/*.html
 
@@ -86,7 +86,7 @@ async function bundleWebextZip(outputFilePath) {
   }
 }
 
-await execShellCommand('yarn', ['run', 'webext:build']);
+await execShellCommand('npm', ['run', 'webext:build']);
 await replaceTrickleOrigin('https://trickle.danmercer.net');
 await mkdir('public/experimental', { recursive: true });
 await bundleWebextZip('public/experimental/tricklewebext.zip');

@@ -26,4 +26,4 @@ Styles are provided by [`techstyle.css`](https://techstyle.danmercer.net). See [
 
 ## Development
 
-Run `yarn dev` to run the Astro dev server locally.
+Run `npm run dev` to run the Astro dev server locally.

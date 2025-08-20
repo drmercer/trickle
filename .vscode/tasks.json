@@ -1,14 +1,14 @@
 {
-  // Defines a VSCode task to run `yarn typecheck`
+  // Defines a VSCode task to run `npm run typecheck`
   "version": "2.0.0",
   "tasks": [
     {
       "label": "Run TypeScript Typecheck",
-      "type": "shell",
-      "command": "yarn typecheck",
+      "type": "npm",
+      "script": "typecheck",
       "group": "build",
       "problemMatcher": ["$tsc"],
-      "detail": "Runs the TypeScript type checker using Yarn."
+      "detail": "Runs the TypeScript type checker using NPM."
     },
     {
       "type": "npm",

@@ -1,9 +1,9 @@
-import { type ReactElement, useEffect, useRef } from 'react';
+import { type ReactNode, useEffect, useRef } from 'react';
 import { AlertsProvider } from '../providers/AlertsProvider';
 
 export interface BareModalProps {
   open: boolean;
-  children?: ReactElement | ReactElement[];
+  children?: ReactNode;
   /** Fired when the user clicks outside the modal or presses 'Esc' */
   onEscape?: () => void;
 }

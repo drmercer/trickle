@@ -69,7 +69,7 @@ export function AppBar({}: AppBarProps) {
           </details>
         </Modal>
         <Modal open={showHistory} onEscape={() => setShowHistory(false)}>
-          <HistoryPage />
+          {showHistory && <HistoryPage />}
         </Modal>
         <Modal open={showAccount} onEscape={() => setShowAccount(false)}>
           <UserPage />

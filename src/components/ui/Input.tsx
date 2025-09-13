@@ -15,6 +15,8 @@ export interface InputProps {
   enterKeyHint?: InputHTMLAttributes<HTMLInputElement>['enterKeyHint'];
   filled?: boolean;
   placeholder?: string;
+  type?: string;
+  required?: boolean;
 }
 
 export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
@@ -36,6 +38,8 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
       name={disableAutofill ? 'notaspecialfieldplsignoreme' : undefined}
       autoComplete={disableAutofill ? 'off' : undefined}
       enterKeyHint={enterKeyHint}
+      type={props.type}
+      required={props.required}
       onInput={(e) => onInput?.((e.target as HTMLInputElement).value)}
       onKeyDown={onKeyDown}
       placeholder={props.placeholder}

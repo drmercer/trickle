@@ -17,7 +17,7 @@ Sent when your extension page loads. This message registers your extension and i
 An `ExtensionManifest` object with the following properties:
 
 *   `title` (optional, string): The name of your extension.
-*   `import` (optional, string): The URL that Trickle should open when a user wants to import tasks from your extension.
+*   `import` (optional, string): A human-readable label for a menu item. If present, this label will be shown in the "import" menu in Trickle. When the user clicks this menu item, the extension's iframe will be opened, allowing the extension to fire the `"trickleAction": "import"` action.
 *   `events` (optional, object): An object specifying which events your extension wants to subscribe to.
     *   `headTask` (boolean): Set to `true` if you want to receive updates when the user's active task changes.
 
@@ -27,7 +27,7 @@ An `ExtensionManifest` object with the following properties:
 {
   "trickleAction": "init",
   "title": "My Awesome Extension",
-  "import": "/import-page",
+  "import": "Import from my awesome extension",
   "events": {
     "headTask": true
   }
@@ -80,9 +80,8 @@ An object containing the `newHeadTask` property, which is the new active `Task` 
   "newHeadTask": {
     "_id": "task_12345",
     "text": "The current task the user is focused on",
-    "projectId": "project_67890",
     "creationTime": 1678886400000,
-    "sortOrder": 0
+    "displayOrder": 0
   }
 }
 ```

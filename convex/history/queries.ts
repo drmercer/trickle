@@ -19,24 +19,27 @@ export const getRecentActivities = query({
       .filter((q) => q.gte(q.field('timestamp'), oneDayAgo))
       .order('asc')
       .collect();
-    const activitiesWithTasks: (null | ActivityWithTask)[] =
-      await Promise.all<null | ActivityWithTask>(
-        activities.map(async (activity): Promise<null | ActivityWithTask> => {
-          const task = await ctx.db.get(activity.taskId);
-          // Validate that the task exists and is owned by owner
-          if (!task || task.ownerId !== ownerId) {
-            console.error(
-              `Activity ${activity._id} references missing or unauthorized task ${activity.taskId}`,
-            );
-            return null;
-          } else {
-            return {
-              ...activity,
-              task,
-            };
-          }
-        }),
-      );
-    return activitiesWithTasks.filter((item) => item !== null);
+    const activitiesWithTasks: (ActivityEntry | ActivityWithTask | null)[] = [];
+    for (const activity of activities) {
+      if (!activity.taskId) {
+        activitiesWithTasks.push(activity);
+        continue;
+      }
+      const task = await ctx.db.get(activity.taskId);
+      if (!task || task.ownerId !== ownerId) {
+        console.error(
+          `Activity ${activity._id} references missing or unauthorized task ${activity.taskId}`,
+        );
+        activitiesWithTasks.push(null);
+      } else {
+        activitiesWithTasks.push({
+          ...activity,
+          task,
+        });
+      }
+    }
+    return activitiesWithTasks.filter(
+      (item): item is ActivityEntry | ActivityWithTask => item !== null,
+    );
   },
 });

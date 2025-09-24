@@ -86,7 +86,7 @@ async function bundleWebextZip(outputFilePath) {
   }
 }
 
-await execShellCommand('npm', ['run', 'webext:build']);
+await execShellCommand('pnpm', ['run', 'webext:build']);
 await replaceTrickleOrigin('https://trickle.danmercer.net');
 await mkdir('public/experimental', { recursive: true });
 await bundleWebextZip('public/experimental/tricklewebext.zip');

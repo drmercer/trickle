@@ -8,7 +8,7 @@ You [can download the latest build here](https://trickle.danmercer.net/experimen
 
 ## Development
 
-Run `npm run webext:dev` to start TS in watch mode. Then install the `webext/` directory in your Chromium-based browser as an unpacked extension.
+Run `pnpm run webext:dev` to start TS in watch mode. Then install the `webext/` directory in your Chromium-based browser as an unpacked extension.
 
 ## Implementation
 

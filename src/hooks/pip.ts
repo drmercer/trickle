@@ -122,8 +122,8 @@ export function usePipMode(
     // initialize styles
     const style = getComputedStyle(canvas);
     data.style = {
-      bg: style.getPropertyValue('--color-bg-2'),
-      text: style.getPropertyValue('--color-text'),
+      bg: style.getPropertyValue('--t-color-bg'),
+      text: style.getPropertyValue('--t-color-fg'),
     };
     ctx.font = `${FontSize}px ${style.getPropertyValue('font-family')}`;
     ctx.textAlign = 'center';

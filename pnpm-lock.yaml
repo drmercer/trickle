@@ -23,6 +23,9 @@ importers:
       '@dnd-kit/sortable':
         specifier: ^7.0.1
         version: 7.0.2(@dnd-kit/core@6.3.1(react-dom@17.0.2(react@17.0.2))(react@17.0.2))(react@17.0.2)
+      '@dnd-kit/utilities':
+        specifier: ^3.2.2
+        version: 3.2.2(react@17.0.2)
       '@formkit/auto-animate':
         specifier: ^0.8.0
         version: 0.8.4

@@ -35,6 +35,7 @@
     "@auth0/auth0-react": "^2.0.1",
     "@dnd-kit/core": "^6.0.5",
     "@dnd-kit/sortable": "^7.0.1",
+    "@dnd-kit/utilities": "^3.2.2",
     "@formkit/auto-animate": "^0.8.0",
     "@reach/alert": "^0.18.0",
     "archiver": "^7.0.1",

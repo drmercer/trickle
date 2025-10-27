@@ -1,7 +1,6 @@
-import { v } from 'convex/values';
 import {
   fillNewTask,
-  type NewTask,
+  type TaskId,
   type NewTaskWithTempId,
   type TaskUpdate,
 } from '../../src/types/task';
@@ -10,11 +9,11 @@ import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 
-type P = { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[] };
+type P = { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[], newHeadTaskId?: TaskId };
 
 export default mutation(
   withAuth<any, MutationCtx, P>(
-    async ({ db, user, connection }, { updates, newTasks }) => {
+    async ({ db, user, connection }, { updates, newTasks, newHeadTaskId }) => {
       if (!updates && !newTasks) {
         throw new ConvexError('Invalid args');
       }
@@ -43,7 +42,7 @@ export default mutation(
         }
       }
 
-      // Note: any due updates should be computed before calling this mutation
+      // Note: any "due automatic updates" should be computed client-side before calling this mutation
       if (updates) {
         for (const { _id, ...update } of updates) {
           const orig = await db.get(_id);
@@ -67,6 +66,14 @@ export default mutation(
             });
           }
         }
+      }
+      if (newHeadTaskId) {
+        await db.insert('activities', {
+          type: 'headTaskChanged',
+          timestamp: Date.now(),
+          ownerId,
+          taskId: newHeadTaskId,
+        });
       }
       return newIds;
     },

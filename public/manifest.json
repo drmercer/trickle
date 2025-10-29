@@ -3,7 +3,7 @@
   "short_name": "Trickle",
   "icons": [
     {
-      "src": "https://danmercer.net/api/favicon?bg=09819f&text=fff",
+      "src": "/favicon.svg",
       "sizes": "any",
       "type": "image/svg+xml"
     }

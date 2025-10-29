@@ -10,6 +10,10 @@ Features:
 * An "activity log" showing your recent task activity (completed tasks, new tasks added, etc.)
 * An extension system, powered by iframes. ✨
 
+## Setting up
+
+See [`setup.md`](./docs/setup.md).
+
 ## The codebase
 
 This is an Astro app with Preact islands for the app pages. The main app's route is at [`/app`](./src/pages/app/index.astro).

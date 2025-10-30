@@ -9,7 +9,11 @@ import { type MutationCtx, mutation } from '../_generated/server';
 import { ConvexError } from 'convex/values';
 import type { Doc } from '../_generated/dataModel';
 
-type P = { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[], newHeadTaskId?: TaskId };
+type P = {
+  updates?: TaskUpdate[];
+  newTasks?: NewTaskWithTempId[];
+  newHeadTaskId?: TaskId;
+};
 
 export default mutation(
   withAuth<any, MutationCtx, P>(

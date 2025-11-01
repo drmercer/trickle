@@ -104,20 +104,21 @@ function useTaskMutation(): (
             updates ?? [],
             Date.now(),
           );
-          const fullUpdates = (updates ?? []).concat(dueUpdates);
+          const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
 
-          const newTasksWithTempId = newTasks?.map((t) => ({
+          const fullAdditions = (newTasks?.map((t) => ({
             ...t,
             tempId: newTempTaskId(),
-          }));
+          })) ?? []).concat(dueUpdates.additions);
 
           const result = await mutation({
             updates: fullUpdates,
-            newTasks: newTasksWithTempId,
+            newTasks: fullAdditions,
+            newHeadTaskId: dueUpdates.newHeadTaskId,
             ...authParams,
           });
 
-          // track the
+          // track the real IDs for the temp IDs that were used
           if (result) {
             for (const { newId, tempId } of result) {
               taskIdMap.set(newId, tempId);

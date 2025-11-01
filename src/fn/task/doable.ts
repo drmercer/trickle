@@ -1,26 +1,27 @@
 import type { ProjectId } from '../../types/project';
-import { type Task, type TaskUpdate, applyUpdates } from '../../types/task';
+import { type Task, type TaskId, type TaskUpdate, type TaskUpdatesAndAdditionsWithIds, applyUpdates } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
 import { byIdFn, byProjectFn } from './store';
 import { getSafeUpdates } from './updates';
 
+interface MutationTriggeredUpdates extends TaskUpdatesAndAdditionsWithIds {
+  newHeadTaskId: TaskId | undefined
+}
+
 export function getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
-): TaskUpdate[] {
-  return getSafeUpdates(open, (open) => ({
-    updates: _getMutationTriggeredUpdates(open, updates, currentTime),
-    additions: [],
-  })).updates;
+): MutationTriggeredUpdates {
+  return getSafeUpdates(open, (open) => _getMutationTriggeredUpdates(open, updates, currentTime));
 }
 
 function _getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
-): TaskUpdate[] {
+): MutationTriggeredUpdates {
   const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
   const updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
   const byProjectAfter = byProjectFn(updatedOpen);
@@ -31,7 +32,12 @@ function _getMutationTriggeredUpdates(
     byProjectAfter,
     currentTime,
   );
-  return dueUpdates;
+  const headTaskId = activeAfter.at(-1)?._id;
+  return {
+    updates: dueUpdates,
+    additions: [],
+    newHeadTaskId: activeBefore.at(-1)?._id !== headTaskId ? headTaskId : undefined,
+  };
 }
 
 /**

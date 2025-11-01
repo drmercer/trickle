@@ -80,7 +80,7 @@ export function FocusPage() {
   }, [headTask, extensions, setSelectedProject]);
 
   return (
-    <div>
+    <div className="t-fullheight">
       <AppBar />
       <main ref={mainRef}>
         {headTask && (

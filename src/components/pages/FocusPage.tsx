@@ -40,6 +40,7 @@ export function FocusPage() {
 
   // whenever head task changes, emit a postMessage.
   const sentMessages = useRef<Record<Id<'extensions'>, TaskId>>({});
+  const sentMessageToWebext = useRef<TaskId | null>(null);
   useEffect(() => {
     if (headTask) {
       if (isTempTaskId(headTask._id)) {
@@ -64,17 +65,19 @@ export function FocusPage() {
           );
         }
       });
-      // old webext message. TODO delete this
-      window.postMessage({
-        type: '_CurrentTask',
-        task: headTask,
-      });
+      if (sentMessageToWebext.current !== headTask._id) {
+        sentMessageToWebext.current = headTask._id;
+        // old webext message. TODO delete this
+        window.postMessage({
+          type: '_CurrentTask',
+          task: headTask,
+        });
+      }
     } else {
       // automatically go to "Plan my day" if no head task is set
       setSelectedProject(null);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [headTask?._id]);
+  }, [headTask, extensions, setSelectedProject]);
 
   return (
     <div>

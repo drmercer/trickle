@@ -73,7 +73,7 @@ export default mutation(
       }
       if (newHeadTaskId) {
         await db.insert('activities', {
-          type: 'headTaskChanged',
+          type: 'new_head_task',
           timestamp: Date.now(),
           ownerId,
           taskId: newHeadTaskId,

@@ -7,6 +7,7 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import type { Doc } from '../../../convex/_generated/dataModel';
 import type { ActivityEntry } from '../../types/activityentry';
+
 type ActivityWithTask = ActivityEntry & { task: Doc<'tasks'> };
 
 function DistractionForm({ onClose }: { onClose: () => void }) {
@@ -99,18 +100,16 @@ export function HistoryPage() {
               <ul>
                 {items.map((item: ActivityEntry | ActivityWithTask) => {
                   let eventText = '';
+                  const taskText =
+                    'task' in item && item.task?.text
+                      ? item.task.text
+                      : '(unknown task)';
                   if (item.type === 'task_completed') {
-                    eventText = `✅ Completed: ${
-                      'task' in item && item.task?.text
-                        ? item.task.text
-                        : '(unknown task)'
-                    }`;
+                    eventText = `✅ Completed: ${taskText}`;
                   } else if (item.type === 'task_added') {
-                    eventText = `🆕 Added: ${
-                      'task' in item && item.task?.text
-                        ? item.task.text
-                        : '(unknown task)'
-                    }`;
+                    eventText = `🆕 Added: ${taskText}`;
+                  } else if (item.type === 'new_head_task') {
+                    eventText = `👀 Switched to: ${taskText}`;
                   } else if (item.type === 'distraction' && item.description) {
                     const durationInMinutes = Math.round(
                       (item.duration ?? 0) / 60000,

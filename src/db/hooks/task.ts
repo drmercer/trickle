@@ -106,10 +106,12 @@ function useTaskMutation(): (
           );
           const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
 
-          const fullAdditions = (newTasks?.map((t) => ({
-            ...t,
-            tempId: newTempTaskId(),
-          })) ?? []).concat(dueUpdates.additions);
+          const fullAdditions = (
+            newTasks?.map((t) => ({
+              ...t,
+              tempId: newTempTaskId(),
+            })) ?? []
+          ).concat(dueUpdates.additions);
 
           const result = await mutation({
             updates: fullUpdates,

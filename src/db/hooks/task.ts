@@ -3,10 +3,10 @@ import {
   fillNewTask,
   type NewTask,
   type NewTaskWithTempId,
-  newTempTaskId,
+  newTempTaskIdDEPRECATED,
   sortByDisplayOrder,
   type Task,
-  type TaskId,
+  type UnsafeTaskId,
   type TaskUpdate,
 } from '../../types/task';
 import { createContext, useCallback, useContext, useRef } from 'react';
@@ -21,13 +21,13 @@ import { useWithWaitForAuth } from './waitforauth';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
-const TaskIdMapContext = createContext(new Map<TaskId, TaskId>());
+const TaskIdMapContext = createContext(new Map<UnsafeTaskId, UnsafeTaskId>());
 
 export function useTaskList(): [Task[], Project[]] | null | undefined {
   return useQuery(api.task.list.default, {});
 }
 
-export function useStableKeyGetter(): (tid: TaskId) => string {
+export function useStableKeyGetter(): (tid: UnsafeTaskId) => string {
   const taskIdMap = useContext(TaskIdMapContext);
   return useCallback(
     (tid) => {
@@ -109,7 +109,7 @@ export function useTaskMutation(): (
           const fullAdditions = (
             newTasks?.map((t) => ({
               ...t,
-              tempId: newTempTaskId(),
+              tempId: newTempTaskIdDEPRECATED(),
             })) ?? []
           ).concat(dueUpdates.additions);
 

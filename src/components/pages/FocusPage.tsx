@@ -12,7 +12,7 @@ import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
 import { useEffect, useRef } from 'react';
 import { useExtensionsState } from '../providers/ExtensionsProvider';
-import { isTempTaskId, type TaskId } from '../../types/task';
+import { isTempTaskIdDEPRECATED, type UnsafeTaskId } from '../../types/task';
 import type { Id } from '../../types/convexid';
 
 export function FocusPage() {
@@ -39,11 +39,11 @@ export function FocusPage() {
   const extensions = useExtensionsState();
 
   // whenever head task changes, emit a postMessage.
-  const sentMessages = useRef<Record<Id<'extensions'>, TaskId>>({});
-  const sentMessageToWebext = useRef<TaskId | null>(null);
+  const sentMessages = useRef<Record<Id<'extensions'>, UnsafeTaskId>>({});
+  const sentMessageToWebext = useRef<UnsafeTaskId | null>(null);
   useEffect(() => {
     if (headTask) {
-      if (isTempTaskId(headTask._id)) {
+      if (isTempTaskIdDEPRECATED(headTask._id)) {
         // if the head task is a temp task, we don't want to send it to extensions
         return;
       }

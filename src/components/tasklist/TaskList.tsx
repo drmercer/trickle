@@ -1,5 +1,5 @@
 import { useStableKeyGetter, useTaskUpdates } from '../../db/hooks/task';
-import type { TaskId } from '../../types/task';
+import type { UnsafeTaskId } from '../../types/task';
 import {
   DndContext,
   closestCenter,
@@ -66,7 +66,7 @@ export function TaskList({ newTaskPlaceholderData }: TaskListProps) {
       if (!activeTask) {
         throw new Error(`Failed to find list item with ID '${active.id}'`);
       }
-      const updates = moveTaskToIdx<TaskId | NewTaskPlaceholderId>(
+      const updates = moveTaskToIdx<UnsafeTaskId | NewTaskPlaceholderId>(
         tasksAndPlaceholder,
         activeTask,
         overTaskIndex,

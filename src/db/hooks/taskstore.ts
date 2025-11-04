@@ -1,7 +1,7 @@
 import { useContext } from 'react';
 import { TaskStoreContext } from '../../context/taskstore';
 import { activeTaskAncestryForStore } from '../../fn/task/active';
-import type { Task, TaskId, TasksStore } from '../../types/task';
+import type { Task, UnsafeTaskId, TasksStore } from '../../types/task';
 import type { Project, ProjectId } from '../../types/project';
 
 export function useTaskStore(): TasksStore {
@@ -25,12 +25,12 @@ export function useTasksByProject(
   return byProject.get(projectId || null) ?? [];
 }
 
-export function useTaskById(taskId: TaskId): Task;
+export function useTaskById(taskId: UnsafeTaskId): Task;
 export function useTaskById(
-  taskId: TaskId | null | undefined,
+  taskId: UnsafeTaskId | null | undefined,
 ): Task | undefined;
 export function useTaskById(
-  taskId: TaskId | null | undefined,
+  taskId: UnsafeTaskId | null | undefined,
 ): Task | undefined {
   const { byId } = useTaskStore();
   if (!taskId) {
@@ -47,7 +47,7 @@ export function useHeadTask() {
   return activeTaskAncestryForStore(useTaskStore());
 }
 
-export function useActiveTasks(): Set<TaskId> {
+export function useActiveTasks(): Set<UnsafeTaskId> {
   const { ancestry } = useHeadTask();
   return new Set(ancestry.map((t) => t._id));
 }

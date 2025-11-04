@@ -5,8 +5,8 @@ import { type Id, tempId, isTempId as isTempConvexId } from '../types/convexid';
 
 export type ProjectId = Id<'projects'>;
 
-export function randomTaskId(): ProjectId {
-  return tempId('projects');
+export function newTempProjectId(): ProjectId {
+  return tempId('projects') as ProjectId;
 }
 
 export function isTempId(id: ProjectId) {

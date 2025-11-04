@@ -1,6 +1,6 @@
 import {
   fillNewTask,
-  type TaskId,
+  type UnsafeTaskId,
   type NewTaskWithTempId,
   type TaskUpdate,
 } from '../../src/types/task';
@@ -12,7 +12,7 @@ import type { Doc } from '../_generated/dataModel';
 type P = {
   updates?: TaskUpdate[];
   newTasks?: NewTaskWithTempId[];
-  newHeadTaskId?: TaskId; // might be a temp ID
+  newHeadTaskId?: UnsafeTaskId; // might be a temp ID
 };
 
 export default mutation(
@@ -73,7 +73,9 @@ export default mutation(
       }
       if (newHeadTaskId) {
         // if newHeadTaskId was a tempId, map it to its real ID
-        const realNewHeadTaskId = newIds.find(({ tempId }) => tempId == newHeadTaskId)?.newId ?? newHeadTaskId;
+        const realNewHeadTaskId =
+          newIds.find(({ tempId }) => tempId == newHeadTaskId)?.newId ??
+          newHeadTaskId;
         await db.insert('activities', {
           type: 'new_head_task',
           timestamp: Date.now(),

@@ -2,13 +2,15 @@ import type { Id, TableNames } from '../../convex/_generated/dataModel';
 
 export type { Id };
 
-export function tempId<T extends TableNames>(t: T): Id<T> {
-  return `${Math.random().toString(36)}_${t}_temp` as Id<T>;
+export type TempId<T extends TableNames> = `${string}_${T}_temp`;
+
+export function tempId<T extends TableNames>(t: T): TempId<T> {
+  return `${Math.random().toString(36)}_${t}_temp` as TempId<T>;
 }
 
 export function isTempId<T extends TableNames>(
   t: T,
   id: Id<T> | string,
-): boolean {
+): id is TempId<T> {
   return id.endsWith(`_${t}_temp`);
 }

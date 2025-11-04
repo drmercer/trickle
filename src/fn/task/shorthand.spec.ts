@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { Project } from '../../types/project';
+import { newTempProjectId, type Project } from '../../types/project';
 import { parseUserDate } from '../../utils/userdate';
 import {
   OptionKind,
@@ -61,7 +61,7 @@ describe('parseUserText', () => {
   it('should parse text with project', () => {
     const projects: Project[] = [
       {
-        id: tempId('projects'),
+        id: newTempProjectId(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -97,7 +97,7 @@ describe('parseUserText', () => {
   it('should parse text with ONLY project', () => {
     const projects: Project[] = [
       {
-        id: tempId('projects'),
+        id: newTempProjectId(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,
@@ -137,7 +137,7 @@ describe('parseUserText', () => {
     }
     const projects: Project[] = [
       {
-        id: tempId('projects'),
+        id: newTempProjectId(),
         _creationTime: 0,
         archived: false,
         parentProjectId: null,

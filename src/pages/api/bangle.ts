@@ -9,7 +9,7 @@ import {
   compactTasksByProject,
   type CompactTasksByProject,
 } from '../../types/compacttask';
-import { isPlanned, isUrgent, type TaskId } from '../../types/task';
+import { isPlanned, isUrgent, type UnsafeTaskId } from '../../types/task';
 import { headIfArray } from '../../fn/generic/array';
 import { isTruthy } from '../../utils/guards';
 import type { APIRoute } from 'astro';
@@ -40,8 +40,8 @@ export const get: APIRoute = apiHandler<{}, BangleData>(
       ?.split(',')
       .map((s) => s.split(':'));
     if (commands) {
-      const completed: TaskId[] = commands
-        .map(([c, id]) => c === 'd' && (id as TaskId))
+      const completed: UnsafeTaskId[] = commands
+        .map(([c, id]) => c === 'd' && (id as UnsafeTaskId))
         .filter(isTruthy);
 
       await convex.mutation(api.task.update.default, {

@@ -1,4 +1,4 @@
-import { type Task, type PlannedTask, newTempTaskId } from './task';
+import { type Task, type PlannedTask, newTempTaskIdDEPRECATED } from './task';
 
 export function fakeTaskUtils() {
   let counter = 0;
@@ -8,7 +8,7 @@ export function fakeTaskUtils() {
   function fakeTask<T extends Partial<Task>>(params?: T): Task & T {
     const num = counter++;
     const defaults: Task = {
-      _id: newTempTaskId(),
+      _id: newTempTaskIdDEPRECATED(),
       _creationTime: Date.now(),
       displayOrder: num,
       urgent: undefined,

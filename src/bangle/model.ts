@@ -6,7 +6,7 @@ import type { ProjectId } from '../types/project';
 import {
   isUrgent,
   type Task,
-  type TaskId,
+  type UnsafeTaskId,
   type UrgentTask,
 } from '../types/task';
 import { emitter } from './event/emitter';
@@ -131,7 +131,7 @@ export class TrickleModel {
   }
 
   public getActiveTasks(): Task[] {
-    const byId = (taskId: TaskId | null) => {
+    const byId = (taskId: UnsafeTaskId | null) => {
       return this.tasks.find((t) => t._id === taskId)!;
     };
     const byProject = (projectId: ProjectId | null) => {
@@ -140,7 +140,7 @@ export class TrickleModel {
     return activeTaskAncestry(byId, byProject);
   }
 
-  public beDoneWith(tid: TaskId): Promise<void> {
+  public beDoneWith(tid: UnsafeTaskId): Promise<void> {
     return this.refresh('d:' + tid);
   }
 

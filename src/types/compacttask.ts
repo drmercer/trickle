@@ -1,5 +1,5 @@
 import type { Project, ProjectId } from './project';
-import type { Task, TaskId } from './task';
+import type { Task, UnsafeTaskId } from './task';
 
 export type CompactTasksByProject = {
   /** Note: '' is used for the projectId of tasks with no project */
@@ -8,7 +8,7 @@ export type CompactTasksByProject = {
 
 /** Excludes the project ID because that's already contained in the key in CompactTasksByProject */
 export type CompactTask = [
-  _id: TaskId,
+  _id: UnsafeTaskId,
   text: string,
   // These use `0` instead of `null` for compactness
   displayOrder: number | 0,

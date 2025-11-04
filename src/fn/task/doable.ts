@@ -5,9 +5,12 @@ import {
   type TaskUpdate,
   type TaskUpdatesAndAdditionsWithIds,
   applyUpdates,
+  applyUpdatesAndAdditions,
+  newTempTaskId,
 } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
+import { defaultPlanningText } from './planning';
 import { byIdFn, byProjectFn } from './store';
 import { getSafeUpdates } from './updates';
 
@@ -25,28 +28,99 @@ export function getMutationTriggeredUpdates(
   );
 }
 
+type AutomaticUpdateProducer = (args: {
+  activeBefore: Task[];
+  activeAfter: Task[];
+  byProjectAfter: (pid: ProjectId | null) => Task[];
+  currentTime: number;
+}) => Partial<MutationTriggeredUpdates>;
+
+/** These are the rules for what to do in response to task updates */
+const producers: AutomaticUpdateProducer[] = [
+  // when the active task is going to change, update any now-doable tasks
+  ({ activeBefore, activeAfter, byProjectAfter, currentTime }) => ({
+    updates: getActiveTaskChangeUpdates(
+      activeBefore,
+      activeAfter,
+      byProjectAfter,
+      currentTime,
+    ),
+  }),
+  // when there isn't going to be an active task, add a "plan my day" task
+  ({ activeAfter }) => ({
+    additions: activeAfter.length
+      ? []
+      : [
+          {
+            text: defaultPlanningText(undefined),
+            projectId: null,
+            displayOrder: 1,
+            special: {
+              type: 'planning',
+              project: null,
+            },
+            tempId: newTempTaskId(),
+          },
+        ],
+  }),
+  // whenever there's a new head task, record the ID
+  ({ activeBefore, activeAfter }) => {
+    const headTaskId = activeAfter.at(-1)?._id;
+    const newHeadTaskId =
+      activeBefore.at(-1)?._id !== headTaskId ? headTaskId : undefined;
+    return { newHeadTaskId };
+  },
+];
+
 function _getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
 ): MutationTriggeredUpdates {
   const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
-  const updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
-  const byProjectAfter = byProjectFn(updatedOpen);
-  const activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
-  const dueUpdates = getActiveTaskChangeUpdates(
-    activeBefore,
-    activeAfter,
-    byProjectAfter,
-    currentTime,
-  );
-  const headTaskId = activeAfter.at(-1)?._id;
-  return {
-    updates: dueUpdates,
+  // initial predictions given the original updates
+  let updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
+  let byProjectAfter = byProjectFn(updatedOpen);
+  let activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
+
+  const allResults: MutationTriggeredUpdates = {
     additions: [],
-    newHeadTaskId:
-      activeBefore.at(-1)?._id !== headTaskId ? headTaskId : undefined,
+    updates: [],
+    newHeadTaskId: undefined,
   };
+
+  for (const producer of producers) {
+    const produced = producer({
+      activeBefore,
+      activeAfter,
+      byProjectAfter,
+      currentTime,
+    });
+    // update predictions if needed
+    if (produced.additions?.length || produced.updates?.length) {
+      updatedOpen = applyUpdatesAndAdditions(updatedOpen, {
+        additions: produced.additions ?? [],
+        updates: produced.updates ?? [],
+      });
+      byProjectAfter = byProjectFn(updatedOpen);
+      activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
+    }
+    // update allResults
+    allResults.additions.push(...(produced.additions ?? []));
+    allResults.updates.push(...(produced.updates ?? []));
+    allResults.newHeadTaskId =
+      produced.newHeadTaskId ?? allResults.newHeadTaskId;
+  }
+
+  if (
+    allResults.additions.length ||
+    allResults.updates.length ||
+    allResults.newHeadTaskId
+  ) {
+    console.log('mutation-triggered updates:', allResults);
+  }
+
+  return allResults;
 }
 
 /**

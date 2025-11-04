@@ -12,7 +12,7 @@ import type { Doc } from '../_generated/dataModel';
 type P = {
   updates?: TaskUpdate[];
   newTasks?: NewTaskWithTempId[];
-  newHeadTaskId?: TaskId;
+  newHeadTaskId?: TaskId; // might be a temp ID
 };
 
 export default mutation(
@@ -72,11 +72,13 @@ export default mutation(
         }
       }
       if (newHeadTaskId) {
+        // if newHeadTaskId was a tempId, map it to its real ID
+        const realNewHeadTaskId = newIds.find(({ tempId }) => tempId == newHeadTaskId)?.newId ?? newHeadTaskId;
         await db.insert('activities', {
           type: 'new_head_task',
           timestamp: Date.now(),
           ownerId,
-          taskId: newHeadTaskId,
+          taskId: realNewHeadTaskId,
         });
       }
       return newIds;

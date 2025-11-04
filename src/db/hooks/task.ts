@@ -37,7 +37,7 @@ export function useStableKeyGetter(): (tid: TaskId) => string {
   );
 }
 
-function useTaskMutation(): (
+export function useTaskMutation(): (
   args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {

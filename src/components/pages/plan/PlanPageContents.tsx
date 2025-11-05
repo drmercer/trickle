@@ -81,10 +81,10 @@ export function PlanPageContents({}: PlanPageProps) {
   const stableKey = useStableKeyGetter();
 
   const extensions = useExtensionsState();
-  const dispatchExtensions = useExtensionsDispatch();
+  const dispatchExtensionAction = useExtensionsDispatch();
   const extensionMenuId = useId();
 
-  const importableExtensions = extensions.filter(
+  const importableExtensions = extensions?.filter(
     (ext) =>
       ext.state.manifest?.import && ext.state.manifest.import.trim() !== '',
   );
@@ -95,12 +95,13 @@ export function PlanPageContents({}: PlanPageProps) {
         !event.data ||
         typeof event.data !== 'object' ||
         event.data.trickleAction !== 'import' ||
-        !Array.isArray(event.data.tasks)
+        !Array.isArray(event.data.tasks) ||
+        !dispatchExtensionAction
       ) {
         return;
       }
 
-      const openExtension = extensions.find(
+      const openExtension = extensions?.find(
         (ext) =>
           ext.state.isOpen &&
           ext.state.manifest?.import &&
@@ -122,7 +123,7 @@ export function PlanPageContents({}: PlanPageProps) {
         return;
       }
 
-      dispatchExtensions({
+      dispatchExtensionAction({
         type: 'TOGGLE_MODAL',
         payload: { extensionId: openExtension.record._id, isOpen: false },
       });
@@ -155,33 +156,37 @@ export function PlanPageContents({}: PlanPageProps) {
     return () => {
       window.removeEventListener('message', handleImportMessage);
     };
-  }, [extensions, dispatchExtensions, addTaskAtPlaceholder, taskStore]);
+  }, [extensions, dispatchExtensionAction, addTaskAtPlaceholder, taskStore]);
 
   return (
     <div ref={pageRef}>
       <h2>
         {project?.title ? stripLink(project.title) + ' activities:' : 'My day'}
       </h2>
-      <Button popovertarget={extensionMenuId}>Import</Button>
-      <menu id={extensionMenuId} popover="auto">
-        {importableExtensions.map((ext) => (
-          <li key={ext.record._id}>
-            <Button
-              onClick={() =>
-                dispatchExtensions({
-                  type: 'TOGGLE_MODAL',
-                  payload: { extensionId: ext.record._id, isOpen: true },
-                })
-              }
-            >
-              {ext.state.manifest?.import}
-            </Button>
-          </li>
-        ))}
-        <li>
-          <ManageExtensionsButton />
-        </li>
-      </menu>
+      {importableExtensions && dispatchExtensionAction ? (
+        <>
+          <Button popovertarget={extensionMenuId}>Import</Button>
+          <menu id={extensionMenuId} popover="auto">
+            {importableExtensions?.map((ext) => (
+              <li key={ext.record._id}>
+                <Button
+                  onClick={() =>
+                    dispatchExtensionAction({
+                      type: 'TOGGLE_MODAL',
+                      payload: { extensionId: ext.record._id, isOpen: true },
+                    })
+                  }
+                >
+                  {ext.state.manifest?.import}
+                </Button>
+              </li>
+            ))}
+            <li>
+              <ManageExtensionsButton />
+            </li>
+          </menu>
+        </>
+      ) : null}
       <TaskList newTaskPlaceholderData={newTaskPlaceholderData} />
       {!!scheduledUnplanned.length && (
         <>

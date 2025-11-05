@@ -10,6 +10,11 @@ import { useDeviceId } from '../../hooks/auth';
 
 export function ManageExtensions() {
   const runningExtensions = useExtensionsState();
+  if (runningExtensions === undefined) {
+    throw new Error(
+      'ManageExtensions must be used within an ExtensionsProvider',
+    );
+  }
   const invalidExtensions = useRawInvalidExtensions();
   const extensionsInstalled: boolean | undefined =
     invalidExtensions &&

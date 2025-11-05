@@ -49,10 +49,10 @@ export function FocusPage() {
       }
       // if the head task is set, we want to send it to all extensions that are
       // listening for headTask events.
-      const listeningExtensions = extensions.filter(
+      const listeningExtensions = extensions?.filter(
         (ext) => ext.state.isInitialized && ext.state.manifest.events?.headTask,
       );
-      listeningExtensions.forEach((ext) => {
+      listeningExtensions?.forEach((ext) => {
         // only send the message if the task is different from the last sent one
         if (sentMessages.current[ext.record._id] !== headTask._id) {
           sentMessages.current[ext.record._id] = headTask._id;

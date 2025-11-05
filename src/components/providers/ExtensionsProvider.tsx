@@ -49,23 +49,11 @@ const ExtensionsDispatchContext = createContext<
 >(undefined);
 
 export function useExtensionsState() {
-  const context = useContext(ExtensionsStateContext);
-  if (context === undefined) {
-    throw new Error(
-      'useExtensionsState must be used within an ExtensionsProvider',
-    );
-  }
-  return context;
+  return useContext(ExtensionsStateContext);
 }
 
 export function useExtensionsDispatch() {
-  const context = useContext(ExtensionsDispatchContext);
-  if (context === undefined) {
-    throw new Error(
-      'useExtensionsDispatch must be used within an ExtensionsProvider',
-    );
-  }
-  return context;
+  return useContext(ExtensionsDispatchContext);
 }
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {

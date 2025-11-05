@@ -6,9 +6,9 @@ const { class: className } = Astro.props;
   <slot />
 </div>
 <script>
-  import autoAnimate from '../deps/autoanimate/index';
+  import autoAnimate from '@formkit/auto-animate';
 
-  document.querySelectorAll('[data-animate-me]').forEach((el) => {
+  document.querySelectorAll<HTMLElement>('[data-animate-me]').forEach((el) => {
     autoAnimate(el);
   });
 </script>

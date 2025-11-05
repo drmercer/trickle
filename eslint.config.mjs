@@ -30,14 +30,6 @@ export default tseslint.config(
       'react/no-unescaped-entities': 'off',
     },
   },
-  { // allow require imports in bangle
-    files: [
-      'src/bangle/**/*.ts',
-    ],
-    rules: {
-      '@typescript-eslint/no-require-imports': 'off',
-    },
-  },
   { // global ignores
     ignores: [
       '.astro',
@@ -52,8 +44,6 @@ export default tseslint.config(
       'scripts',
       // ignore built js in webext dir
       'webext/**/*.js',
-      // ignore bangle types, which are downloaded from GitHub
-      'src/bangle/types/main.d.ts',
     ]
   }
 );

@@ -39,9 +39,7 @@ export function apiHandler<REQ, RES = unknown>(
       context.request.headers
         .get('Authorization')
         ?.match(/bearer (.*)/i)?.[1]
-        ?.trim() ??
-      url.searchParams.get('api_key') ??
-      url.searchParams.get('ak'); // so that Bangle can use more compact URLs
+        ?.trim() ?? url.searchParams.get('api_key');
 
     try {
       if (!apiKey) {

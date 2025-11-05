@@ -1,7 +1,6 @@
 import { type Id, tempId, isTempId as isTempConvexId } from '../types/convexid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
-// (Violating this might break the Bangle app.)
 
 export type ProjectId = Id<'projects'>;
 

@@ -3,7 +3,6 @@ import type { Doc, Id } from '../../convex/_generated/dataModel';
 import { tempId, isTempId, type TempId } from '../types/convexid';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
-// (Violating this might break the Bangle app.)
 
 export type TempTaskId = TempId<'tasks'>;
 export type RealTaskId = Id<'tasks'>;

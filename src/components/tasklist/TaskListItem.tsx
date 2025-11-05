@@ -89,7 +89,7 @@ export function TaskListItem({
           </li>
         )}
         {isPlanned(task) && (
-          <button onClick={togglePrioritized}>Remove from plan</button>
+          <button onClick={togglePrioritized}>Sort later</button>
         )}
       </menu>
     </Card>

@@ -1,12 +1,12 @@
 import type { ProjectId } from '../../types/project';
 import {
   type Task,
-  type UnsafeTaskId,
+  type TaskId,
   type TaskUpdate,
   type TaskUpdatesAndAdditionsWithIds,
   applyUpdates,
   applyUpdatesAndAdditions,
-  newTempTaskIdDEPRECATED,
+  newTempTaskId,
 } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
@@ -15,7 +15,7 @@ import { byIdFn, byProjectFn } from './store';
 import { getSafeUpdates } from './updates';
 
 interface MutationTriggeredUpdates extends TaskUpdatesAndAdditionsWithIds {
-  newHeadTaskId: UnsafeTaskId | undefined;
+  newHeadTaskId: TaskId | undefined;
 }
 
 export function getMutationTriggeredUpdates(
@@ -59,7 +59,7 @@ const producers: AutomaticUpdateProducer[] = [
               type: 'planning',
               project: null,
             },
-            tempId: newTempTaskIdDEPRECATED(),
+            tempId: newTempTaskId(),
           },
         ],
   }),

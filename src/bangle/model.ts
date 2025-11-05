@@ -6,7 +6,7 @@ import type { ProjectId } from '../types/project';
 import {
   isUrgent,
   type Task,
-  type UnsafeTaskId,
+  type TaskId,
   type UrgentTask,
 } from '../types/task';
 import { emitter } from './event/emitter';
@@ -25,17 +25,20 @@ export interface ModelData {
 function fakeResponse(bootTime: number): BangleData {
   return {
     t: {
-      '': [
-        ['task1', 'First task', 1, 0],
-        ['task2', 'Second task', 2, 0],
-        ['urgent1', 'Urgent task', 0, bootTime + 60000],
-        ['urgent2', 'Urgent task 2', 0, bootTime + 60000 * 2],
+      // empty string denotes the root level
+      ['' as ProjectId]: [
+        ['task1' as TaskId, 'First task', 1, 0],
+        ['task2' as TaskId, 'Second task', 2, 0],
+        ['urgent1' as TaskId, 'Urgent task', 0, bootTime + 60000],
+        ['urgent2' as TaskId, 'Urgent task 2', 0, bootTime + 60000 * 2],
       ],
-      project1: [['subtask1', 'First subtask', 1, 0]],
+      ['project1' as ProjectId]: [
+        ['subtask1' as TaskId, 'First subtask', 1, 0],
+      ],
     },
     // TODO add fake projects
     p: {},
-  } as BangleData;
+  };
 }
 
 type TrickleModelEvents = {
@@ -131,7 +134,7 @@ export class TrickleModel {
   }
 
   public getActiveTasks(): Task[] {
-    const byId = (taskId: UnsafeTaskId | null) => {
+    const byId = (taskId: TaskId | null) => {
       return this.tasks.find((t) => t._id === taskId)!;
     };
     const byProject = (projectId: ProjectId | null) => {
@@ -140,7 +143,7 @@ export class TrickleModel {
     return activeTaskAncestry(byId, byProject);
   }
 
-  public beDoneWith(tid: UnsafeTaskId): Promise<void> {
+  public beDoneWith(tid: TaskId): Promise<void> {
     return this.refresh('d:' + tid);
   }
 

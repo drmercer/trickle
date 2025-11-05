@@ -1,8 +1,11 @@
 import {
   fillNewTask,
-  type UnsafeTaskId,
+  type TaskId,
   type NewTaskWithTempId,
   type TaskUpdate,
+  isRealTaskId,
+  type TempTaskId,
+  type RealTaskId,
 } from '../../src/types/task';
 import { withAuth } from '../util/auth';
 import { type MutationCtx, mutation } from '../_generated/server';
@@ -12,11 +15,13 @@ import type { Doc } from '../_generated/dataModel';
 type P = {
   updates?: TaskUpdate[];
   newTasks?: NewTaskWithTempId[];
-  newHeadTaskId?: UnsafeTaskId; // might be a temp ID
+  newHeadTaskId?: TaskId;
 };
 
+type R = { newId: RealTaskId; tempId: TempTaskId }[];
+
 export default mutation(
-  withAuth<any, MutationCtx, P>(
+  withAuth<R, MutationCtx, P>(
     async ({ db, user, connection }, { updates, newTasks, newHeadTaskId }) => {
       if (!updates && !newTasks) {
         throw new ConvexError('Invalid args');
@@ -26,7 +31,7 @@ export default mutation(
         throw new ConvexError('Not authenticated');
       }
 
-      const newIds: { newId: Doc<'tasks'>['_id']; tempId: string }[] = [];
+      const newIds: { newId: RealTaskId; tempId: TempTaskId }[] = [];
       if (newTasks) {
         for (const newTask of newTasks) {
           const { tempId, ...rest } = newTask;
@@ -49,6 +54,9 @@ export default mutation(
       // Note: any "due automatic updates" should be computed client-side before calling this mutation
       if (updates) {
         for (const { _id, ...update } of updates) {
+          if (!isRealTaskId(_id)) {
+            throw new ConvexError('Cannot update a task with a temporary ID');
+          }
           const orig = await db.get(_id);
           if (!orig || orig.ownerId !== ownerId) {
             throw new ConvexError('Task not found ' + _id);
@@ -73,9 +81,16 @@ export default mutation(
       }
       if (newHeadTaskId) {
         // if newHeadTaskId was a tempId, map it to its real ID
-        const realNewHeadTaskId =
-          newIds.find(({ tempId }) => tempId == newHeadTaskId)?.newId ??
-          newHeadTaskId;
+        const realNewHeadTaskId: RealTaskId | undefined = isRealTaskId(
+          newHeadTaskId,
+        )
+          ? newHeadTaskId
+          : newIds.find(({ tempId }) => tempId == newHeadTaskId)?.newId;
+        if (!newHeadTaskId) {
+          throw new ConvexError(
+            'failed to find real task ID for ' + newHeadTaskId,
+          );
+        }
         await db.insert('activities', {
           type: 'new_head_task',
           timestamp: Date.now(),

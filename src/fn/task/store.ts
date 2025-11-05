@@ -4,28 +4,26 @@ import {
   isUnplanned,
   isUrgent,
   type Task,
-  type UnsafeTaskId,
+  type TaskId,
   type TasksStore,
   type UrgentTask,
 } from '../../types/task';
 import { groupBy, partition, toMap } from '../generic/array';
 import { sortByUrgentAt } from './urgent';
 
-export function byIdMap(open: Task[]): ReadonlyMap<UnsafeTaskId, Task> {
+export function byIdMap(open: Task[]): ReadonlyMap<TaskId, Task> {
   return toMap(open, (t) => t._id);
 }
 
-export function byIdFn(open: Task[]): (t: UnsafeTaskId) => Task {
+export function byIdFn(open: Task[]): (t: TaskId) => Task {
   return idMapToFn(byIdMap(open));
 }
 
-export function byIdFnForStore(store: TasksStore): (t: UnsafeTaskId) => Task {
+export function byIdFnForStore(store: TasksStore): (t: TaskId) => Task {
   return idMapToFn(store.byId);
 }
 
-function idMapToFn(
-  map: ReadonlyMap<UnsafeTaskId, Task>,
-): (t: UnsafeTaskId) => Task {
+function idMapToFn(map: ReadonlyMap<TaskId, Task>): (t: TaskId) => Task {
   return (tid) => {
     const t = map.get(tid);
     if (!t) {

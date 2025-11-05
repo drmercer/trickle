@@ -3,12 +3,7 @@ import {
   type HasIdAndDisplayOrder,
   getDisplayOrderForMovingToIdx,
 } from '../fn/task/plan';
-import type {
-  NewTask,
-  PlannedTask,
-  UnsafeTaskId,
-  TaskUpdate,
-} from '../types/task';
+import type { NewTask, PlannedTask, TaskId, TaskUpdate } from '../types/task';
 import {
   type NewTaskPlaceholder,
   NewTaskPlaceholderId,
@@ -32,12 +27,12 @@ export interface UseNewTaskPlaceholderParams {
 export interface NewTaskPlaceholderData {
   tasksAndPlaceholder: (PlannedTask | NewTaskPlaceholder)[];
   updateTasksAndPlaceholder: (
-    updates: HasIdAndDisplayOrder<UnsafeTaskId | NewTaskPlaceholderId>[],
+    updates: HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[],
   ) => Promise<unknown>;
   addTaskAtPlaceholder: (
     t: Omit<NewTask, 'displayOrder' | 'projectId'>,
   ) => Promise<unknown>;
-  moveTaskToPlaceholder: (tid: UnsafeTaskId) => Promise<unknown>;
+  moveTaskToPlaceholder: (tid: TaskId) => Promise<unknown>;
 }
 
 export function useNewTaskPlaceholder({
@@ -58,11 +53,11 @@ export function useNewTaskPlaceholder({
     : tasks;
 
   async function updateTasksAndPlaceholder(
-    updates: HasIdAndDisplayOrder<UnsafeTaskId | NewTaskPlaceholderId>[],
+    updates: HasIdAndDisplayOrder<TaskId | NewTaskPlaceholderId>[],
   ): Promise<unknown> {
     const [placeholderUpdates, taskUpdates] = partition<
       NewTaskPlaceholder,
-      HasIdAndDisplayOrder<UnsafeTaskId>
+      HasIdAndDisplayOrder<TaskId>
     >(updates, isPlaceholder);
     placeholderUpdates.forEach((update) => {
       setNewTaskDisplayOrder(update.displayOrder);
@@ -90,7 +85,7 @@ export function useNewTaskPlaceholder({
     }
   }
 
-  async function moveTaskToPlaceholder(tid: UnsafeTaskId) {
+  async function moveTaskToPlaceholder(tid: TaskId) {
     setNewTaskDisplayOrder((ntdo) => nextPlaceholderDisplayOrder(tasks, ntdo));
     await updateTasks([
       {

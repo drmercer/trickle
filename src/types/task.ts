@@ -5,19 +5,6 @@ import { tempId, isTempId, type TempId } from '../types/convexid';
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 // (Violating this might break the Bangle app.)
 
-/** @deprecated Replace with RealTaskId (if you know it's not a temp ID) or TaskId (if it might be a temp ID) as appropriate */
-export type UnsafeTaskId = Id<'tasks'>;
-
-/** @deprecated */
-export function newTempTaskIdDEPRECATED(): UnsafeTaskId {
-  return tempId('tasks') as UnsafeTaskId;
-}
-
-/** @deprecated */
-export function isTempTaskIdDEPRECATED(id: UnsafeTaskId | string) {
-  return isTempId('tasks', id);
-}
-
 export type TempTaskId = TempId<'tasks'>;
 export type RealTaskId = Id<'tasks'>;
 export type TaskId = RealTaskId | TempTaskId;
@@ -30,12 +17,19 @@ export function isTempTaskId(id: TaskId | string): id is TempTaskId {
   return isTempId('tasks', id);
 }
 
+export function isRealTaskId(id: TaskId | string): id is RealTaskId {
+  return !isTempTaskId(id);
+}
+
 export interface TaskTiming {
   readonly at: number;
   readonly appliedAt?: number;
 }
 
-export interface Task extends Omit<Doc<'tasks'>, 'ownerId'> {}
+export interface Task extends Omit<Doc<'tasks'>, 'ownerId' | '_id'> {
+  // this allows for temp IDs, which are used for optimistic updates
+  _id: TaskId;
+}
 
 export interface PlannedTask extends Task {
   readonly displayOrder: number;
@@ -68,8 +62,8 @@ export interface TasksStore {
   scheduled: UrgentTask[];
   scheduledUnplanned: UrgentTask[];
   unscheduledUnplanned: Task[];
-  byId: ReadonlyMap<UnsafeTaskId, Task>;
-  byParentId: ReadonlyMap<UnsafeTaskId | undefined, Task[]>;
+  byId: ReadonlyMap<TaskId, Task>;
+  byParentId: ReadonlyMap<TaskId | undefined, Task[]>;
   /** @deprecated */
   byProject: ReadonlyMap<ProjectId | null, Task[]>;
   /** @deprecated */
@@ -78,7 +72,7 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
-export type NewTaskWithTempId = NewTask & { tempId: UnsafeTaskId };
+export type NewTaskWithTempId = NewTask & { tempId: TempTaskId };
 
 // Used in optimistic updates and in tests
 // On the Convex side of things, use deflateNewTask() instead

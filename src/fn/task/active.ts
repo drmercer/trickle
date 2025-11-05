@@ -2,7 +2,7 @@ import type { ProjectId } from '../../types/project';
 import {
   isPlanned,
   type Task,
-  type UnsafeTaskId,
+  type TaskId,
   type TasksStore,
 } from '../../types/task';
 
@@ -24,13 +24,10 @@ export function canBeActive(t: Task) {
 }
 
 export function activeTaskAncestry(
-  byId: (tid: UnsafeTaskId) => Task,
+  byId: (tid: TaskId) => Task,
   byProject: (project: ProjectId | null) => Task[],
 ): Task[] {
-  function getFirstDescendants(
-    tid: UnsafeTaskId | null,
-    seen: Task[] = [],
-  ): Task[] {
+  function getFirstDescendants(tid: TaskId | null, seen: Task[] = []): Task[] {
     const task = tid && byId(tid);
     const project = task?.instanceOfProject;
     if (task && !project) {

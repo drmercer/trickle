@@ -1,15 +1,18 @@
 import {
   applyUpdates,
   fillNewTask,
+  isRealTaskId,
   type NewTask,
   type NewTaskWithTempId,
-  newTempTaskIdDEPRECATED,
+  newTempTaskId,
+  type RealTaskId,
   sortByDisplayOrder,
   type Task,
-  type UnsafeTaskId,
+  type TaskId,
   type TaskUpdate,
+  type TempTaskId,
 } from '../../types/task';
-import { createContext, useCallback, useContext, useRef } from 'react';
+import { createContext, useCallback, useContext } from 'react';
 import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import type { Project } from '../../types/project';
@@ -21,17 +24,17 @@ import { useWithWaitForAuth } from './waitforauth';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
-const TaskIdMapContext = createContext(new Map<UnsafeTaskId, UnsafeTaskId>());
+const TaskIdMapContext = createContext(new Map<RealTaskId, TempTaskId>());
 
 export function useTaskList(): [Task[], Project[]] | null | undefined {
   return useQuery(api.task.list.default, {});
 }
 
-export function useStableKeyGetter(): (tid: UnsafeTaskId) => string {
+export function useStableKeyGetter(): (tid: TaskId) => string {
   const taskIdMap = useContext(TaskIdMapContext);
   return useCallback(
     (tid) => {
-      return `stablekey_${taskIdMap.get(tid) ?? tid}`;
+      return `stablekey_${(isRealTaskId(tid) && taskIdMap.get(tid)) || tid}`;
     },
     [taskIdMap],
   );
@@ -109,7 +112,7 @@ export function useTaskMutation(): (
           const fullAdditions = (
             newTasks?.map((t) => ({
               ...t,
-              tempId: newTempTaskIdDEPRECATED(),
+              tempId: newTempTaskId(),
             })) ?? []
           ).concat(dueUpdates.additions);
 

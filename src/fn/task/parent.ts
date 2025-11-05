@@ -1,12 +1,12 @@
 import type { Project, ProjectId } from '../../types/project';
-import type { PlannedTask, Task, UnsafeTaskId } from '../../types/task';
+import type { PlannedTask, Task, TaskId } from '../../types/task';
 
 /**
  * Returns the given task followed by its parent, then grandparent, etc.
  */
 export function* ancestry(
   allPlanned: PlannedTask[],
-  taskId: UnsafeTaskId,
+  taskId: TaskId,
 ): Generator<Task, undefined, void> {
   let curr = allPlanned.find((t) => t._id === taskId) ?? null;
   while (curr !== null) {

@@ -12,7 +12,7 @@ export function DocPipPage() {
   const [aa] = useAutoAnimate();
 
   return (
-    <div ref={aa}>
+    <div ref={aa} className="t-fullheight">
       {headTask ? (
         <FocusTaskCard key={stableKey(headTask._id)} headTask={headTask} />
       ) : (

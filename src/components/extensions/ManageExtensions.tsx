@@ -4,12 +4,12 @@ import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { useExtensionsState } from '../providers/ExtensionsProvider';
+import { useExtensions } from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
 import { useDeviceId } from '../../hooks/auth';
 
 export function ManageExtensions() {
-  const runningExtensions = useExtensionsState();
+  const [runningExtensions] = useExtensions();
   if (runningExtensions === undefined) {
     throw new Error(
       'ManageExtensions must be used within an ExtensionsProvider',

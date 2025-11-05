@@ -9,10 +9,7 @@ import {
   useProjectById,
   useTaskStore,
 } from '../../../db/hooks/taskstore';
-import {
-  useExtensionsState,
-  useExtensionsDispatch,
-} from '../../providers/ExtensionsProvider';
+import { useExtensions } from '../../providers/ExtensionsProvider';
 import { useState, useId, useEffect } from 'react';
 import { parseUserText } from '../../../fn/task/shorthand';
 import { stripLink } from '../../../fn/task/link';
@@ -80,8 +77,7 @@ export function PlanPageContents({}: PlanPageProps) {
   const [unscheduledUnplannedRef] = useAutoAnimate();
   const stableKey = useStableKeyGetter();
 
-  const extensions = useExtensionsState();
-  const dispatchExtensionAction = useExtensionsDispatch();
+  const [extensions, dispatchExtensionAction] = useExtensions();
   const extensionMenuId = useId();
 
   const importableExtensions = extensions?.filter(

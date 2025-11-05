@@ -11,7 +11,7 @@ import { useCompleteTask } from '../../hooks/quickactions';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
 import { useEffect, useRef } from 'react';
-import { useExtensionsState } from '../providers/ExtensionsProvider';
+import { useExtensions } from '../providers/ExtensionsProvider';
 import { isTempTaskId, type TaskId } from '../../types/task';
 import type { Id } from '../../types/convexid';
 
@@ -36,7 +36,7 @@ export function FocusPage() {
 
   const setSelectedProject = useSetSelectedProject();
 
-  const extensions = useExtensionsState();
+  const [extensions] = useExtensions();
 
   // whenever head task changes, emit a postMessage.
   const sentMessages = useRef<Record<Id<'extensions'>, TaskId>>({});

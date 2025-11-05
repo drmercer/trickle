@@ -36,22 +36,22 @@ export interface ExtensionWithState {
   state: ExtensionState;
 }
 
-// Context for the list of extensions with their states
 const ExtensionsStateContext = createContext<ExtensionWithState[] | undefined>(
   undefined,
 );
 
-// Context for the dispatch function
 const ExtensionsDispatchContext = createContext<
   Dispatch<ExtensionAction> | undefined
 >(undefined);
 
-export function useExtensionsState() {
-  return useContext(ExtensionsStateContext);
-}
-
-export function useExtensionsDispatch() {
-  return useContext(ExtensionsDispatchContext);
+export function useExtensions(): [
+  ExtensionWithState[] | undefined,
+  Dispatch<ExtensionAction> | undefined,
+] {
+  return [
+    useContext(ExtensionsStateContext),
+    useContext(ExtensionsDispatchContext),
+  ];
 }
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {

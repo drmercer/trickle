@@ -1,13 +1,20 @@
 import { useTaskUpdateFor, useTaskUpdates } from '../db/hooks/task';
 import type { PlannedTask, Task } from '../types/task';
 import { moveTaskToIdx } from '../fn/task/plan';
+import { useTaskStore } from '../db/hooks/taskstore';
 
 export function useCompleteTask(
   task: Task | undefined | null,
   newComplete?: boolean,
 ) {
   const updateTask = useTaskUpdateFor(task);
-  const canComplete = !!task;
+  const store = useTaskStore();
+  // only allow completing if there are at least two top-level tasks (or the root task is not a planning task)
+  const canComplete =
+    !!task &&
+    (task.special?.type !== 'planning' ||
+      (store.byParentId.get(undefined)?.filter((t) => !t.projectId).length ??
+        0) > 1);
   if (!canComplete) {
     return undefined;
   } else {

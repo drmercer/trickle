@@ -19,14 +19,12 @@ import {
 import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
 import { useDeviceId } from '../../hooks/auth';
 
-// Define the IncomingMessage type
 export type IncomingMessage =
   | { type: 'init'; manifest: { import?: string[] } }
   | { type: 'import'; action: any }
   | { type: 'invalid'; reason: string; originalMessage?: any }
   | { type: 'ignored'; originalMessage?: any };
 
-// Define the OnMessageFromExtension callback type
 export type OnMessageFromExtension = (m: IncomingMessage) => void;
 
 interface ExtensionsProviderProps {
@@ -73,20 +71,6 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
     );
   }, [extensionsForThisDevice, extensionStatesMap]);
 
-  // This is the central handler for messages from extensions
-  const handleMessageFromExtension: OnMessageFromExtension = useCallback(
-    (message) => {
-      // TODO: Implement actual message processing logic here based on message type
-      console.log('Message received in ExtensionsProvider:', message);
-      if (message.type === 'init') {
-        // Example: dispatch an action or update state based on init message
-      } else if (message.type === 'import') {
-        // Example: handle import action
-      }
-    },
-    [], // Add dependencies if needed, e.g., dispatch
-  );
-
   return (
     <ExtensionsStateContext.Provider value={extensionStatesList}>
       <ExtensionsDispatchContext.Provider value={dispatch}>
@@ -96,7 +80,6 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
             key={ext.record._id}
             extension={ext}
             dispatch={dispatch}
-            onMessage={handleMessageFromExtension}
           />
         ))}
       </ExtensionsDispatchContext.Provider>
@@ -107,14 +90,9 @@ export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
 interface ExtensionModalProps {
   extension: ExtensionWithState;
   dispatch: Dispatch<ExtensionAction>;
-  onMessage: OnMessageFromExtension;
 }
 
-function ExtensionModal({
-  extension,
-  dispatch,
-  onMessage,
-}: ExtensionModalProps) {
+function ExtensionModal({ extension, dispatch }: ExtensionModalProps) {
   const handleClose = () => {
     dispatch({
       type: 'TOGGLE_MODAL',
@@ -124,11 +102,7 @@ function ExtensionModal({
 
   return (
     <Modal open={extension.state.isOpen} onEscape={handleClose}>
-      <ExtensionIframe
-        extension={extension}
-        dispatch={dispatch}
-        onMessage={onMessage} // Pass the onMessage prop down
-      />
+      <ExtensionIframe extension={extension} dispatch={dispatch} />
     </Modal>
   );
 }
@@ -136,14 +110,9 @@ function ExtensionModal({
 interface ExtensionIframeProps {
   extension: ExtensionWithState;
   dispatch: Dispatch<ExtensionAction>;
-  onMessage: OnMessageFromExtension;
 }
 
-function ExtensionIframe({
-  extension,
-  dispatch,
-  onMessage,
-}: ExtensionIframeProps) {
+function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
   const iframeCallbackRef = useCallback(
     (element: HTMLIFrameElement | null) => {
       dispatch({
@@ -162,6 +131,14 @@ function ExtensionIframe({
   };
 
   const extensionOrigin = extension.record.url.origin;
+
+  // TODO display these messages in the extension debugger UI
+  const onMessage: OnMessageFromExtension = useCallback(
+    (message: IncomingMessage) => {
+      console.log('Extension message received:', message);
+    },
+    [],
+  );
 
   useEffect(() => {
     const handleMessage = (event: MessageEvent) => {

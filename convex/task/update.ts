@@ -41,7 +41,6 @@ export default mutation(
           };
           const newId = await db.insert('tasks', message);
           newIds.push({ newId, tempId });
-          // Write to the history log
           await db.insert('activities', {
             type: 'task_added',
             timestamp: Date.now(),

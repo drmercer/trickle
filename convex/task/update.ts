@@ -62,12 +62,12 @@ export default mutation(
           }
           const updated: Doc<'tasks'> = {
             ...orig,
-            // TODO(someday) prevent arbitrary properties from being included here
+            // TODO(someday) prevent arbitrary properties from being included
             ...update,
           };
           await db.replace(_id, updated);
 
-          // Write to the history log if the task was just completed
+          // Write to history log if the task was just completed
           if (!orig.complete && updated.complete) {
             await db.insert('activities', {
               type: 'task_completed',

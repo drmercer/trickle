@@ -16,25 +16,31 @@ import {
   extensionsReducer,
   defaultExtensionState,
 } from '../../hooks/extensions';
-import type { ExtensionAction, ExtensionState } from '../../hooks/extensions';
+import type {
+  ExtensionAction,
+  ExtensionManifest,
+  ExtensionState,
+} from '../../hooks/extensions';
 import { useDeviceId } from '../../hooks/auth';
-
-export type IncomingMessage =
-  | { type: 'init'; manifest: { import?: string[] } }
-  | { type: 'import'; action: any }
-  | { type: 'invalid'; reason: string; originalMessage?: any }
-  | { type: 'ignored'; originalMessage?: any };
-
-export type OnMessageFromExtension = (m: IncomingMessage) => void;
-
-interface ExtensionsProviderProps {
-  children: React.ReactNode;
-}
 
 export interface ExtensionWithState {
   record: ValidExtension;
   state: ExtensionState;
 }
+
+export type IncomingExtensionMessagePayload =
+  | { type: 'init'; manifest: ExtensionManifest }
+  | { type: 'import'; tasks: string[] }
+  | { type: 'invalid'; reason: string; originalMessage?: any }
+  | { type: 'ignored'; originalMessage?: any };
+
+export interface IncomingExtensionMessage {
+  extension: ExtensionWithState;
+  dispatchAction: Dispatch<ExtensionAction>;
+  message: IncomingExtensionMessagePayload;
+}
+
+export type OnMessageFromExtension = (m: IncomingExtensionMessage) => void;
 
 const ExtensionsStateContext = createContext<ExtensionWithState[] | undefined>(
   undefined,
@@ -52,6 +58,82 @@ export function useExtensions(): [
     useContext(ExtensionsStateContext),
     useContext(ExtensionsDispatchContext),
   ];
+}
+
+export function useExtensionMessageHandler(handler: OnMessageFromExtension) {
+  const [extensions, dispatchAction] = useExtensions();
+  // Handles authenticating the source, parsing the raw MessageEvent, and handing the parsed message to the handler
+  useEffect(() => {
+    const handleMessage = (event: MessageEvent) => {
+      const extension = extensions?.find(
+        (ext) => ext.state.iframeEl?.contentWindow === event.source,
+      );
+      if (!extension || !dispatchAction) {
+        return;
+      }
+
+      const onMessage = (message: IncomingExtensionMessagePayload) => {
+        handler({
+          extension,
+          dispatchAction,
+          message,
+        });
+      };
+
+      if (event.origin !== extension.record.url.origin) {
+        onMessage({
+          type: 'invalid',
+          reason: `Extension message origin mismatch. Expected ${extension.record.url.origin}, got ${event.origin}`,
+          originalMessage: event.data,
+        });
+        return;
+      }
+
+      let data;
+      if (typeof event.data === 'string') {
+        try {
+          data = JSON.parse(event.data);
+        } catch (e) {
+          onMessage({
+            type: 'invalid',
+            reason: 'Non-JSON message data',
+            originalMessage: event.data,
+          });
+          return;
+        }
+      } else if (typeof event.data === 'object' && event.data !== null) {
+        data = event.data;
+      } else {
+        onMessage({
+          type: 'invalid',
+          reason: 'Non-object message data',
+          originalMessage: event.data,
+        });
+        return;
+      }
+
+      if (data && data.trickleAction === 'init') {
+        onMessage({
+          type: 'init',
+          manifest: data,
+        });
+      } else if (data && data.trickleAction === 'import') {
+        onMessage({ type: 'import', tasks: data.tasks });
+      } else {
+        onMessage({ type: 'ignored', originalMessage: data });
+      }
+    };
+
+    window.addEventListener('message', handleMessage);
+
+    return () => {
+      window.removeEventListener('message', handleMessage);
+    };
+  }, [handler, extensions, dispatchAction]);
+}
+
+interface ExtensionsProviderProps {
+  children: React.ReactNode;
 }
 
 export function ExtensionsProvider({ children }: ExtensionsProviderProps) {
@@ -130,89 +212,21 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
     });
   };
 
-  const extensionOrigin = extension.record.url.origin;
-
-  // TODO display these messages in the extension debugger UI
-  const onMessage: OnMessageFromExtension = useCallback(
-    (message: IncomingMessage) => {
-      console.log('Extension message received:', message);
-    },
-    [],
-  );
-
-  useEffect(() => {
-    const handleMessage = (event: MessageEvent) => {
-      if (!extension.state.iframeEl?.contentWindow) {
-        return;
-      }
-
-      if (event.source !== extension.state.iframeEl.contentWindow) {
-        return;
-      }
-
-      if (event.origin !== extensionOrigin) {
-        onMessage({
-          type: 'invalid',
-          reason: `Extension message origin mismatch. Expected ${extensionOrigin}, got ${event.origin}`,
-          originalMessage: event.data,
-        });
-        return;
-      }
-
-      let data;
-      if (typeof event.data === 'string') {
-        try {
-          data = JSON.parse(event.data);
-        } catch (e) {
-          onMessage({
-            type: 'invalid',
-            reason: 'Non-JSON message data',
-            originalMessage: event.data,
-          });
-          return;
-        }
-      } else if (typeof event.data === 'object' && event.data !== null) {
-        data = event.data;
-      } else {
-        onMessage({
-          type: 'invalid',
-          reason: 'Non-object message data',
-          originalMessage: event.data,
-        });
-        return;
-      }
-
-      if (data && data.trickleAction === 'init') {
-        dispatch({
-          type: 'SET_EXT_MANIFEST',
-          payload: {
-            extensionId: extension.record._id,
-            manifest: data,
-          },
-        });
-        onMessage({
-          type: 'init',
-          manifest: data,
-        });
-      } else if (data && data.trickleAction === 'import') {
-        onMessage({ type: 'import', action: data });
-      } else {
-        onMessage({ type: 'ignored', originalMessage: data });
-      }
-    };
-
-    window.addEventListener('message', handleMessage);
-
-    return () => {
-      window.removeEventListener('message', handleMessage);
-    };
-  }, [
-    dispatch,
-    extensionOrigin,
-    extension.record._id,
-    extension.state.iframeEl,
-    onMessage,
-  ]);
+  useExtensionMessageHandler(({ extension, message }) => {
+    if (extension.record._id !== extension.record._id) {
+      return;
+    }
+    console.log('Extension message received:', message);
+    if (message.type === 'init') {
+      dispatch({
+        type: 'SET_EXT_MANIFEST',
+        payload: {
+          extensionId: extension.record._id,
+          manifest: message.manifest,
+        },
+      });
+    }
+  });
 
   return (
     <iframe

@@ -9,7 +9,10 @@ import {
   useProjectById,
   useTaskStore,
 } from '../../../db/hooks/taskstore';
-import { useExtensions } from '../../providers/ExtensionsProvider';
+import {
+  useExtensionMessageHandler,
+  useExtensions,
+} from '../../providers/ExtensionsProvider';
 import { useState, useId, useEffect } from 'react';
 import { parseUserText } from '../../../fn/task/shorthand';
 import { stripLink } from '../../../fn/task/link';
@@ -85,46 +88,16 @@ export function PlanPageContents({}: PlanPageProps) {
       ext.state.manifest?.import && ext.state.manifest.import.trim() !== '',
   );
 
-  useEffect(() => {
-    const handleImportMessage = (event: MessageEvent) => {
-      if (
-        !event.data ||
-        typeof event.data !== 'object' ||
-        event.data.trickleAction !== 'import' ||
-        !Array.isArray(event.data.tasks) ||
-        !dispatchExtensionAction
-      ) {
+  useExtensionMessageHandler(({ extension, message, dispatchAction }) => {
+    if (message.type === 'import') {
+      if (!extension.state.isOpen || !extension.state.manifest?.import) {
         return;
       }
-
-      const openExtension = extensions?.find(
-        (ext) =>
-          ext.state.isOpen &&
-          ext.state.manifest?.import &&
-          ext.state.manifest.import.trim() !== '',
-      );
-
-      if (
-        !openExtension ||
-        !openExtension.state.iframeEl ||
-        event.source !== openExtension.state.iframeEl.contentWindow
-      ) {
-        return;
-      }
-
-      if (event.origin !== openExtension.record.url.origin) {
-        console.warn(
-          `Received import message from unexpected origin: ${event.origin}. Expected: ${openExtension.record.url.origin}`,
-        );
-        return;
-      }
-
-      dispatchExtensionAction({
+      dispatchAction({
         type: 'TOGGLE_MODAL',
-        payload: { extensionId: openExtension.record._id, isOpen: false },
+        payload: { extensionId: extension.record._id, isOpen: false },
       });
-
-      event.data.tasks.forEach((taskString: unknown) => {
+      message.tasks.forEach((taskString: string) => {
         if (typeof taskString !== 'string') {
           console.warn('Received non-string task in import:', taskString);
           return;
@@ -135,7 +108,6 @@ export function PlanPageContents({}: PlanPageProps) {
           doableAfter,
           instanceOfProject: parsedInstanceOfProject,
         } = parseUserText(taskString, { projects: taskStore.projects });
-
         if (taskText) {
           addTaskAtPlaceholder({
             text: taskText,
@@ -145,14 +117,8 @@ export function PlanPageContents({}: PlanPageProps) {
           });
         }
       });
-    };
-
-    window.addEventListener('message', handleImportMessage);
-
-    return () => {
-      window.removeEventListener('message', handleImportMessage);
-    };
-  }, [extensions, dispatchExtensionAction, addTaskAtPlaceholder, taskStore]);
+    }
+  });
 
   return (
     <div ref={pageRef}>

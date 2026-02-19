@@ -1,8 +1,8 @@
 # Trickle Extensions API
 
-Trickle's extension system uses `window.postMessage` to communicate between the main application and the extension iframes. This document outlines the message formats for this communication.
+In Trickle's extension system, each extension has an iframe and uses `window.postMessage` to communicate with the main application. This document outlines the message formats for this communication.
 
-## Messages from Extension to Trickle
+## Actions (Messages from Extension to Trickle)
 
 These are messages that your extension can send to the Trickle application.
 
@@ -58,7 +58,7 @@ An object containing a `tasks` property, which is an array of new task objects.
 }
 ```
 
-## Messages from Trickle to Extension
+## Events (Messages from Trickle to Extension)
 
 These are messages that the Trickle application can send to your extension.
 

@@ -43,6 +43,7 @@ export default defineSchema({
       ),
     ),
     parentId: nullish(v.id('tasks')),
+    extensionId: nullish(v.id('extensions')),
     // TODO remove these!
     projectId: nullish(v.id('projects')),
     instanceOfProject: nullish(v.id('projects')),
@@ -73,5 +74,8 @@ export default defineSchema({
     ownerId: v.id('users'),
     // if the deviceId is set, then the extension only runs on that device
     deviceId: v.optional(v.string()),
+    addTasksEnabled: v.optional(v.boolean()),
+    targetProjectId: nullish(v.id('projects')),
+    targetPriority: v.optional(v.string()),
   }).index('by_owner', ['ownerId']),
 });

@@ -31,6 +31,7 @@ export interface ExtensionWithState {
 export type IncomingExtensionMessagePayload =
   | { type: 'init'; manifest: ExtensionManifest }
   | { type: 'import'; tasks: string[] }
+  | { type: 'add'; tasks: any[] }
   | { type: 'invalid'; reason: string; originalMessage?: any }
   | { type: 'ignored'; originalMessage?: any };
 
@@ -119,6 +120,8 @@ export function useExtensionMessageHandler(handler: OnMessageFromExtension) {
         });
       } else if (data && data.trickleAction === 'import') {
         onMessage({ type: 'import', tasks: data.tasks });
+      } else if (data && data.trickleAction === 'add') {
+        onMessage({ type: 'add', tasks: data.tasks });
       } else {
         onMessage({ type: 'ignored', originalMessage: data });
       }

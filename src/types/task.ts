@@ -86,6 +86,7 @@ export function fillNewTask(
     instanceOfProject: params.instanceOfProject ?? null,
     displayOrder: params.displayOrder ?? null,
     special: params.special ?? null,
+    extensionId: params.extensionId ?? null,
   };
 }
 

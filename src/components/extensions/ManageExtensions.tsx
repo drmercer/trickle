@@ -4,9 +4,12 @@ import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { useExtensions } from '../providers/ExtensionsProvider';
+import { useExtensions, type ExtensionWithState } from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
 import { useDeviceId } from '../../hooks/auth';
+import { useTaskStore } from '../../db/hooks/taskstore';
+import { Priority } from '../newtask/AddTaskView';
+import type { ProjectId } from '../../types/project';
 
 export function ManageExtensions() {
   const [runningExtensions] = useExtensions();
@@ -100,6 +103,9 @@ export function ManageExtensions() {
                   Remove
                 </Button>
                 {ext.record.deviceId && <div>(Specific to this device)</div>}
+                {ext.state.manifest.addTasks && (
+                  <ExtensionSettings extension={ext} />
+                )}
               </li>
             ))}
           </ul>
@@ -121,6 +127,72 @@ export function ManageExtensions() {
           )}
         </>
       )}
+    </div>
+  );
+}
+
+function ExtensionSettings({ extension }: { extension: ExtensionWithState }) {
+  const taskStore = useTaskStore();
+  const updateSettings = useMutation(api.extensions.updateSettings);
+
+  const handleToggleEnabled = async (enabled: boolean) => {
+    await updateSettings({
+      id: extension.record._id,
+      addTasksEnabled: enabled,
+    });
+  };
+
+  const handleProjectChange = async (projectId: ProjectId | null) => {
+    await updateSettings({
+      id: extension.record._id,
+      targetProjectId: projectId,
+    });
+  };
+
+  const handlePriorityChange = async (priority: Priority) => {
+    await updateSettings({
+      id: extension.record._id,
+      targetPriority: priority,
+    });
+  };
+
+  return (
+    <div style={{ marginTop: '1rem', padding: '0.5rem', border: '1px solid #ccc' }}>
+      <h4>Add Tasks Settings</h4>
+      <label>
+        <input
+          type="checkbox"
+          checked={extension.record.addTasksEnabled ?? false}
+          onInput={(e) => handleToggleEnabled((e.target as HTMLInputElement).checked)}
+        />
+        Enable adding tasks
+      </label>
+      <div>
+        Project:
+        <select
+          value={extension.record.targetProjectId ?? ''}
+          onChange={(e) => handleProjectChange((e.currentTarget.value || null) as ProjectId | null)}
+        >
+          <option value="">My day</option>
+          {taskStore.projects.map((p) => (
+            <option key={p.id} value={p.id}>
+              {p.title}
+            </option>
+          ))}
+        </select>
+      </div>
+      <div>
+        Priority:
+        <select
+          value={extension.record.targetPriority ?? Priority.Next}
+          onChange={(e) => handlePriorityChange(e.currentTarget.value as Priority)}
+        >
+          <option value={Priority.Next}>Do next</option>
+          <option value={Priority.PrioritizeNext}>Sort next</option>
+          <option value={Priority.PrioritizeLater}>Sort later</option>
+          <option value={Priority.Later}>Do later</option>
+        </select>
+      </div>
     </div>
   );
 }

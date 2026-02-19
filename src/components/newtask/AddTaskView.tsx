@@ -16,10 +16,11 @@ import { activeTaskAncestryForStore } from '../../fn/task/active';
 import { NewTaskInput } from './NewTaskInput';
 import { stringifyUserDateTime } from '../../utils/userdate';
 
-enum Priority {
+export enum Priority {
   Next = 'next',
   PrioritizeNext = 'pnext',
   PrioritizeLater = 'plater',
+  Later = 'later',
 }
 
 function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
@@ -36,7 +37,7 @@ function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
   return { siblings, index };
 }
 
-function getNextDisplayOrder(
+export function getNextDisplayOrder(
   projectId: ProjectId | null,
   store: TasksStore,
 ): number {
@@ -44,7 +45,7 @@ function getNextDisplayOrder(
   return getDisplayOrderForMovingToIdx(siblings, index);
 }
 
-function priorityToDisplayOrder(
+export function priorityToDisplayOrder(
   p: Priority,
   projectId: ProjectId | null,
   store: TasksStore,
@@ -55,6 +56,9 @@ function priorityToDisplayOrder(
     case Priority.PrioritizeNext:
     case Priority.PrioritizeLater:
       return null;
+    case Priority.Later:
+      const { siblings } = getNextIndex(store, projectId);
+      return getDisplayOrderForMovingToIdx(siblings, siblings.length);
     default:
       assertNever(p);
   }
@@ -157,6 +161,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           <option value={Priority.Next}>Do next</option>
           <option value={Priority.PrioritizeNext}>Sort next</option>
           <option value={Priority.PrioritizeLater}>Sort later</option>
+          <option value={Priority.Later}>Do later</option>
         </select>
         {/* // TODO fix this button (lift out NTI state into a hook and pass it in?)
       <Button onClick={}>

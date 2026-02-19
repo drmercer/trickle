@@ -3,6 +3,7 @@
 export interface ExtensionManifest {
   title?: string;
   import?: string;
+  addTasks?: boolean;
   events?: {
     headTask?: boolean;
   };

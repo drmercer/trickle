@@ -18,10 +18,13 @@ export function ExtensionTaskHandler() {
         return;
       }
 
-      const { addTasksEnabled, targetProjectId, targetPriority } = extension.record;
+      const { addTasksEnabled, targetProjectId, targetPriority } =
+        extension.record;
 
       if (!addTasksEnabled) {
-        console.log(`Extension ${extension.record._id} tried to add tasks but addTasksEnabled is false`);
+        console.log(
+          `Extension ${extension.record._id} tried to add tasks but addTasksEnabled is false`,
+        );
         return;
       }
 
@@ -30,9 +33,14 @@ export function ExtensionTaskHandler() {
 
       const processTasks = async () => {
         const addedInThisBatch = new Set<string>();
-        const extensionTasks = taskStore.open.filter(t => t.extensionId === extension.record._id);
+        const extensionTasks = taskStore.open.filter(
+          (t) => t.extensionId === extension.record._id,
+        );
         const existingTaskNames = new Set(
-          extensionTasks.map(t => parseUserText(t.text, { projects: taskStore.projects }).taskText)
+          extensionTasks.map(
+            (t) =>
+              parseUserText(t.text, { projects: taskStore.projects }).taskText,
+          ),
         );
 
         for (const taskData of tasksToAdd) {
@@ -58,13 +66,19 @@ export function ExtensionTaskHandler() {
 
           // Deduplicate against existing tasks from the same extension
           if (existingTaskNames.has(newTaskName)) {
-            console.log(`Skipping duplicate task from extension ${extension.record._id}: ${newTaskName}`);
+            console.log(
+              `Skipping duplicate task from extension ${extension.record._id}: ${newTaskName}`,
+            );
             continue;
           }
 
           addedInThisBatch.add(newTaskName);
 
-          const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
+          const displayOrder = priorityToDisplayOrder(
+            priority,
+            projectId,
+            taskStore,
+          );
 
           await addTask({
             text,

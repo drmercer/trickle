@@ -4,7 +4,10 @@ import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import { useExtensions, type ExtensionWithState } from '../providers/ExtensionsProvider';
+import {
+  useExtensions,
+  type ExtensionWithState,
+} from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
 import { useDeviceId } from '../../hooks/auth';
 import { useTaskStore } from '../../db/hooks/taskstore';
@@ -157,13 +160,17 @@ function ExtensionSettings({ extension }: { extension: ExtensionWithState }) {
   };
 
   return (
-    <div style={{ marginTop: '1rem', padding: '0.5rem', border: '1px solid #ccc' }}>
+    <div
+      style={{ marginTop: '1rem', padding: '0.5rem', border: '1px solid #ccc' }}
+    >
       <h4>Add Tasks Settings</h4>
       <label>
         <input
           type="checkbox"
           checked={extension.record.addTasksEnabled ?? false}
-          onInput={(e) => handleToggleEnabled((e.target as HTMLInputElement).checked)}
+          onInput={(e) =>
+            handleToggleEnabled((e.target as HTMLInputElement).checked)
+          }
         />
         Enable adding tasks
       </label>
@@ -171,7 +178,11 @@ function ExtensionSettings({ extension }: { extension: ExtensionWithState }) {
         Project:
         <select
           value={extension.record.targetProjectId ?? ''}
-          onChange={(e) => handleProjectChange((e.currentTarget.value || null) as ProjectId | null)}
+          onChange={(e) =>
+            handleProjectChange(
+              (e.currentTarget.value || null) as ProjectId | null,
+            )
+          }
         >
           <option value="">My day</option>
           {taskStore.projects.map((p) => (
@@ -185,7 +196,9 @@ function ExtensionSettings({ extension }: { extension: ExtensionWithState }) {
         Priority:
         <select
           value={extension.record.targetPriority ?? Priority.Next}
-          onChange={(e) => handlePriorityChange(e.currentTarget.value as Priority)}
+          onChange={(e) =>
+            handlePriorityChange(e.currentTarget.value as Priority)
+          }
         >
           <option value={Priority.Next}>Do next</option>
           <option value={Priority.PrioritizeNext}>Sort next</option>

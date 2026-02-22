@@ -31,7 +31,7 @@ export interface ExtensionWithState {
 export type IncomingExtensionMessagePayload =
   | { type: 'init'; manifest: ExtensionManifest }
   | { type: 'import'; tasks: string[] }
-  | { type: 'add'; tasks: any[] }
+  | { type: 'add'; tasks: string[] }
   | { type: 'invalid'; reason: string; originalMessage?: any }
   | { type: 'ignored'; originalMessage?: any };
 

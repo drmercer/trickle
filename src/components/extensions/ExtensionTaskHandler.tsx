@@ -43,12 +43,12 @@ export function ExtensionTaskHandler() {
           ),
         );
 
-        for (const taskData of tasksToAdd) {
-          const text = typeof taskData === 'string' ? taskData : taskData?.text;
-          if (typeof text !== 'string') {
-            console.warn('Received non-string task text in add:', taskData);
+        for (const taskString of tasksToAdd) {
+          if (typeof taskString !== 'string') {
+            console.warn('Received non-string task in add:', taskString);
             continue;
           }
+          const text = taskString;
 
           const {
             taskText: newTaskName,

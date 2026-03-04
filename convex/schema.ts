@@ -76,7 +76,6 @@ export default defineSchema({
     ownerId: v.id('users'),
     // if the deviceId is set, then the extension only runs on that device
     deviceId: v.optional(v.string()),
-    manifest: v.optional(v.any()),
     externalEventRules: v.optional(
       v.array(
         v.object({

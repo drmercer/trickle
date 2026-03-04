@@ -22,6 +22,12 @@ import type {
   ExtensionState,
 } from '../../hooks/extensions';
 import { useDeviceId } from '../../hooks/auth';
+import { useMutation } from 'convex/react';
+import { api } from '../../../convex/_generated/api';
+import { useTaskStore } from '../../db/hooks/taskstore';
+import { useTaskMutation } from '../../db/hooks/task';
+import { parseUserText } from '../../fn/task/shorthand';
+import { priorityToDisplayOrder } from '../../fn/task/priority';
 
 export interface ExtensionWithState {
   record: ValidExtension;
@@ -218,8 +224,9 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
     });
   };
 
-  const updateManifest = useMutation(api.extensions.updateManifest);
-  const emitEvent = useMutation(api.extensions.emitEvent);
+  const initDefaultRules = useMutation(api.extensions.initDefaultRules);
+  const taskStore = useTaskStore();
+  const taskMutation = useTaskMutation();
 
   useExtensionMessageHandler(({ extension, message }) => {
     console.log('Extension message received:', message);
@@ -232,25 +239,100 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
         },
       });
 
-      // Update manifest in DB if it changed
+      // Initialize default rules if externalEvents is present and no rules exist
       if (
-        JSON.stringify(extension.record.manifest) !==
-        JSON.stringify(message.manifest)
+        message.manifest.externalEvents &&
+        (!extension.record.externalEventRules ||
+          extension.record.externalEventRules.length === 0)
       ) {
-        updateManifest({
-          id: extension.record._id,
-          manifest: message.manifest,
-        }).catch((err) =>
-          console.error('Failed to update extension manifest:', err),
+        initDefaultRules({ id: extension.record._id }).catch((err) =>
+          console.error('Failed to initialize default rules:', err),
         );
       }
     } else if (message.type === 'emitExternalEvent') {
-      emitEvent({
-        extensionId: extension.record._id,
-        eventText: message.eventText,
-      }).catch((err) =>
-        console.error('Failed to emit external event:', err),
+      const rules = extension.record.externalEventRules || [];
+      let matchedRule = null;
+      let matchResult = null;
+
+      for (const rule of rules) {
+        const regex = new RegExp(rule.regex);
+        const match = message.eventText.match(regex);
+        if (match) {
+          matchedRule = rule;
+          matchResult = match;
+          break;
+        }
+      }
+
+      if (!matchedRule || !matchResult) {
+        return;
+      }
+
+      let outputText = matchedRule.output;
+      for (let i = 0; i < matchResult.length; i++) {
+        outputText = outputText.replace(
+          new RegExp(`\\\\${i}`, 'g'),
+          matchResult[i],
+        );
+      }
+
+      const parsed = parseUserText(outputText, {
+        projects: taskStore.projects,
+      });
+
+      const taskText = parsed.taskText || outputText;
+
+      // Deduplicate against existing tasks from the same extension
+      const duplicate = taskStore.open.find(
+        (t) =>
+          t.extensionId === extension.record._id &&
+          t.text === taskText &&
+          !t.complete,
       );
+
+      if (duplicate) {
+        // Update existing task if applicable
+        if (parsed.urgentAt) {
+          const existingUrgentAt = duplicate.urgent?.at;
+          const newUrgentAt = parsed.urgentAt;
+          if (!existingUrgentAt || newUrgentAt < existingUrgentAt) {
+            taskMutation({
+              updates: [
+                {
+                  _id: duplicate._id,
+                  urgent: { at: newUrgentAt, appliedAt: Date.now() },
+                },
+              ],
+            }).catch((err) => console.error('Failed to update task:', err));
+          }
+        }
+      } else {
+        // Create new task
+        const projectId =
+          matchedRule.projectId || parsed.instanceOfProject?.id || null;
+        const displayOrder = priorityToDisplayOrder(
+          matchedRule.priority,
+          projectId,
+          taskStore,
+        );
+
+        taskMutation({
+          newTasks: [
+            {
+              text: taskText,
+              projectId,
+              displayOrder,
+              urgent: parsed.urgentAt
+                ? { at: parsed.urgentAt, appliedAt: Date.now() }
+                : undefined,
+              doable: parsed.doableAfter
+                ? { at: parsed.doableAfter, appliedAt: Date.now() }
+                : undefined,
+              extensionId: extension.record._id,
+            },
+          ],
+        }).catch((err) => console.error('Failed to add task:', err));
+      }
     }
   });
 

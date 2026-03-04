@@ -28,7 +28,6 @@ export interface TaskTiming {
 export interface Task extends Omit<Doc<'tasks'>, 'ownerId' | '_id'> {
   // this allows for temp IDs, which are used for optimistic updates
   _id: TaskId;
-  extensionId?: Id<'extensions'> | null;
 }
 
 export interface PlannedTask extends Task {

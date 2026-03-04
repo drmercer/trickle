@@ -20,6 +20,7 @@ enum Priority {
   Next = 'next',
   PrioritizeNext = 'pnext',
   PrioritizeLater = 'plater',
+  Later = 'later',
 }
 
 function getNextIndex(store: TasksStore, projectId: ProjectId | null) {
@@ -55,6 +56,10 @@ function priorityToDisplayOrder(
     case Priority.PrioritizeNext:
     case Priority.PrioritizeLater:
       return null;
+    case Priority.Later:
+      const siblings: PlannedTask[] =
+        store.byProject.get(projectId)?.filter(isPlanned) ?? [];
+      return getDisplayOrderForMovingToIdx(siblings, siblings.length);
     default:
       assertNever(p);
   }
@@ -157,6 +162,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
           <option value={Priority.Next}>Do next</option>
           <option value={Priority.PrioritizeNext}>Sort next</option>
           <option value={Priority.PrioritizeLater}>Sort later</option>
+          <option value={Priority.Later}>Do later</option>
         </select>
         {/* // TODO fix this button (lift out NTI state into a hook and pass it in?)
       <Button onClick={}>

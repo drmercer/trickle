@@ -20,6 +20,8 @@ An `ExtensionManifest` object with the following properties:
 *   `import` (optional, string): A human-readable label for a menu item. If present, this label will be shown in the "import" menu in Trickle. When the user clicks this menu item, the extension's iframe will be opened, allowing the extension to fire the `"trickleAction": "import"` action.
 *   `events` (optional, object): An object specifying which events your extension wants to subscribe to.
     *   `headTask` (boolean): Set to `true` if you want to receive updates when the user's active task changes.
+*   `externalEvents` (optional, object): Configuration for external events emitted by the extension.
+    *   `examples` (array of strings): One or more example events to show what kind of events the extension emits.
 
 **Example:**
 
@@ -30,9 +32,36 @@ An `ExtensionManifest` object with the following properties:
   "import": "Import from my awesome extension",
   "events": {
     "headTask": true
+  },
+  "externalEvents": {
+    "examples": [
+      "New email from Alice: 'Lunch tomorrow?'",
+      "PR #123 needs your review"
+    ]
   }
 }
 ```
+
+### `emitExternalEvent`
+
+Sent when your extension wants to emit an external event that might need to go on the user's task list.
+
+**`trickleAction`: `emitExternalEvent`**
+
+**Payload:**
+
+An object containing an `eventText` property, which is an arbitrary text string representing the event.
+
+**Example:**
+
+```json
+{
+  "trickleAction": "emitExternalEvent",
+  "eventText": "New email from Alice: 'Lunch tomorrow?'"
+}
+```
+
+The user can configure rules (using regex) to map these events into tasks in Trickle. Capture groups like `\1` in the output template will be replaced by the corresponding capture group from the event text. `\0` refers to the entire event text.
 
 ### `import`
 

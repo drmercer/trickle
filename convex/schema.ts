@@ -43,10 +43,13 @@ export default defineSchema({
       ),
     ),
     parentId: nullish(v.id('tasks')),
+    extensionId: nullish(v.id('extensions')),
     // TODO remove these!
     projectId: nullish(v.id('projects')),
     instanceOfProject: nullish(v.id('projects')),
-  }).index('by_owner', ['ownerId', 'complete']),
+  })
+    .index('by_owner', ['ownerId', 'complete'])
+    .index('by_extension', ['extensionId']),
 
   users: defineTable({
     tokenId: v.string(),
@@ -73,5 +76,16 @@ export default defineSchema({
     ownerId: v.id('users'),
     // if the deviceId is set, then the extension only runs on that device
     deviceId: v.optional(v.string()),
+    manifest: v.optional(v.any()),
+    externalEventRules: v.optional(
+      v.array(
+        v.object({
+          regex: v.string(),
+          output: v.string(),
+          projectId: nullish(v.id('projects')),
+          priority: v.string(),
+        }),
+      ),
+    ),
   }).index('by_owner', ['ownerId']),
 });

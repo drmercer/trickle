@@ -31,6 +31,7 @@ export interface ExtensionWithState {
 export type IncomingExtensionMessagePayload =
   | { type: 'init'; manifest: ExtensionManifest }
   | { type: 'import'; tasks: string[] }
+  | { type: 'emitExternalEvent'; eventText: string }
   | { type: 'invalid'; reason: string; originalMessage?: any }
   | { type: 'ignored'; originalMessage?: any };
 
@@ -119,6 +120,11 @@ export function useExtensionMessageHandler(handler: OnMessageFromExtension) {
         });
       } else if (data && data.trickleAction === 'import') {
         onMessage({ type: 'import', tasks: data.tasks });
+      } else if (data && data.trickleAction === 'emitExternalEvent') {
+        onMessage({
+          type: 'emitExternalEvent',
+          eventText: data.eventText,
+        });
       } else {
         onMessage({ type: 'ignored', originalMessage: data });
       }
@@ -212,10 +218,10 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
     });
   };
 
+  const updateManifest = useMutation(api.extensions.updateManifest);
+  const emitEvent = useMutation(api.extensions.emitEvent);
+
   useExtensionMessageHandler(({ extension, message }) => {
-    if (extension.record._id !== extension.record._id) {
-      return;
-    }
     console.log('Extension message received:', message);
     if (message.type === 'init') {
       dispatch({
@@ -225,6 +231,26 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
           manifest: message.manifest,
         },
       });
+
+      // Update manifest in DB if it changed
+      if (
+        JSON.stringify(extension.record.manifest) !==
+        JSON.stringify(message.manifest)
+      ) {
+        updateManifest({
+          id: extension.record._id,
+          manifest: message.manifest,
+        }).catch((err) =>
+          console.error('Failed to update extension manifest:', err),
+        );
+      }
+    } else if (message.type === 'emitExternalEvent') {
+      emitEvent({
+        extensionId: extension.record._id,
+        eventText: message.eventText,
+      }).catch((err) =>
+        console.error('Failed to emit external event:', err),
+      );
     }
   });
 

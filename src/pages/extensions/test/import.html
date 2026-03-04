@@ -23,6 +23,7 @@
     </div>
     <footer>
       <button id="importTasksButton">Import Tasks</button>
+      <button id="emitEventsButton">Emit Events (after 5s)</button>
     </footer>
   </div>
 
@@ -33,6 +34,12 @@
     window.parent.postMessage({
       trickleAction: "init",
       import: "Test Extension",
+      externalEvents: {
+        examples: [
+          "Event 1",
+          "Event 2: something happened"
+        ]
+      }
     }, trickleOrigin);
 
     const taskArea = document.getElementById('taskImportArea');
@@ -65,6 +72,34 @@
     }
 
     document.getElementById('importTasksButton').onclick = sendImportMessage;
+
+    function sendEmitEventMessage(eventText) {
+      window.parent.postMessage({
+        trickleAction: "emitExternalEvent",
+        eventText: eventText,
+      }, trickleOrigin);
+      console.log('Test Extension: Sent emitExternalEvent message', eventText);
+    }
+
+    async function emitEventsSequentially() {
+      const tasksRaw = taskArea.value.trim();
+      const eventsArray = tasksRaw.split('\n').map(t => t.trim()).filter(t => t.length > 0);
+
+      if (eventsArray.length === 0) {
+        return;
+      }
+
+      console.log('Test Extension: Waiting 5 seconds before emitting events...');
+      await new Promise(resolve => setTimeout(resolve, 5000));
+
+      for (const eventText of eventsArray) {
+        sendEmitEventMessage(eventText);
+        await new Promise(resolve => setTimeout(resolve, 1000));
+      }
+      console.log('Test Extension: Finished emitting events');
+    }
+
+    document.getElementById('emitEventsButton').onclick = emitEventsSequentially;
   </script>
 </body>
 

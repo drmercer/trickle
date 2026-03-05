@@ -25,9 +25,8 @@ export const add = mutation({
 
 // Re-export for completeness
 export { list };
-import { initDefaultRules } from './extensions/initDefaultRules';
 import { updateRules } from './extensions/updateRules';
-export { initDefaultRules, updateRules };
+export { updateRules };
 
 export const remove = mutation({
   args: { id: v.id('extensions') },

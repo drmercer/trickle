@@ -65,3 +65,12 @@ export function isPlanningTaskNeeded(
     nextTask.special.project !== projectId
   );
 }
+
+export const DEFAULT_RULES = [
+  {
+    regex: '.*',
+    output: '\\0',
+    projectId: null,
+    priority: 'plater',
+  },
+];

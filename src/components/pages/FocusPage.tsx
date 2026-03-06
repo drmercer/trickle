@@ -40,7 +40,6 @@ export function FocusPage() {
   const setSelectedProject = useSetSelectedProject();
 
   const [showAddModal, setShowAddModal] = useState(false);
-  const canAdd = !headTask || headTask.special?.type !== 'planning';
 
   const [extensions] = useExtensions();
 
@@ -98,18 +97,14 @@ export function FocusPage() {
         )}
       </main>
       <footer>
-        {canAdd && (
-          <button
-            onClick={() => setShowAddModal(true)}
-            aria-label="Add activity"
-          >
-            ➕ Add activity
-          </button>
-        )}
+        <span>Happy focusing. :)</span>
+        <button onClick={() => setShowAddModal(true)} aria-label="Add activity">
+          ＋
+        </button>
+        <Modal open={showAddModal} onEscape={() => setShowAddModal(false)}>
+          <AddTaskView onTaskAdded={() => setShowAddModal(false)} />
+        </Modal>
       </footer>
-      <Modal open={showAddModal} onEscape={() => setShowAddModal(false)}>
-        <AddTaskView onTaskAdded={() => setShowAddModal(false)} />
-      </Modal>
     </div>
   );
 }

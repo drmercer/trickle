@@ -15,6 +15,9 @@ import { useExtensions } from '../providers/ExtensionsProvider';
 import { ExternalEventProcessor } from '../extensions/ExternalEventProcessor';
 import { isTempTaskId, type TaskId } from '../../types/task';
 import type { Id } from '../../types/convexid';
+import { Modal } from '../ui/Modal';
+import { useModal } from '../providers/ModalProvider';
+import { AddTaskView } from '../newtask/AddTaskView';
 
 export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
@@ -38,6 +41,8 @@ export function FocusPage() {
   const setSelectedProject = useSetSelectedProject();
 
   const [extensions] = useExtensions();
+
+  const { isModalOpen, closeModal } = useModal();
 
   // whenever head task changes, emit a postMessage.
   const sentMessages = useRef<Record<Id<'extensions'>, TaskId>>({});
@@ -92,6 +97,9 @@ export function FocusPage() {
           </div>
         )}
       </main>
+      <Modal isOpen={isModalOpen} onClose={closeModal}>
+        <AddTaskView />
+      </Modal>
     </div>
   );
 }

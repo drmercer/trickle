@@ -31,6 +31,7 @@ export interface ExtensionWithState {
 export type IncomingExtensionMessagePayload =
   | { type: 'init'; manifest: ExtensionManifest }
   | { type: 'import'; tasks: string[] }
+  | { type: 'emitExternalEvent'; eventText: string }
   | { type: 'invalid'; reason: string; originalMessage?: any }
   | { type: 'ignored'; originalMessage?: any };
 
@@ -119,6 +120,11 @@ export function useExtensionMessageHandler(handler: OnMessageFromExtension) {
         });
       } else if (data && data.trickleAction === 'import') {
         onMessage({ type: 'import', tasks: data.tasks });
+      } else if (data && data.trickleAction === 'emitExternalEvent') {
+        onMessage({
+          type: 'emitExternalEvent',
+          eventText: data.eventText,
+        });
       } else {
         onMessage({ type: 'ignored', originalMessage: data });
       }
@@ -213,9 +219,6 @@ function ExtensionIframe({ extension, dispatch }: ExtensionIframeProps) {
   };
 
   useExtensionMessageHandler(({ extension, message }) => {
-    if (extension.record._id !== extension.record._id) {
-      return;
-    }
     console.log('Extension message received:', message);
     if (message.type === 'init') {
       dispatch({

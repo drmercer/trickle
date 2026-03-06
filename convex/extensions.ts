@@ -23,8 +23,10 @@ export const add = mutation({
   },
 });
 
-// Re-export the list query for completeness
+// Re-export for completeness
 export { list };
+import { updateRules } from './extensions/updateRules';
+export { updateRules };
 
 export const remove = mutation({
   args: { id: v.id('extensions') },

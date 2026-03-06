@@ -7,6 +7,7 @@ export interface ButtonProps {
   type?: 'button' | 'reset' | 'submit';
   children?: ReactNode;
   popovertarget?: string;
+  disabled?: boolean;
 }
 
 export function Button({ children, ...props }: ButtonProps) {

@@ -12,6 +12,7 @@ import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
 import { useEffect, useRef } from 'react';
 import { useExtensions } from '../providers/ExtensionsProvider';
+import { ExternalEventProcessor } from '../extensions/ExternalEventProcessor';
 import { isTempTaskId, type TaskId } from '../../types/task';
 import type { Id } from '../../types/convexid';
 
@@ -81,6 +82,7 @@ export function FocusPage() {
 
   return (
     <div className="t-fullheight">
+      <ExternalEventProcessor />
       <AppBar />
       <main ref={mainRef}>
         {headTask && (

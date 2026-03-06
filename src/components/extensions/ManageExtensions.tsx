@@ -1,5 +1,8 @@
 import React, { useState } from 'react';
-import { useRawInvalidExtensions } from '../../db/hooks/extensions';
+import {
+  useRawInvalidExtensions,
+  type ValidExtension,
+} from '../../db/hooks/extensions';
 import { useMutation } from 'convex/react';
 import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
@@ -7,6 +10,7 @@ import { Input } from '../ui/Input';
 import { useExtensions } from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
 import { useDeviceId } from '../../hooks/auth';
+import { ConfigureRules } from './ConfigureRules';
 
 export function ManageExtensions() {
   const [runningExtensions] = useExtensions();
@@ -27,6 +31,13 @@ export function ManageExtensions() {
 
   const [newExtensionUrl, setNewExtensionUrl] = useState('');
   const [isDeviceSpecific, setIsDeviceSpecific] = useState(false);
+  const [selectedExtensionId, setSelectedExtensionId] = useState<string | null>(
+    null,
+  );
+
+  const selectedExtension = runningExtensions?.find(
+    (e) => e.record._id === selectedExtensionId,
+  );
 
   const handleAddExtension = async (event: React.FormEvent) => {
     event.preventDefault();
@@ -50,6 +61,15 @@ export function ManageExtensions() {
       );
     }
   };
+
+  if (selectedExtension) {
+    return (
+      <ConfigureRules
+        extension={selectedExtension}
+        onDone={() => setSelectedExtensionId(null)}
+      />
+    );
+  }
 
   return (
     <div>
@@ -83,6 +103,13 @@ export function ManageExtensions() {
             {runningExtensions.map((ext) => (
               <li key={ext.record._id} className="t-card">
                 <span>{ext.record.url.url}</span>
+                {ext.state.manifest?.externalEvents && (
+                  <Button
+                    onClick={() => setSelectedExtensionId(ext.record._id)}
+                  >
+                    Configure Event Rules
+                  </Button>
+                )}
                 <Button
                   onClick={async () => {
                     try {

@@ -6,6 +6,9 @@ export interface ExtensionManifest {
   events?: {
     headTask?: boolean;
   };
+  externalEvents?: {
+    examples: string[];
+  };
 }
 
 export interface ExtensionState {

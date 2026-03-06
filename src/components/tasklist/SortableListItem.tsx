@@ -23,6 +23,7 @@ export function SortableListItem({ children, id }: SortableListItemProps) {
     <div ref={setNodeRef} style={style}>
       {children(
         // "as any" to get preact to work
+        // eslint-disable-next-line no-restricted-syntax
         <UnstyledButton {...(attributes as any)} {...listeners}>
           ⇅
         </UnstyledButton>,

@@ -11,6 +11,7 @@ if (globalThis.window) {
   // Global state: client-side error listeners:
   const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
     console.error('Uncaught error!', e);
+    // eslint-disable-next-line no-restricted-syntax
     const error = (e as any).error || (e as any).reason;
     const errorInfo: HTMLElement =
       document.getElementById(ErrorInfoId) || document.createElement('div');

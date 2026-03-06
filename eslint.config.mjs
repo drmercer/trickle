@@ -28,6 +28,13 @@ export default tseslint.config(
       'react/react-in-jsx-scope': 'off',
       // don't really see a reason to care about this
       'react/no-unescaped-entities': 'off',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "TSAsExpression[typeAnnotation.type='TSAnyKeyword']",
+          message: 'Do not use "as any". Use a more specific type instead.',
+        },
+      ],
     },
   },
   { // global ignores

@@ -37,6 +37,7 @@ export async function findApiConnection(
 ): Promise<Doc<'connections'> | undefined> {
   const conn = await db
     .query('connections')
+    // eslint-disable-next-line no-restricted-syntax
     .withIndex('by_api_key', (q) => q.eq('typeDetails.apiKey', apiKey as any))
     .unique();
   return conn ?? undefined;
@@ -67,6 +68,7 @@ export function withAuth<T, C extends Ctx, P extends Record<string, any> = {}>(
       ? await findApiConnection(ctx.db, apiKey)
       : undefined;
     const user = apiKey ? undefined : await maybeGetAuthUser(ctx);
+    // eslint-disable-next-line no-restricted-syntax
     return await f({ ...ctx, user, connection }, (args || {}) as any);
   };
 }
@@ -101,6 +103,7 @@ export function withAuthUser<
     if (!user) {
       throw new ConvexError('Not authenticated - user required');
     }
+    // eslint-disable-next-line no-restricted-syntax
     return await f({ ...ctx, user }, (args || {}) as any);
   });
   return (ctx, args) => fn(ctx, args);

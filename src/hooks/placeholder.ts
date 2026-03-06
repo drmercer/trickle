@@ -79,6 +79,7 @@ export function useNewTaskPlaceholder({
       });
       showAlert('Added activity', 'success');
     } catch (err) {
+      // eslint-disable-next-line no-restricted-syntax
       showAlert(`Failed to add activity. (${(err as any)?.message})`, 'error');
       setNewTaskDisplayOrder(newTaskDisplayOrder);
       throw err;

@@ -10,7 +10,9 @@ import { usePipMode } from '../../hooks/pip';
 import { useCompleteTask } from '../../hooks/quickactions';
 import { ProjectBreadcrumbs } from '../ProjectBreadcrumbs2';
 import { FocusTaskCard } from '../focus/FocusTaskCard';
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Modal } from '../ui/Modal';
+import { AddTaskView } from '../newtask/AddTaskView';
 import { useExtensions } from '../providers/ExtensionsProvider';
 import { ExternalEventProcessor } from '../extensions/ExternalEventProcessor';
 import { isTempTaskId, type TaskId } from '../../types/task';
@@ -36,6 +38,9 @@ export function FocusPage() {
   );
 
   const setSelectedProject = useSetSelectedProject();
+
+  const [showAddModal, setShowAddModal] = useState(false);
+  const canAdd = !headTask || headTask.special?.type !== 'planning';
 
   const [extensions] = useExtensions();
 
@@ -92,6 +97,19 @@ export function FocusPage() {
           </div>
         )}
       </main>
+      <footer>
+        {canAdd && (
+          <button
+            onClick={() => setShowAddModal(true)}
+            aria-label="Add activity"
+          >
+            ➕ Add activity
+          </button>
+        )}
+      </footer>
+      <Modal open={showAddModal} onEscape={() => setShowAddModal(false)}>
+        <AddTaskView onTaskAdded={() => setShowAddModal(false)} />
+      </Modal>
     </div>
   );
 }

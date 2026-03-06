@@ -6,7 +6,6 @@ import { isUrgentNow } from '../../fn/task/urgent';
 import { useNow } from '../../hooks/datetime';
 import { parseUserDate, stringifyUserDateTime } from '../../utils/userdate';
 import { TaskText } from '../TaskText';
-import { AddTaskView } from '../newtask/AddTaskView';
 import { PlanPageContents } from '../pages/plan/PlanPageContents';
 import { useShowAlert } from '../providers/AlertsProvider';
 import { Button } from '../ui/Button';
@@ -42,10 +41,6 @@ export function FocusTaskCard({
   const isPlanning = headTask.special?.type === 'planning';
 
   const completeTask = useCompleteTask(headTask);
-
-  const [add, setAdd] = useState(false);
-  const canAdd = !isPlanning;
-  const showAddTaskView = add && canAdd;
 
   // TODO extract snooze UI into a subcomponent that stores the interruptDoable state
   useEffect(() => {
@@ -161,11 +156,6 @@ export function FocusTaskCard({
             <PlanPageContents />
           </div>
         )}
-        {showAddTaskView && !snoozeVisible && (
-          <div className="t-card">
-            <AddTaskView />
-          </div>
-        )}
         {snoozeVisible && (
           <form key="snoozing" onSubmit={preventDefaultAnd(submitDoable)}>
             Doable at:
@@ -195,13 +185,6 @@ export function FocusTaskCard({
           </form>
         )}
       </div>
-      {canAdd && (
-        <div>
-          <button onClick={() => setAdd((v) => !v)} aria-label="Add for later">
-            ➕
-          </button>
-        </div>
-      )}
     </div>
   );
 }

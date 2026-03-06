@@ -5,11 +5,11 @@ import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import type { ProjectId } from '../../types/project';
-import type { ValidExtension } from '../../db/hooks/extensions';
+import type { ExtensionWithState } from '../providers/ExtensionsProvider';
 import { DEFAULT_RULES } from '../../fn/task/priority';
 
 interface ConfigureRulesProps {
-  extension: ValidExtension;
+  extension: ExtensionWithState;
   onDone: () => void;
 }
 
@@ -17,15 +17,15 @@ export function ConfigureRules({ extension, onDone }: ConfigureRulesProps) {
   const taskStore = useTaskStore();
   const updateRules = useMutation(api.extensions.updateRules);
   const [rules, setRules] = useState(
-    extension.externalEventRules || DEFAULT_RULES,
+    extension.record.externalEventRules || DEFAULT_RULES,
   );
 
-  const manifest = (extension as any).manifest;
+  const manifest = extension.state.manifest;
 
   const handleSave = async (newRules: typeof rules) => {
     setRules(newRules);
     try {
-      await updateRules({ id: extension._id, rules: newRules });
+      await updateRules({ id: extension.record._id, rules: newRules });
     } catch (err) {
       console.error('Failed to update rules:', err);
     }
@@ -58,7 +58,9 @@ export function ConfigureRules({ extension, onDone }: ConfigureRulesProps) {
   return (
     <div>
       <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-        <h2>Configure rules for {manifest?.title || extension.url.url}</h2>
+        <h2>
+          Configure rules for {manifest?.title || extension.record.url.url}
+        </h2>
         <Button onClick={onDone}>Done</Button>
       </div>
 

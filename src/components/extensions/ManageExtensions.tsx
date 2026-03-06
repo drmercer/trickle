@@ -65,7 +65,7 @@ export function ManageExtensions() {
   if (selectedExtension) {
     return (
       <ConfigureRules
-        extension={selectedExtension.record}
+        extension={selectedExtension}
         onDone={() => setSelectedExtensionId(null)}
       />
     );
@@ -103,7 +103,7 @@ export function ManageExtensions() {
             {runningExtensions.map((ext) => (
               <li key={ext.record._id} className="t-card">
                 <span>{ext.record.url.url}</span>
-                {(ext.record as any).manifest?.externalEvents && (
+                {ext.state.manifest?.externalEvents && (
                   <Button
                     onClick={() => setSelectedExtensionId(ext.record._id)}
                   >

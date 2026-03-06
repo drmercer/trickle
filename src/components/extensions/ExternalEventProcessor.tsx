@@ -3,6 +3,7 @@ import { useTaskStore } from '../../db/hooks/taskstore';
 import { useTaskMutation } from '../../db/hooks/task';
 import { parseUserText } from '../../fn/task/shorthand';
 import { DEFAULT_RULES, priorityToDisplayOrder } from '../../fn/task/priority';
+import { Priority } from '../../types/priority';
 
 export function ExternalEventProcessor() {
   const taskStore = useTaskStore();
@@ -74,7 +75,7 @@ export function ExternalEventProcessor() {
       const projectId =
         matchedRule.projectId || parsed.instanceOfProject?.id || null;
       const displayOrder = priorityToDisplayOrder(
-        matchedRule.priority,
+        matchedRule.priority as Priority,
         projectId,
         taskStore,
       );

@@ -28,7 +28,7 @@ export function getNextDisplayOrder(
 }
 
 export function priorityToDisplayOrder(
-  p: Priority | string,
+  p: Priority,
   projectId: ProjectId | null,
   store: TasksStore,
 ): number | null {
@@ -43,14 +43,7 @@ export function priorityToDisplayOrder(
         store.byProject.get(projectId)?.filter(isPlanned) ?? [];
       return getDisplayOrderForMovingToIdx(siblings, siblings.length);
     default:
-      // Handle string values from rules
-      if (p === 'next') return getNextDisplayOrder(projectId, store);
-      if (p === 'later') {
-        const siblings: PlannedTask[] =
-          store.byProject.get(projectId)?.filter(isPlanned) ?? [];
-        return getDisplayOrderForMovingToIdx(siblings, siblings.length);
-      }
-      return null;
+      assertNever(p);
   }
 }
 

@@ -119,6 +119,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
       return true;
     } catch (e) {
       console.error(e);
+      // eslint-disable-next-line no-restricted-syntax
       showAlert(`Failed to add activity. (${(e as any)?.message})`, 'error');
       return false;
     }

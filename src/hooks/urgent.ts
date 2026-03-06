@@ -93,6 +93,7 @@ export function useBumpUrgentTasksWithSoundAndNotification(): void {
           'Urgent as of ' +
           stringifyUserDateTime(topTask.urgent?.at ?? new Date()),
         requireInteraction: true,
+        // eslint-disable-next-line no-restricted-syntax
         ['timestamp' as any]: topTask.urgent?.at || 0,
         icon: new URL('/favicon.svg', window.location.origin).href,
       });

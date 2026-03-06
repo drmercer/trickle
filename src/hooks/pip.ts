@@ -81,6 +81,7 @@ function drawText(data: PipData): void {
   }
 }
 
+// eslint-disable-next-line no-restricted-syntax
 const documentPictureInPicture = (window as any).documentPictureInPicture;
 
 export function usePipMode(
@@ -129,6 +130,7 @@ export function usePipMode(
     ctx.textAlign = 'center';
     // attempt to reduce text aliasing
     ctx.imageSmoothingEnabled = false;
+    // eslint-disable-next-line no-restricted-syntax
     (ctx as any).textRendering = 'optimizeLegibility';
 
     const vid = document.createElement('video');
@@ -166,6 +168,7 @@ export function usePipMode(
     if (next) {
       // https://googlechrome.github.io/samples/media-session/slides.html
       try {
+        // eslint-disable-next-line no-restricted-syntax
         navigator.mediaSession.setActionHandler('nextslide' as any, () => {
           next();
         });
@@ -180,6 +183,7 @@ export function usePipMode(
       // Commented out because sometimes the button disappears and idk why
       // try {
       //   navigator.mediaSession.setActionHandler("nexttrack", null);
+      //   // eslint-disable-next-line no-restricted-syntax
       //   navigator.mediaSession.setActionHandler("nextslide" as any, null);
       // } catch { }
     };

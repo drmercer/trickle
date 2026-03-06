@@ -52,6 +52,7 @@ export function AlertsProvider({ children }: AlertsProviderProps) {
   // TODO move to a child provider?
   useEffect(() => {
     const listener = (e: ErrorEvent | PromiseRejectionEvent) => {
+      // eslint-disable-next-line no-restricted-syntax
       const error: unknown = (e as any).error || (e as any).reason;
       console.error('Uncaught error!', error);
       showAlert('Oops, an error occurred: ' + error);

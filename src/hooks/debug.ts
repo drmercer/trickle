@@ -49,6 +49,7 @@ export function useLogChanges(tag: string, x: unknown): void {
 }
 
 export function useLogCalls<F extends Function>(tag: string, f: F): F {
+  // eslint-disable-next-line no-restricted-syntax
   return useCallback(
     (...args: any[]): any => {
       console.log(`${tag} called with`, args);

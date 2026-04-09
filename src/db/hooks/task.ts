@@ -102,19 +102,39 @@ export function useTaskMutation(): (
           authParams?: TrickleAuthParams,
         ) => {
           const { updates, newTasks } = args;
+
+          const newTasksWithTempIds =
+            newTasks?.map((t) => ({
+              ...fillNewTask(t),
+              _id: newTempTaskId(),
+              _creationTime: Date.now(),
+            })) ?? [];
+
           const dueUpdates = getMutationTriggeredUpdates(
             open ?? [],
             updates ?? [],
             Date.now(),
+            newTasksWithTempIds as Task[],
           );
           const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
 
-          const fullAdditions = (
-            newTasks?.map((t) => ({
-              ...t,
-              tempId: newTempTaskId(),
-            })) ?? []
-          ).concat(dueUpdates.additions);
+          const fullAdditions = newTasksWithTempIds
+            .map((t) => {
+              const { _id, ...rest } = t;
+              const enhanced = dueUpdates.additions.find(
+                (a) => a.tempId === _id,
+              );
+              return {
+                ...rest,
+                ...enhanced,
+                tempId: _id as TempTaskId,
+              } as NewTaskWithTempId;
+            })
+            .concat(
+              dueUpdates.additions.filter(
+                (a) => !newTasksWithTempIds.some((n) => n._id === a.tempId),
+              ) as NewTaskWithTempId[],
+            );
 
           const result = await mutation({
             updates: fullUpdates,

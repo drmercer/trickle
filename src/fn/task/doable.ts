@@ -70,6 +70,37 @@ const producers: AutomaticUpdateProducer[] = [
       activeBefore.at(-1)?._id !== headTaskId ? headTaskId : undefined;
     return { newHeadTaskId };
   },
+  // when the head task changes, track active time
+  ({ activeBefore, activeAfter, currentTime }) => {
+    const updates: TaskUpdate[] = [];
+
+    const oldHead = activeBefore.at(-1);
+    const newHead = activeAfter.at(-1);
+
+    if (oldHead?._id !== newHead?._id) {
+      if (oldHead && oldHead.activeSince) {
+        updates.push({
+          _id: oldHead._id,
+          activeTime:
+            (oldHead.activeTime ?? 0) + (currentTime - oldHead.activeSince),
+          activeSince: null,
+        });
+      }
+      if (newHead) {
+        updates.push({
+          _id: newHead._id,
+          activeSince: currentTime,
+        });
+      }
+    } else if (newHead && !newHead.activeSince) {
+      updates.push({
+        _id: newHead._id,
+        activeSince: currentTime,
+      });
+    }
+
+    return { updates };
+  },
 ];
 
 function _getMutationTriggeredUpdates(

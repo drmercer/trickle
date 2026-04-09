@@ -86,7 +86,7 @@ const producers: AutomaticUpdateProducer[] = [
           activeSince: null,
         });
       }
-      if (newHead) {
+      if (newHead && !newHead.activeSince) {
         updates.push({
           _id: newHead._id,
           activeSince: currentTime,

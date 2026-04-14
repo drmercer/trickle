@@ -7,6 +7,8 @@ import {
   applyUpdates,
   applyUpdatesAndAdditions,
   newTempTaskId,
+  sortByDisplayOrder,
+  type TempTaskId,
 } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
@@ -22,9 +24,10 @@ export function getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
+  newTasks: Task[] = [],
 ): MutationTriggeredUpdates {
   return getSafeUpdates(open, (open) =>
-    _getMutationTriggeredUpdates(open, updates, currentTime),
+    _getMutationTriggeredUpdates(open, updates, currentTime, newTasks),
   );
 }
 
@@ -47,7 +50,7 @@ const producers: AutomaticUpdateProducer[] = [
     ),
   }),
   // when there isn't going to be an active task, add a "plan my day" task
-  ({ activeAfter }) => ({
+  ({ activeAfter, currentTime }) => ({
     additions: activeAfter.length
       ? []
       : [
@@ -60,6 +63,7 @@ const producers: AutomaticUpdateProducer[] = [
               project: null,
             },
             tempId: newTempTaskId(),
+            activeSince: currentTime,
           },
         ],
   }),
@@ -70,16 +74,51 @@ const producers: AutomaticUpdateProducer[] = [
       activeBefore.at(-1)?._id !== headTaskId ? headTaskId : undefined;
     return { newHeadTaskId };
   },
+  // when the head task changes, track active time
+  ({ activeBefore, activeAfter, currentTime }) => {
+    const updates: TaskUpdate[] = [];
+
+    const oldHead = activeBefore.at(-1);
+    const newHead = activeAfter.at(-1);
+
+    if (oldHead?._id !== newHead?._id) {
+      if (oldHead && oldHead.activeSince) {
+        updates.push({
+          _id: oldHead._id,
+          activeTime:
+            (oldHead.activeTime ?? 0) + (currentTime - oldHead.activeSince),
+          activeSince: null,
+        });
+      }
+      if (newHead && !newHead.activeSince) {
+        updates.push({
+          _id: newHead._id,
+          activeSince: currentTime,
+        });
+      }
+    } else if (newHead && !newHead.activeSince) {
+      updates.push({
+        _id: newHead._id,
+        activeSince: currentTime,
+      });
+    }
+
+    return { updates };
+  },
 ];
 
 function _getMutationTriggeredUpdates(
   open: Task[],
   updates: TaskUpdate[],
   currentTime: number,
+  newTasks: Task[] = [],
 ): MutationTriggeredUpdates {
   const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
   // initial predictions given the original updates
-  let updatedOpen = applyUpdates(open, updates).filter((t) => !t.complete);
+  let updatedOpen = applyUpdates(open, updates)
+    .concat(newTasks)
+    .filter((t) => !t.complete)
+    .sort(sortByDisplayOrder);
   let byProjectAfter = byProjectFn(updatedOpen);
   let activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
 
@@ -106,8 +145,37 @@ function _getMutationTriggeredUpdates(
       activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
     }
     // update allResults
-    allResults.additions.push(...(produced.additions ?? []));
-    allResults.updates.push(...(produced.updates ?? []));
+    if (produced.additions) {
+      allResults.additions.push(...produced.additions);
+    }
+    if (produced.updates) {
+      for (const update of produced.updates) {
+        const additionIndex = allResults.additions.findIndex(
+          (a) => a.tempId === update._id,
+        );
+        const newTaskIndex = newTasks.findIndex((n) => n._id === update._id);
+
+        if (additionIndex !== -1) {
+          allResults.additions[additionIndex] = {
+            ...allResults.additions[additionIndex],
+            ...update,
+          };
+        } else if (newTaskIndex !== -1) {
+          // If the update is for a task that was just added by the user,
+          // we should actually return it as a new "addition" with the update merged in,
+          // because the caller expects additions to contain all fields.
+          const newTask = newTasks[newTaskIndex];
+          allResults.additions.push({
+            // eslint-disable-next-line no-restricted-syntax
+            ...(newTask as any),
+            ...update,
+            tempId: newTask._id as TempTaskId,
+          });
+        } else {
+          allResults.updates.push(update);
+        }
+      }
+    }
     allResults.newHeadTaskId =
       produced.newHeadTaskId ?? allResults.newHeadTaskId;
   }

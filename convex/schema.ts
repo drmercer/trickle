@@ -44,6 +44,8 @@ export default defineSchema({
     ),
     parentId: nullish(v.id('tasks')),
     extensionId: nullish(v.id('extensions')),
+    activeSince: nullish(v.number()),
+    activeTime: v.optional(v.number()),
     // TODO remove these!
     projectId: nullish(v.id('projects')),
     instanceOfProject: nullish(v.id('projects')),

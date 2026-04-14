@@ -28,7 +28,7 @@ export function FocusTaskCard({
   startPip,
   pipActive,
 }: FocusTaskCardProps) {
-  const now = useNow();
+  const now = useNow(1000);
   const updateTask = useTaskUpdate();
   const showAlert = useShowAlert();
   const [headTaskText, link] = taskLink(headTask.text);
@@ -104,6 +104,7 @@ export function FocusTaskCard({
             {stringifyUserDateTime(headTask.urgent?.at ?? new Date())}
           </p>
         )}
+        <ActiveTime headTask={headTask} now={now} />
         <footer>
           <div>
             {completeTask && (
@@ -187,4 +188,31 @@ export function FocusTaskCard({
       </div>
     </div>
   );
+}
+
+function ActiveTime({ headTask, now }: { headTask: Task; now: number }) {
+  const activeSince = headTask.activeSince;
+  const activeTime = headTask.activeTime ?? 0;
+  const totalActiveTime = activeSince
+    ? activeTime + (now - activeSince)
+    : activeTime;
+
+  if (totalActiveTime === 0) {
+    return null;
+  }
+
+  const seconds = Math.floor(totalActiveTime / 1000);
+  const h = Math.floor(seconds / 3600);
+  const m = Math.floor((seconds % 3600) / 60);
+  const s = seconds % 60;
+
+  const formatted = [
+    h > 0 ? `${h}h` : '',
+    m > 0 || h > 0 ? `${m}m` : '',
+    `${s}s`,
+  ]
+    .filter(Boolean)
+    .join(' ');
+
+  return <p>Active for {formatted}</p>;
 }

@@ -103,7 +103,7 @@ export function useTaskMutation(): (
         ) => {
           const { updates, newTasks } = args;
 
-          const newTasksWithTempIds =
+          const newTasksWithTempIds: Task[] =
             newTasks?.map((t) => ({
               ...fillNewTask(t),
               _id: newTempTaskId(),
@@ -114,30 +114,28 @@ export function useTaskMutation(): (
             open ?? [],
             updates ?? [],
             Date.now(),
-            newTasksWithTempIds as Task[],
+            newTasksWithTempIds,
           );
-          const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
 
-          const fullAdditions = newTasksWithTempIds
-            .map((t) => {
-              const { _id, ...rest } = t;
-              const enhanced = dueUpdates.additions.find(
-                (a) => a.tempId === _id,
-              );
+          const fullAdditions: NewTaskWithTempId[] = newTasksWithTempIds.map(
+            (t) => {
+              const enhanced = dueUpdates.updates.find((u) => u._id === t._id);
+              const { _id, _creationTime: _unused, ...rest } = t;
               return {
                 ...rest,
                 ...enhanced,
                 tempId: _id as TempTaskId,
-              } as NewTaskWithTempId;
-            })
-            .concat(
-              dueUpdates.additions.filter(
-                (a) => !newTasksWithTempIds.some((n) => n._id === a.tempId),
-              ) as NewTaskWithTempId[],
-            );
+              };
+            },
+          );
+          fullAdditions.push(...dueUpdates.additions);
+
+          const fullUpdatesForMutation = (updates ?? [])
+            .concat(dueUpdates.updates)
+            .filter((u) => !newTasksWithTempIds.some((n) => n._id === u._id));
 
           const result = await mutation({
-            updates: fullUpdates,
+            updates: fullUpdatesForMutation,
             newTasks: fullAdditions,
             newHeadTaskId: dueUpdates.newHeadTaskId,
             ...authParams,

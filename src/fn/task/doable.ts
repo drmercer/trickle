@@ -115,12 +115,14 @@ function _getMutationTriggeredUpdates(
 ): MutationTriggeredUpdates {
   const activeBefore = activeTaskAncestry(byIdFn(open), byProjectFn(open));
   // initial predictions given the original updates
-  let updatedOpen = applyUpdates(open, updates)
+  const updatedOpen = applyUpdates(open, updates);
+  const predictionOpen = updatedOpen
     .concat(newTasks)
     .filter((t) => !t.complete)
     .sort(sortByDisplayOrder);
-  let byProjectAfter = byProjectFn(updatedOpen);
-  let activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
+  const currentOpen = predictionOpen;
+  const byProjectAfter = byProjectFn(currentOpen);
+  const activeAfter = activeTaskAncestry(byIdFn(currentOpen), byProjectAfter);
 
   const allResults: MutationTriggeredUpdates = {
     additions: [],
@@ -128,21 +130,28 @@ function _getMutationTriggeredUpdates(
     newHeadTaskId: undefined,
   };
 
+  let prediction = predictionOpen;
+  let predictionByProject = byProjectAfter;
+  let predictionActive = activeAfter;
+
   for (const producer of producers) {
     const produced = producer({
       activeBefore,
-      activeAfter,
-      byProjectAfter,
+      activeAfter: predictionActive,
+      byProjectAfter: predictionByProject,
       currentTime,
     });
     // update predictions if needed
     if (produced.additions?.length || produced.updates?.length) {
-      updatedOpen = applyUpdatesAndAdditions(updatedOpen, {
+      prediction = applyUpdatesAndAdditions(prediction, {
         additions: produced.additions ?? [],
         updates: produced.updates ?? [],
       });
-      byProjectAfter = byProjectFn(updatedOpen);
-      activeAfter = activeTaskAncestry(byIdFn(updatedOpen), byProjectAfter);
+      predictionByProject = byProjectFn(prediction);
+      predictionActive = activeTaskAncestry(
+        byIdFn(prediction),
+        predictionByProject,
+      );
     }
     // update allResults
     if (produced.additions) {
@@ -153,24 +162,11 @@ function _getMutationTriggeredUpdates(
         const additionIndex = allResults.additions.findIndex(
           (a) => a.tempId === update._id,
         );
-        const newTaskIndex = newTasks.findIndex((n) => n._id === update._id);
-
         if (additionIndex !== -1) {
           allResults.additions[additionIndex] = {
             ...allResults.additions[additionIndex],
             ...update,
           };
-        } else if (newTaskIndex !== -1) {
-          // If the update is for a task that was just added by the user,
-          // we should actually return it as a new "addition" with the update merged in,
-          // because the caller expects additions to contain all fields.
-          const newTask = newTasks[newTaskIndex];
-          allResults.additions.push({
-            // eslint-disable-next-line no-restricted-syntax
-            ...(newTask as any),
-            ...update,
-            tempId: newTask._id as TempTaskId,
-          });
         } else {
           allResults.updates.push(update);
         }

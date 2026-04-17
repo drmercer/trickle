@@ -2,6 +2,8 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v, type Validator } from 'convex/values';
 import { nullish } from './util/v';
 
+// eslint-disable-next-line @typescript-eslint/ban-ts-comment
+// @ts-ignore
 const isPreviewEnv = !!process?.env?.VERCEL_ENV && process.env.VERCEL_ENV == 'preview';
 
 const timing = v.object({

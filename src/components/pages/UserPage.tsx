@@ -11,7 +11,12 @@ export function UserPage() {
 
   const onExport = async () => {
     try {
-      const data = await convex.query(api.user.export.default, {});
+      if (!('showSaveFilePicker' in window)) {
+        alert('Your browser does not support the File System Access API');
+        return;
+      }
+      // eslint-disable-next-line @typescript-eslint/ban-ts-comment
+      // @ts-ignore
       const handle = await window.showSaveFilePicker({
         suggestedName: 'trickle-export.json',
         types: [
@@ -23,9 +28,12 @@ export function UserPage() {
           },
         ],
       });
+      alert('Starting export...');
+      const data = await convex.query(api.user.export.default, {});
       const writable = await handle.createWritable();
       await writable.write(JSON.stringify(data, null, 2));
       await writable.close();
+      alert('Export complete!');
     } catch (err) {
       if (err instanceof Error && err.name === 'AbortError') {
         return;

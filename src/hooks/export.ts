@@ -7,7 +7,9 @@ export function useExportData() {
   const convex = useConvex();
 
   const exportData = useCallback(async (): Promise<TrickleJsonFile> => {
-    const fetchAll = async (queryPtr: any) => {
+    const fetchAll = async <T extends keyof TrickleJsonFile>(
+      queryPtr: any,
+    ): Promise<TrickleJsonFile[T]> => {
       let cursor: string | null = null;
       const allResults: Record<string, any> = {};
       while (true) {
@@ -21,25 +23,27 @@ export function useExportData() {
         }
         cursor = result.continueCursor;
       }
-      return allResults;
+      return allResults as TrickleJsonFile[T];
     };
 
     const [connections, tasks, projects, activities, extensions] =
       await Promise.all([
-        fetchAll(api.user.export.connections),
-        fetchAll(api.user.export.tasks),
-        fetchAll(api.user.export.projects),
-        fetchAll(api.user.export.activities),
-        fetchAll(api.user.export.extensions),
+        fetchAll<'connections'>(api.user.export.connections),
+        fetchAll<'tasks'>(api.user.export.tasks),
+        fetchAll<'projects'>(api.user.export.projects),
+        fetchAll<'activities'>(api.user.export.activities),
+        fetchAll<'extensions'>(api.user.export.extensions),
       ]);
 
-    return {
+    const data: TrickleJsonFile = {
       connections,
       tasks,
       projects,
       activities,
       extensions,
-    } as TrickleJsonFile;
+    };
+
+    return data;
   }, [convex]);
 
   return exportData;

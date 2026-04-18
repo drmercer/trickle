@@ -24,7 +24,7 @@
     "webext:build": "tsc -p webext/tsconfig.json",
     "webext:bundle": "node webext/build.mjs",
     "webext:dev": "pnpm run webext:build --watch",
-    "agent-check": "pnpm run install && pnpm run typecheck && pnpm run lint && pnpm run test"
+    "agent-check": "pnpm install && pnpm run typecheck && pnpm run lint && pnpm run test"
   },
   "dependencies": {
     "@astrojs/preact": "^4.0.8",

@@ -8,6 +8,7 @@ import {
 import * as idb from 'idb-keyval';
 import { DefaultTrickleJsonFile } from '../types/trckl';
 import { LoadingPage } from '../components/pages/LoadingPage';
+import { useExportData } from '../hooks/export';
 
 export interface FileHandle {
   name: string;
@@ -33,19 +34,52 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
   const [currentOpenFile, setCurrentOpenFile] = useState<FileHandle | null>(
     null,
   );
+  const exportData = useExportData();
 
   const loadFiles = useCallback(async () => {
     try {
-      setLoading(!files.length); // only show loading state if we don't have any files loaded yet
+      setLoading(!files.length);
       const [stored, lastOpenedFileName] = await idb.getMany([
         'files',
         'lastOpenedFile',
       ]);
-      const fs: FileHandle[] = stored || [];
+      let fs: FileHandle[] = stored || [];
+
+      if (fs.length === 0) {
+        // Automatically create a new file with exported data
+        try {
+          const data = await exportData();
+          const root = await navigator.storage.getDirectory();
+          const handle = await root.getFileHandle('My data', { create: true });
+          const writable = await handle.createWritable();
+          try {
+            await writable.write(JSON.stringify(data, null, 2));
+          } finally {
+            await writable.close();
+          }
+          const newFile: FileHandle = {
+            name: handle.name,
+            handle,
+          };
+          fs = [newFile];
+          await idb.set('files', fs);
+          await idb.set('lastOpenedFile', newFile.name);
+        } catch (err) {
+          // If the user is not authenticated or the network is down, we might not be able to export data yet.
+          // That's fine, we'll try again later or the user can manually add a file.
+          console.warn(
+            'Failed to automatically export data on first load',
+            err,
+          );
+        }
+      }
+
       setFiles(fs);
-      if (lastOpenedFileName) {
+
+      const fileNameToOpen = lastOpenedFileName || fs[0]?.name;
+      if (fileNameToOpen) {
         const match = fs.find(
-          (file: FileHandle) => file.name === lastOpenedFileName,
+          (file: FileHandle) => file.name === fileNameToOpen,
         );
         if (match) {
           setCurrentOpenFile(match);
@@ -56,7 +90,7 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [files.length]);
+  }, [files.length, exportData]);
 
   useEffect(() => {
     loadFiles();

@@ -1,14 +1,12 @@
-import { useConvex } from 'convex/react';
 import { useAuthedUser } from '../../hooks/auth';
 import { DebugLinks } from '../DebugLinks';
 import { Button } from '../ui/Button';
 import { Link } from '../ui/Link';
-import { api } from '../../../convex/_generated/api';
-import type { TrickleJsonFile } from '../../types/trckl';
+import { useExportData } from '../../hooks/export';
 
 export function UserPage() {
   const { user, isDeveloper, logOut } = useAuthedUser();
-  const convex = useConvex();
+  const exportData = useExportData();
 
   const onExport = async () => {
     try {
@@ -34,39 +32,7 @@ export function UserPage() {
       });
       alert('Starting export...');
 
-      const fetchAll = async (queryPtr: any) => {
-        let cursor: string | null = null;
-        const allResults: Record<string, any> = {};
-        while (true) {
-          const result: any = await convex.query(queryPtr, { cursor });
-          for (const record of result.page) {
-            const { _id, ownerId, ...rest } = record;
-            allResults[_id] = rest;
-          }
-          if (result.isDone) {
-            break;
-          }
-          cursor = result.continueCursor;
-        }
-        return allResults;
-      };
-
-      const [connections, tasks, projects, activities, extensions] =
-        await Promise.all([
-          fetchAll(api.user.export.connections),
-          fetchAll(api.user.export.tasks),
-          fetchAll(api.user.export.projects),
-          fetchAll(api.user.export.activities),
-          fetchAll(api.user.export.extensions),
-        ]);
-
-      const data: TrickleJsonFile = {
-        connections,
-        tasks,
-        projects,
-        activities,
-        extensions,
-      };
+      const data = await exportData();
 
       const writable = await handle.createWritable();
       await writable.write(JSON.stringify(data, null, 2));

@@ -7,7 +7,7 @@ export interface LoadingPageProps {
 export function LoadingPage({ why }: LoadingPageProps) {
   const debug = useDebug();
   return (
-    <div class="t-fullheight">
+    <div className="t-fullheight">
       <div>
         <div>Loading...</div>
         {debug && <aside>({why} ...)</aside>}

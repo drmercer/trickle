@@ -13,7 +13,7 @@ export function isTempId(id: ProjectId) {
 }
 
 export interface Project {
-  readonly id: ProjectId;
+  readonly _id: ProjectId;
   /**
    * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
    */

@@ -56,7 +56,7 @@ export function NewTaskInput({
             }
           : undefined,
         doable: doableAfter ? { at: doableAfter } : undefined,
-        instanceOfProject: instanceOfProject?.id ?? null,
+        instanceOfProject: instanceOfProject?._id ?? null,
       });
       return true;
     } catch (e) {

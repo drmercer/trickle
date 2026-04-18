@@ -121,7 +121,7 @@ export function ConfigureRules({ extension, onDone }: ConfigureRulesProps) {
             >
               <option value="">My Day</option>
               {taskStore.projects.map((p) => (
-                <option key={p.id} value={p.id}>
+                <option key={p._id} value={p._id}>
                   {p.title}
                 </option>
               ))}

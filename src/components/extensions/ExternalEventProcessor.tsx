@@ -73,7 +73,7 @@ export function ExternalEventProcessor() {
     } else {
       // Create new task
       const projectId =
-        matchedRule.projectId || parsed.instanceOfProject?.id || null;
+        matchedRule.projectId || parsed.instanceOfProject?._id || null;
       const displayOrder = priorityToDisplayOrder(
         matchedRule.priority as Priority,
         projectId,

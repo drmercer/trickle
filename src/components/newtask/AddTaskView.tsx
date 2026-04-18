@@ -29,7 +29,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
   async function asyncAddTask(
     newTask: Omit<NewTask, 'displayOrder' | 'projectId'>,
   ): Promise<boolean> {
-    const project = taskStore.projects.find((p) => p.id === projectId);
+    const project = taskStore.projects.find((p) => p._id === projectId);
     const displayOrder = priorityToDisplayOrder(priority, projectId, taskStore);
     // Only add a planning task if there's not already one there
     const planningTaskNeeded =
@@ -88,7 +88,7 @@ export function AddTaskView({ onTaskAdded }: AddTaskProps) {
         >
           <option value="">My day</option>
           {taskStore.projects.map((p) => (
-            <option key={p.id} value={p.id}>
+            <option key={p._id} value={p._id}>
               {p.title}
             </option>
           ))}

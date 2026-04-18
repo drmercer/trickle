@@ -23,11 +23,11 @@ export function* projectAncestry(
   projects: Project[],
   projectId: ProjectId,
 ): Generator<Project, undefined, void> {
-  let curr = projects.find((p) => p.id === projectId) ?? null;
+  let curr = projects.find((p) => p._id === projectId) ?? null;
   while (curr !== null) {
     yield curr;
     const projectId = curr.parentProjectId;
-    curr = (projectId && projects.find((p) => p.id == projectId)) ?? null;
+    curr = (projectId && projects.find((p) => p._id == projectId)) ?? null;
   }
   return;
 }

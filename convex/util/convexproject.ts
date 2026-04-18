@@ -4,7 +4,7 @@ import type { Doc } from '../_generated/dataModel';
 
 export function inflateProject(doc: Doc<'projects'>): Project {
   return {
-    id: doc._id,
+    _id: doc._id,
     _creationTime: doc._creationTime,
     parentProjectId: doc.parentProjectId,
     title: doc.title,
@@ -17,7 +17,7 @@ export function deflateProject(p: Project, ownerId: UserId): Doc<'projects'> {
     ...deflateNewProject(p), // NewProject is a strict subset of Project, so this works
     _creationTime: p._creationTime,
     ownerId,
-    _id: p.id,
+    _id: p._id,
     archived: p.archived,
   };
 }

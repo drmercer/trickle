@@ -63,7 +63,7 @@ export function useProjectById(
   if (!projectId) {
     return undefined;
   }
-  const project = projects.find((p) => p.id === projectId);
+  const project = projects.find((p) => p._id === projectId);
   if (!project) {
     throw new Error(`Project '${projectId}' not found!`);
   }

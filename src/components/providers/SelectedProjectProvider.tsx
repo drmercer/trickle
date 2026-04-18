@@ -22,7 +22,7 @@ export function useSetSelectedProject(): SetProjectIdFn {
 
   const planProject = useCallback(
     (pid: ProjectId | null): void => {
-      const project = projects.find((p) => p.id === pid);
+      const project = projects.find((p) => p._id === pid);
       const parentProjectId = null; // TODO should I put the "plan my tasks" task in a project? No works fairly well, but idk
       const displayOrder =
         (byProject.get(parentProjectId)?.[0]?.displayOrder ?? 0) - InitialGap;

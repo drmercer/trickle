@@ -45,7 +45,7 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
         title: stripLink(task.text),
         task,
         project:
-          projects.find((p) => p.id === task.instanceOfProject) ?? undefined,
+          projects.find((p) => p._id === task.instanceOfProject) ?? undefined,
       })),
   ];
 
@@ -68,7 +68,7 @@ export function ProjectBreadcrumbs({}: ProjectBreadcrumbsProps) {
             </button>
             <menu popover id={menuId}>
               <li>
-                <Button onClick={() => editPlan(project?.id ?? null)}>
+                <Button onClick={() => editPlan(project?._id ?? null)}>
                   Edit
                 </Button>
               </li>

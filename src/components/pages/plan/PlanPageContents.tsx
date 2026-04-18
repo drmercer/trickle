@@ -70,7 +70,7 @@ export function PlanPageContents({}: PlanPageProps) {
   function addProjectInstance(p: Project) {
     return addTaskAtPlaceholder({
       text: p.title,
-      instanceOfProject: p.id,
+      instanceOfProject: p._id,
     });
   }
 
@@ -113,7 +113,7 @@ export function PlanPageContents({}: PlanPageProps) {
             text: taskText,
             urgent: urgentAt ? { at: urgentAt } : undefined,
             doable: doableAfter ? { at: doableAfter } : undefined,
-            instanceOfProject: parsedInstanceOfProject?.id ?? null,
+            instanceOfProject: parsedInstanceOfProject?._id ?? null,
           });
         }
       });
@@ -186,13 +186,13 @@ export function PlanPageContents({}: PlanPageProps) {
           <div>
             <ul ref={projectsRef}>
               {childProjects.map((p) => (
-                <li key={p.id}>
+                <li key={p._id}>
                   <Card>
                     <details>
                       <summary>{p.title}</summary>
                       <Button onClick={() => addProjectInstance(p)}>Add</Button>
                       &nbsp;
-                      <ProjectLink projectId={p.id}>
+                      <ProjectLink projectId={p._id}>
                         {`Plan "${p.title}" activities`}
                       </ProjectLink>
                     </details>

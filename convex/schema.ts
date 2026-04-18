@@ -2,11 +2,6 @@ import { defineSchema, defineTable } from 'convex/server';
 import { v, type Validator } from 'convex/values';
 import { nullish } from './util/v';
 
-const isPreviewEnv =
-  // eslint-disable-next-line @typescript-eslint/ban-ts-comment
-  // @ts-ignore
-  !!process?.env?.VERCEL_ENV && process.env.VERCEL_ENV == 'preview';
-
 const timing = v.object({
   at: v.number(),
   appliedAt: v.optional(v.number()),
@@ -95,6 +90,6 @@ export default defineSchema(
     }).index('by_owner', ['ownerId']),
   },
   {
-    schemaValidation: !isPreviewEnv,
+    schemaValidation: true,
   },
 );

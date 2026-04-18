@@ -72,5 +72,13 @@ export interface TrickleJsonFile {
   };
 }
 
+export const DefaultTrickleJsonFile: TrickleJsonFile = {
+  connections: {},
+  tasks: {},
+  projects: {},
+  activities: {},
+  extensions: {},
+};
+
 export type DocFromFile<T extends keyof TrickleJsonFile> =
   TrickleJsonFile[T][string] & { _id: string };

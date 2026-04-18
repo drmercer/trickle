@@ -1,4 +1,10 @@
-import { createContext, useContext, useEffect, useState } from 'react';
+import {
+  createContext,
+  useCallback,
+  useContext,
+  useEffect,
+  useState,
+} from 'react';
 import * as idb from 'idb-keyval';
 import { DefaultTrickleJsonFile } from '../types/trckl';
 import { LoadingPage } from '../components/pages/LoadingPage';
@@ -28,7 +34,7 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
     null,
   );
 
-  const loadFiles = async () => {
+  const loadFiles = useCallback(async () => {
     try {
       setLoading(!files.length); // only show loading state if we don't have any files loaded yet
       const [stored, lastOpenedFileName] = await idb.getMany([
@@ -50,11 +56,11 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  };
+  }, [files.length]);
 
   useEffect(() => {
     loadFiles();
-  }, []);
+  }, [loadFiles]);
 
   const addFile = async () => {
     try {

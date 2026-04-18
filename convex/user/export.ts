@@ -1,64 +1,67 @@
+import { v } from 'convex/values';
 import { query } from '../_generated/server';
 import { withAuthUser } from '../util/auth';
-import { TrickleJsonFile } from '../../src/types/trckl';
 
-export default query(
-  withAuthUser(async ({ db, user }) => {
-    const ownerId = user._id;
+const paginationArgs = {
+  cursor: v.union(v.string(), v.null()),
+};
 
-    const [connections, tasks, projects, activities, extensions] =
-      await Promise.all([
-        db
-          .query('connections')
-          .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
-          .collect(),
-        db
-          .query('tasks')
-          .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
-          .collect(),
-        db
-          .query('projects')
-          .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
-          .collect(),
-        db
-          .query('activities')
-          .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
-          .collect(),
-        db
-          .query('extensions')
-          .withIndex('by_owner', (q) => q.eq('ownerId', ownerId))
-          .collect(),
-      ]);
+export const connections = query({
+  args: paginationArgs,
+  handler: withAuthUser(
+    async ({ db, user }, args: { cursor: string | null }) => {
+      return await db
+        .query('connections')
+        .withIndex('by_owner', (q) => q.eq('ownerId', user._id))
+        .paginate({ cursor: args.cursor, numItems: 500 });
+    },
+  ),
+});
 
-    const exportData: TrickleJsonFile = {
-      connections: {},
-      tasks: {},
-      projects: {},
-      activities: {},
-      extensions: {},
-    };
+export const projects = query({
+  args: paginationArgs,
+  handler: withAuthUser(
+    async ({ db, user }, args: { cursor: string | null }) => {
+      return await db
+        .query('projects')
+        .withIndex('by_owner', (q) => q.eq('ownerId', user._id))
+        .paginate({ cursor: args.cursor, numItems: 500 });
+    },
+  ),
+});
 
-    for (const record of connections) {
-      const { _id, ownerId: _, ...rest } = record;
-      exportData.connections[_id] = rest;
-    }
-    for (const record of tasks) {
-      const { _id, ownerId: _, ...rest } = record;
-      exportData.tasks[_id] = rest;
-    }
-    for (const record of projects) {
-      const { _id, ownerId: _, ...rest } = record;
-      exportData.projects[_id] = rest;
-    }
-    for (const record of activities) {
-      const { _id, ownerId: _, ...rest } = record;
-      exportData.activities[_id] = rest;
-    }
-    for (const record of extensions) {
-      const { _id, ownerId: _, ...rest } = record;
-      exportData.extensions[_id] = rest;
-    }
+export const extensions = query({
+  args: paginationArgs,
+  handler: withAuthUser(
+    async ({ db, user }, args: { cursor: string | null }) => {
+      return await db
+        .query('extensions')
+        .withIndex('by_owner', (q) => q.eq('ownerId', user._id))
+        .paginate({ cursor: args.cursor, numItems: 500 });
+    },
+  ),
+});
 
-    return exportData;
-  }),
-);
+export const tasks = query({
+  args: paginationArgs,
+  handler: withAuthUser(
+    async ({ db, user }, args: { cursor: string | null }) => {
+      return await db
+        .query('tasks')
+        .withIndex('by_owner', (q) => q.eq('ownerId', user._id))
+        .paginate({ cursor: args.cursor, numItems: 500 });
+    },
+  ),
+});
+
+export const activities = query({
+  args: paginationArgs,
+  handler: withAuthUser(
+    async ({ db, user }, args: { cursor: string | null }) => {
+      return await db
+        .query('activities')
+        .withIndex('by_owner', (q) => q.eq('ownerId', user._id))
+        .paginate({ cursor: args.cursor, numItems: 500 });
+    },
+  ),
+});

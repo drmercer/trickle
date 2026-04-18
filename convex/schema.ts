@@ -90,6 +90,6 @@ export default defineSchema(
     }).index('by_owner', ['ownerId']),
   },
   {
-    schemaValidation: true,
+    schemaValidation: false,
   },
 );

@@ -1,5 +1,7 @@
-import type { Doc } from '../../convex/_generated/dataModel';
+import type { RecordFromFile } from './trckl';
 
-export type ActivityEntry = Doc<'activities'>;
+export type ActivityEntry = RecordFromFile<'activities'>;
 
-export type ActivityWithTask = ActivityEntry & { task: Doc<'tasks'> };
+export type ActivityWithTask = ActivityEntry & {
+  task: RecordFromFile<'tasks'>;
+};

@@ -11,7 +11,7 @@ import { LoadingPage } from '../components/pages/LoadingPage';
 
 export type TrickleContext = {
   data: TrickleJsonFile;
-  updateData: (f: (prev: TrickleJsonFile) => TrickleJsonFile) => void;
+  updateData: (f: (prev: TrickleJsonFile) => TrickleJsonFile) => Promise<void>;
 };
 
 const TricklContext = createContext<TrickleContext | null>(null);
@@ -65,9 +65,10 @@ export function TrcklProvider({ children }: { children: React.ReactNode }) {
 
   const updateData = useCallback(
     (f: (prev: TrickleJsonFile) => TrickleJsonFile) => {
+      const { promise, resolve, reject } = Promise.withResolvers<void>();
       setData((prev) => {
         // asynchronously save the new data, but revert if it fails
-        navigator.locks.request(
+        const result = navigator.locks.request(
           'write-file',
           { mode: 'exclusive' },
           async () => {
@@ -84,8 +85,10 @@ export function TrcklProvider({ children }: { children: React.ReactNode }) {
             }
           },
         );
+        result.then(resolve, reject);
         return f(prev);
       });
+      return promise;
     },
     [file],
   );

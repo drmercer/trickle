@@ -1,7 +1,7 @@
 import type { BrandedString } from '../utils/branded';
 
 /**
- * 4/17/2026: I'm going to move from Convex to local-only using the Web FS API (or OPFS for browsers that don't support Web FS API).
+ * 5/4/2026: I'm moving away from Convex to local-only using the Web FS API (or OPFS for browsers that don't support Web FS API).
  *
  * This is the format of the JSON file that's going to store the user's data.
  */
@@ -37,19 +37,19 @@ export interface TrickleJsonFile {
       };
       special?: null | {
         type: 'planning';
-        project: string | null;
+        project: RecordId<'projects'> | null;
       };
-      parentId?: string | null;
-      extensionId?: string | null;
-      projectId?: string | null;
-      instanceOfProject?: string | null;
+      parentId?: RecordId<'tasks'> | null;
+      extensionId?: RecordId<'extensions'> | null;
+      projectId?: RecordId<'projects'> | null;
+      instanceOfProject?: RecordId<'projects'> | null;
     };
   };
   projects: {
     [id: string]: {
       _creationTime: number;
       title: string;
-      parentProjectId: string | null;
+      parentProjectId: RecordId<'projects'> | null;
       archived: boolean;
     };
   };
@@ -58,7 +58,7 @@ export interface TrickleJsonFile {
       _creationTime: number;
       type: string;
       timestamp: number;
-      taskId?: string;
+      taskId?: RecordId<'tasks'> | null;
       description?: string;
       duration?: number;
     };
@@ -71,7 +71,7 @@ export interface TrickleJsonFile {
       externalEventRules?: Array<{
         regex: string;
         output: string;
-        projectId?: string | null;
+        projectId?: RecordId<'projects'> | null;
         priority: string;
       }>;
     };
@@ -86,25 +86,27 @@ export const DefaultTrickleJsonFile: TrickleJsonFile = {
   extensions: {},
 };
 
-export type RecordId<T extends keyof TrickleJsonFile> =
+export type JsonTableName = keyof TrickleJsonFile;
+
+export type RecordId<T extends JsonTableName> =
   BrandedString<`${T & string}Id`>;
 
-export type RecordFromFile<T extends keyof TrickleJsonFile> = NonNullable<
+export type RecordFromFile<T extends JsonTableName> = NonNullable<
   TrickleJsonFile[T]
 >[string] & { _id: RecordId<T> };
 
-export type NewRecord<T extends keyof TrickleJsonFile> = Omit<
+export type NewRecord<T extends JsonTableName> = Omit<
   RecordFromFile<T>,
   '_creationTime' | '_id'
 >;
 
-export type RecordPatch<T extends keyof TrickleJsonFile> = Pick<
+export type RecordPatch<T extends JsonTableName> = Pick<
   RecordFromFile<T>,
   '_id'
 > &
   Partial<Omit<RecordFromFile<T>, '_creationTime'>>;
 
-export function getRecords<T extends keyof TrickleJsonFile>(
+export function getRecords<T extends JsonTableName>(
   data: TrickleJsonFile,
   type: T,
 ): RecordFromFile<T>[] {
@@ -114,14 +116,14 @@ export function getRecords<T extends keyof TrickleJsonFile>(
   })) as RecordFromFile<T>[];
 }
 
-export function newRecordId<T extends keyof TrickleJsonFile>(): RecordId<T> {
+export function newRecordId<T extends JsonTableName>(): RecordId<T> {
   const bytes = new Uint8Array(9);
   crypto.getRandomValues(bytes);
   const id = btoa(String.fromCharCode(...bytes));
   return id as RecordId<T>;
 }
 
-export function addRecord<T extends keyof TrickleJsonFile>(
+export function addRecord<T extends JsonTableName>(
   data: TrickleJsonFile,
   type: T,
   record: NewRecord<T>,
@@ -139,7 +141,7 @@ export function addRecord<T extends keyof TrickleJsonFile>(
   };
 }
 
-export function replaceRecord<T extends keyof TrickleJsonFile>(
+export function replaceRecord<T extends JsonTableName>(
   data: TrickleJsonFile,
   type: T,
   record: RecordFromFile<T>,
@@ -156,7 +158,7 @@ export function replaceRecord<T extends keyof TrickleJsonFile>(
   };
 }
 
-export function patchRecord<T extends keyof TrickleJsonFile>(
+export function patchRecord<T extends JsonTableName>(
   data: TrickleJsonFile,
   type: T,
   patch: RecordPatch<T>,
@@ -178,7 +180,7 @@ export function patchRecord<T extends keyof TrickleJsonFile>(
   };
 }
 
-export function deleteRecord<T extends keyof TrickleJsonFile>(
+export function deleteRecord<T extends JsonTableName>(
   data: TrickleJsonFile,
   type: T,
   id: RecordId<T>,

@@ -1,4 +1,4 @@
-import type { Id, TableNames } from '../../convex/_generated/dataModel';
+import type { RecordId as Id, JsonTableName as TableNames } from './trckl';
 
 export type { Id };
 

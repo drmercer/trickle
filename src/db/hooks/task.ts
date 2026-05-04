@@ -1,33 +1,27 @@
 import {
-  applyUpdates,
-  fillNewTask,
   isRealTaskId,
   type NewTask,
-  type NewTaskWithTempId,
   newTempTaskId,
   type RealTaskId,
-  sortByDisplayOrder,
   type Task,
   type TaskId,
   type TaskUpdate,
   type TempTaskId,
 } from '../../types/task';
 import { createContext, useCallback, useContext } from 'react';
-import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import type { Project } from '../../types/project';
 import type { TrickleAuthParams } from '../../../convex/util/auth';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';
 import { useWithWaitForAuth } from './waitforauth';
+import * as fileHooks from '../file/task';
 
 // Temporarily maps real task IDs to the temp IDs used when they were being created.
 // This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
 const TaskIdMapContext = createContext(new Map<RealTaskId, TempTaskId>());
 
 export function useTaskList(): [Task[], Project[]] | null | undefined {
-  return useQuery(api.task.list.default, {});
+  return fileHooks.useTaskList();
 }
 
 export function useStableKeyGetter(): (tid: TaskId) => string {
@@ -45,53 +39,7 @@ export function useTaskMutation(): (
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {
   const taskIdMap = useContext(TaskIdMapContext);
-  const mutation = useMutation(api.task.update.default).withOptimisticUpdate(
-    (
-      localStore,
-      args: { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[] },
-    ): void => {
-      const { updates, newTasks } = args;
-      if (newTasks) {
-        for (const t of newTasks) {
-          transformQueryIfLoaded(
-            localStore,
-            api.task.list.default,
-            {},
-            (data): [Task[], Project[]] => {
-              if (!data) {
-                return [[], []];
-              }
-              const [currentList, currentProjects] = data;
-              const { tempId, ...rest } = t;
-              const tasks = [
-                ...currentList,
-                {
-                  _id: tempId,
-                  _creationTime: Date.now(),
-                  ...fillNewTask(rest),
-                },
-              ].sort(sortByDisplayOrder);
-              return [tasks, currentProjects];
-            },
-          );
-        }
-      }
-      if (updates && updates.length) {
-        transformQueryIfLoaded(
-          localStore,
-          api.task.list.default,
-          {},
-          (data): [Task[], Project[]] => {
-            if (!data) {
-              return [[], []];
-            }
-            const [currentList, currentProjects] = data;
-            return [applyUpdates(currentList, updates), currentProjects];
-          },
-        );
-      }
-    },
-  );
+  const mutation = fileHooks.useTaskMutation();
   const open: Task[] | undefined = useTaskList()?.[0];
 
   return useWithWaitForAuth(

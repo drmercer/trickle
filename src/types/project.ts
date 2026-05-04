@@ -14,9 +14,6 @@ export function isTempId(id: ProjectId) {
 
 export interface Project {
   readonly _id: ProjectId;
-  /**
-   * @deprecated Avoid using, this comes from Convex. Only use when imitating Convex (e.g in optimistic updates)
-   */
   readonly _creationTime: number;
   readonly title: string;
   readonly parentProjectId: ProjectId | null;

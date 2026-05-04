@@ -1,11 +1,11 @@
 import type { Project, ProjectId } from './project';
-import type { Doc, Id } from '../../convex/_generated/dataModel';
 import { tempId, isTempId, type TempId } from '../types/convexid';
+import type { RecordFromFile, RecordId } from './trckl';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 
 export type TempTaskId = TempId<'tasks'>;
-export type RealTaskId = Id<'tasks'>;
+export type RealTaskId = RecordId<'tasks'>;
 export type TaskId = RealTaskId | TempTaskId;
 
 export function newTempTaskId(): TempTaskId {
@@ -25,7 +25,7 @@ export interface TaskTiming {
   readonly appliedAt?: number;
 }
 
-export interface Task extends Omit<Doc<'tasks'>, 'ownerId' | '_id'> {
+export interface Task extends Omit<RecordFromFile<'tasks'>, '_id'> {
   // this allows for temp IDs, which are used for optimistic updates
   _id: TaskId;
 }

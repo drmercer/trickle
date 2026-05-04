@@ -1,12 +1,11 @@
-import { useQuery } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
-import type { Doc } from '../../../convex/_generated/dataModel';
 import {
   validateExtensionUrl,
   type ValidatedExtensionUrl,
 } from '../../fn/extensionfns';
+import type { RecordFromFile } from '../../types/trckl';
+import { useExtensionList } from '../file/extension';
 
-interface ValidatedExtension extends Omit<Doc<'extensions'>, 'url'> {
+interface ValidatedExtension extends Omit<RecordFromFile<'extensions'>, 'url'> {
   url: ValidatedExtensionUrl;
 }
 
@@ -43,9 +42,7 @@ function isInvalidExtension(
  * This returns an array of ValidatedExtensions, which may or may not be ValidExtensions. This makes it more difficult to accidentally load an unsafe URL.
  */
 function useRawExtensions(): ValidatedExtension[] | undefined {
-  const dbExtensions = useQuery(api.extensions.list, {})?.map(
-    validateExtension,
-  );
+  const dbExtensions = useExtensionList()?.map(validateExtension);
 
   return dbExtensions;
 }
@@ -58,7 +55,9 @@ export function useRawInvalidExtensions(): InvalidExtension[] | undefined {
   return useRawExtensions()?.filter(isInvalidExtension);
 }
 
-function validateExtension(extension: Doc<'extensions'>): ValidatedExtension {
+function validateExtension(
+  extension: RecordFromFile<'extensions'>,
+): ValidatedExtension {
   const validation = validateExtensionUrl(extension.url);
   return {
     ...extension,

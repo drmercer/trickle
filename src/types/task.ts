@@ -1,23 +1,12 @@
 import type { Project, ProjectId } from './project';
-import { tempId, isTempId, type TempId } from '../types/convexid';
-import type { RecordFromFile, RecordId } from './trckl';
+import { newRecordId, type RecordFromFile, type RecordId } from './trckl';
 
 // NOTE: because this is a types file, it should not have any non-types dependency on Convex, etc.
 
-export type TempTaskId = TempId<'tasks'>;
-export type RealTaskId = RecordId<'tasks'>;
-export type TaskId = RealTaskId | TempTaskId;
+export type TaskId = RecordId<'tasks'>;
 
-export function newTempTaskId(): TempTaskId {
-  return tempId('tasks');
-}
-
-export function isTempTaskId(id: TaskId | string): id is TempTaskId {
-  return isTempId('tasks', id);
-}
-
-export function isRealTaskId(id: TaskId | string): id is RealTaskId {
-  return !isTempTaskId(id);
+export function newTaskId(): TaskId {
+  return newRecordId<'tasks'>();
 }
 
 export interface TaskTiming {
@@ -25,10 +14,7 @@ export interface TaskTiming {
   readonly appliedAt?: number;
 }
 
-export interface Task extends Omit<RecordFromFile<'tasks'>, '_id'> {
-  // this allows for temp IDs, which are used for optimistic updates
-  _id: TaskId;
-}
+export interface Task extends RecordFromFile<'tasks'> {}
 
 export interface PlannedTask extends Task {
   readonly displayOrder: number;
@@ -71,7 +57,8 @@ export interface TasksStore {
 
 export type NewTask = Omit<Partial<Task>, '_id'> & Pick<Task, 'text'>;
 
-export type NewTaskWithTempId = NewTask & { tempId: TempTaskId };
+// TODO(maybe) rename tempId to just _id, now that there's no difference between temp IDs and real ones
+export type NewTaskWithTempId = NewTask & { tempId: TaskId };
 
 // Used in optimistic updates and in tests
 // On the Convex side of things, use deflateNewTask() instead

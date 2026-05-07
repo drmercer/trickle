@@ -6,7 +6,7 @@ import {
   type TaskUpdatesAndAdditionsWithIds,
   applyUpdates,
   applyUpdatesAndAdditions,
-  newTempTaskId,
+  newTaskId,
 } from '../../types/task';
 import { isTruthy } from '../../utils/guards';
 import { activeTaskAncestry } from './active';
@@ -59,7 +59,7 @@ const producers: AutomaticUpdateProducer[] = [
               type: 'planning',
               project: null,
             },
-            tempId: newTempTaskId(),
+            tempId: newTaskId(),
           },
         ],
   }),

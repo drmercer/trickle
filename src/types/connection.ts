@@ -1,6 +1,6 @@
-import type { Id } from '../types/convexid';
+import type { RecordId } from "./trckl";
 
-export type ConnectionId = Id<'connections'>;
+export type ConnectionId = RecordId<'connections'>;
 
 export interface Connection {
   readonly id: ConnectionId;

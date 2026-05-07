@@ -8,8 +8,6 @@ import {
   type TaskUpdate,
   type NewTaskWithTempId,
   type TaskId,
-  type RealTaskId,
-  type TempTaskId,
 } from '../../types/task';
 import {
   addRecord,
@@ -51,17 +49,12 @@ export function useTaskMutation() {
       newTasks?: NewTaskWithTempId[];
       newHeadTaskId?: TaskId;
     }) => {
-      const newIds: { newId: RealTaskId; tempId: TempTaskId }[] = [];
-
       await updateData((data) => {
         let newData = data;
         if (newTasks) {
           for (const newTask of newTasks) {
             const { tempId, ...rest } = newTask;
             const id = newRecordId<'tasks'>();
-            // TODO(someday) consolidate real and temp IDs now that we're not using Convex
-            newIds.push({ newId: id as unknown as RealTaskId, tempId });
-
             newData = {
               ...newData,
               tasks: {
@@ -94,27 +87,21 @@ export function useTaskMutation() {
               newData = addRecord(newData, 'activities', {
                 type: 'task_completed',
                 timestamp: Date.now(),
-                taskId: update._id as RealTaskId,
+                taskId: update._id,
               });
             }
           }
         }
 
         if (newHeadTaskId) {
-          const realNewHeadTaskId =
-            newIds.find((n) => n.tempId === newHeadTaskId)?.newId ??
-            (newHeadTaskId as RealTaskId);
-
           newData = addRecord(newData, 'activities', {
             type: 'new_head_task',
             timestamp: Date.now(),
-            taskId: realNewHeadTaskId,
+            taskId: newHeadTaskId,
           });
         }
         return newData;
       });
-
-      return newIds;
     },
     [updateData],
   );

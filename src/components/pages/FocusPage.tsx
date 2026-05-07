@@ -76,7 +76,8 @@ export function FocusPage() {
       }
     } else {
       // automatically go to "Plan my day" if no head task is set
-      setSelectedProject(null);
+      // disabled because it sometimes fires more than once - need to debounce/throttle it, or just remove it
+      // setSelectedProject(null);
     }
   }, [headTask, extensions, setSelectedProject]);
 

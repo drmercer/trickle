@@ -54,7 +54,8 @@ export function useTaskMutation() {
         if (newTasks) {
           for (const newTask of newTasks) {
             const { tempId, ...rest } = newTask;
-            const id = newRecordId<'tasks'>();
+            // TODO rename tempId to _id, since there's no difference between temp IDs and real IDs now
+            const id = tempId || newRecordId<'tasks'>();
             newData = {
               ...newData,
               tasks: {

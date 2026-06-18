@@ -1,0 +1,23 @@
+---
+import Base from '../../layouts/base.astro';
+import App from './_src/App';
+
+let hue;
+const env = process.env.VERCEL_ENV;
+if (env === 'production') {
+  hue = 280;
+} else if (env === 'preview') {
+  hue = 180;
+} else {
+  hue = 80;
+}
+---
+
+<Base>
+  <style define:vars={{ hue }}>
+    :root {
+      --t-hue: var(--hue);
+    }
+  </style>
+  <App client:only="react" />
+</Base>

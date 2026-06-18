@@ -14,6 +14,9 @@ Features:
 
 See [`setup.md`](./docs/setup.md).
 
+> [!IMPORTANT]
+> Trickle v2 is currently in development! See the [v2 README](./src/pages/v2/_src/README.md) for more info.
+
 ## The codebase
 
 This is an Astro app with Preact islands for the app pages. The main app's route is at [`/app`](./src/pages/app/index.astro).

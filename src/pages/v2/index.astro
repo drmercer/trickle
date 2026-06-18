@@ -1,0 +1,15 @@
+---
+import Base from '../../layouts/base.astro';
+import App from './_src/App';
+
+const hue = 280; // Different hue for v2
+---
+
+<Base>
+  <style define:vars={{ hue }}>
+    :root {
+      --t-hue: var(--hue);
+    }
+  </style>
+  <App client:only="react" />
+</Base>

@@ -2,7 +2,15 @@
 import Base from '../../layouts/base.astro';
 import App from './_src/App';
 
-const hue = 280; // Different hue for v2
+let hue;
+const env = process.env.VERCEL_ENV;
+if (env === 'production') {
+  hue = 280;
+} else if (env === 'preview') {
+  hue = 180;
+} else {
+  hue = 80;
+}
 ---
 
 <Base>

@@ -8,36 +8,46 @@ export interface FileHandleInfo {
   source: FileSource;
 }
 
-const IDB_KEY = 'v2_file_handle';
+const IDB_RECENT_FILES_KEY = 'v2_recent_files';
+const IDB_ACTIVE_FILE_KEY = 'v2_active_file';
 
 export function useFileSystem() {
   const [fileInfo, setFileInfo] = useState<FileHandleInfo | null>(null);
+  const [recentFiles, setRecentFiles] = useState<FileHandleInfo[]>([]);
   const [hasPermission, setHasPermission] = useState<boolean>(false);
   const [loading, setLoading] = useState(true);
 
-  const checkPermission = async (handle: FileSystemFileHandle) => {
+  const checkPermission = useCallback(async (handle: FileSystemFileHandle) => {
     const options: FileSystemHandlePermissionDescriptor = { mode: 'readwrite' };
     if ((await handle.queryPermission(options)) === 'granted') {
       return true;
     }
     return false;
-  };
+  }, []);
 
   useEffect(() => {
     async function loadHandle() {
       try {
-        const stored = await idb.get<{
-          handle: FileSystemFileHandle;
-          source: FileSource;
-        }>(IDB_KEY);
-        if (stored) {
-          const { handle, source } = stored;
-          setFileInfo({ handle, source });
+        // Migration from old key
+        const oldStored = await idb.get<FileHandleInfo>('v2_file_handle');
+        if (oldStored) {
+          await idb.set(IDB_ACTIVE_FILE_KEY, oldStored);
+          await idb.set(IDB_RECENT_FILES_KEY, [oldStored]);
+          await idb.del('v2_file_handle');
+        }
 
-          if (source === 'opfs') {
+        const recent =
+          (await idb.get<FileHandleInfo[]>(IDB_RECENT_FILES_KEY)) || [];
+        setRecentFiles(recent);
+
+        const active = await idb.get<FileHandleInfo>(IDB_ACTIVE_FILE_KEY);
+        if (active) {
+          setFileInfo(active);
+
+          if (active.source === 'opfs') {
             setHasPermission(true);
           } else {
-            const granted = await checkPermission(handle);
+            const granted = await checkPermission(active.handle);
             setHasPermission(granted);
           }
         }
@@ -48,7 +58,7 @@ export function useFileSystem() {
       }
     }
     loadHandle();
-  }, []);
+  }, [checkPermission]);
 
   const requestPermission = useCallback(async () => {
     if (!fileInfo) return;
@@ -59,14 +69,51 @@ export function useFileSystem() {
     }
   }, [fileInfo]);
 
-  const setHandle = useCallback(
+  const addRecentFile = useCallback(
     async (handle: FileSystemFileHandle, source: FileSource) => {
-      await idb.set(IDB_KEY, { handle, source });
-      setFileInfo({ handle, source });
-      setHasPermission(true);
+      const newInfo: FileHandleInfo = { handle, source };
+      const current =
+        (await idb.get<FileHandleInfo[]>(IDB_RECENT_FILES_KEY)) || [];
+      const filtered = current.filter((f) => f.handle.name !== handle.name);
+      const next = [newInfo, ...filtered];
+      await idb.set(IDB_RECENT_FILES_KEY, next);
+      setRecentFiles(next);
+      return newInfo;
     },
     [],
   );
+
+  const setHandle = useCallback(
+    async (handle: FileSystemFileHandle, source: FileSource) => {
+      const info = await addRecentFile(handle, source);
+      await idb.set(IDB_ACTIVE_FILE_KEY, info);
+      setFileInfo(info);
+      setHasPermission(true);
+    },
+    [addRecentFile],
+  );
+
+  const importFile = useCallback(async () => {
+    return new Promise<void>((resolve) => {
+      const input = document.createElement('input');
+      input.type = 'file';
+      input.accept = '.md,text/markdown';
+      input.onchange = async (e) => {
+        const file = (e.target as HTMLInputElement).files?.[0];
+        if (file) {
+          const content = await file.text();
+          const root = await navigator.storage.getDirectory();
+          const handle = await root.getFileHandle(file.name, { create: true });
+          const writable = await handle.createWritable();
+          await writable.write(content);
+          await writable.close();
+          await setHandle(handle, 'opfs');
+        }
+        resolve();
+      };
+      input.click();
+    });
+  }, [setHandle]);
 
   const createOpfsFile = useCallback(async () => {
     const root = await navigator.storage.getDirectory();
@@ -96,11 +143,31 @@ export function useFileSystem() {
     }
   }, [setHandle]);
 
-  const disconnect = useCallback(async () => {
-    await idb.del(IDB_KEY);
+  const closeFile = useCallback(async () => {
+    await idb.del(IDB_ACTIVE_FILE_KEY);
     setFileInfo(null);
     setHasPermission(false);
   }, []);
+
+  const openFile = useCallback(
+    async (info: FileHandleInfo) => {
+      if (info.source === 'webfs') {
+        const granted = await checkPermission(info.handle);
+        if (!granted) {
+          // If not granted, we'll let the UI call requestPermission later
+          // but we still set it as active
+          setHasPermission(false);
+        } else {
+          setHasPermission(true);
+        }
+      } else {
+        setHasPermission(true);
+      }
+      await idb.set(IDB_ACTIVE_FILE_KEY, info);
+      setFileInfo(info);
+    },
+    [checkPermission],
+  );
 
   const saveOpfsToWebFs = useCallback(async () => {
     if (!fileInfo || fileInfo.source !== 'opfs') return;
@@ -137,12 +204,15 @@ export function useFileSystem() {
 
   return {
     fileInfo,
+    recentFiles,
     hasPermission,
     loading,
     requestPermission,
     createOpfsFile,
     chooseWebFsFile,
+    importFile,
     saveOpfsToWebFs,
-    disconnect,
+    closeFile,
+    openFile,
   };
 }

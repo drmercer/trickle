@@ -72,12 +72,11 @@ export function useFileSystem() {
   const addRecentFile = useCallback(
     async (handle: FileSystemFileHandle, source: FileSource) => {
       const newInfo: FileHandleInfo = { handle, source };
-      setRecentFiles((prev) => {
-        const filtered = prev.filter((f) => f.handle.name !== handle.name);
-        const next = [newInfo, ...filtered];
-        idb.set(IDB_RECENT_FILES_KEY, next);
-        return next;
-      });
+      const current = (await idb.get<FileHandleInfo[]>(IDB_RECENT_FILES_KEY)) || [];
+      const filtered = current.filter((f) => f.handle.name !== handle.name);
+      const next = [newInfo, ...filtered];
+      await idb.set(IDB_RECENT_FILES_KEY, next);
+      setRecentFiles(next);
       return newInfo;
     },
     [],
@@ -114,53 +113,6 @@ export function useFileSystem() {
       input.click();
     });
   }, [setHandle]);
-
-  const exportFile = useCallback(async () => {
-    if (!fileInfo) return;
-    const file = await fileInfo.handle.getFile();
-
-    // Try Web Share API first
-    if (navigator.share && navigator.canShare) {
-      const shareData = {
-        files: [file],
-        title: file.name,
-      };
-      if (navigator.canShare(shareData)) {
-        try {
-          await navigator.share(shareData);
-          return;
-        } catch (err) {
-          // If the user canceled or it failed, fall back to download
-          if ((err as Error).name !== 'AbortError') {
-            console.error('Web Share failed', err);
-          } else {
-            // User aborted share, don't trigger download
-            return;
-          }
-        }
-      }
-    }
-
-    // Fallback to download
-    const content = await file.text();
-    const blob = new Blob([content], { type: 'text/markdown' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = fileInfo.handle.name;
-    a.click();
-    URL.revokeObjectURL(url);
-  }, [fileInfo]);
-
-  const writeFile = useCallback(
-    async (content: string) => {
-      if (!fileInfo) return;
-      const writable = await fileInfo.handle.createWritable();
-      await writable.write(content);
-      await writable.close();
-    },
-    [fileInfo],
-  );
 
   const createOpfsFile = useCallback(async () => {
     const root = await navigator.storage.getDirectory();
@@ -258,8 +210,6 @@ export function useFileSystem() {
     createOpfsFile,
     chooseWebFsFile,
     importFile,
-    exportFile,
-    writeFile,
     saveOpfsToWebFs,
     closeFile,
     openFile,

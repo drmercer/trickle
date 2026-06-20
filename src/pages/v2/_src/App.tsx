@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useFileSystem } from './useFileSystem';
+import { useFileIO } from './useFileIO';
 import { parseMarkdownTasks } from './parser';
 import type { V2Task } from './types';
 
@@ -12,13 +13,13 @@ export default function App() {
     createOpfsFile,
     chooseWebFsFile,
     importFile,
-    exportFile,
-    writeFile,
     saveOpfsToWebFs,
     closeFile,
     openFile,
     recentFiles,
   } = useFileSystem();
+
+  const { readText, writeText, exportFile } = useFileIO(fileInfo?.handle);
 
   const [tasks, setTasks] = useState<V2Task[]>([]);
   const [error, setError] = useState<string | null>(null);
@@ -28,8 +29,7 @@ export default function App() {
   const readFile = useCallback(async () => {
     if (!fileInfo || !hasPermission) return;
     try {
-      const file = await fileInfo.handle.getFile();
-      const content = await file.text();
+      const content = await readText();
       const parsedTasks = parseMarkdownTasks(content);
       setTasks(parsedTasks);
       setError(null);
@@ -37,7 +37,7 @@ export default function App() {
       console.error('Failed to read file', err);
       setError('Failed to read file. Please check permissions.');
     }
-  }, [fileInfo, hasPermission]);
+  }, [fileInfo, hasPermission, readText]);
 
   useEffect(() => {
     if (fileInfo && hasPermission) {
@@ -156,8 +156,7 @@ export default function App() {
               <button
                 onClick={async () => {
                   document.getElementById('main-menu')?.hidePopover();
-                  const file = await fileInfo.handle.getFile();
-                  const content = await file.text();
+                  const content = await readText();
                   setEditContent(content);
                   setIsEditing(true);
                 }}
@@ -216,7 +215,7 @@ export default function App() {
               <li>
                 <button
                   onClick={async () => {
-                    await writeFile(editContent);
+                    await writeText(editContent);
                     setIsEditing(false);
                     readFile();
                   }}

@@ -118,6 +118,30 @@ export function useFileSystem() {
   const exportFile = useCallback(async () => {
     if (!fileInfo) return;
     const file = await fileInfo.handle.getFile();
+
+    // Try Web Share API first
+    if (navigator.share && navigator.canShare) {
+      const shareData = {
+        files: [file],
+        title: file.name,
+      };
+      if (navigator.canShare(shareData)) {
+        try {
+          await navigator.share(shareData);
+          return;
+        } catch (err) {
+          // If the user canceled or it failed, fall back to download
+          if ((err as Error).name !== 'AbortError') {
+            console.error('Web Share failed', err);
+          } else {
+            // User aborted share, don't trigger download
+            return;
+          }
+        }
+      }
+    }
+
+    // Fallback to download
     const content = await file.text();
     const blob = new Blob([content], { type: 'text/markdown' });
     const url = URL.createObjectURL(blob);

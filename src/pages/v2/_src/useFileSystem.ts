@@ -72,7 +72,8 @@ export function useFileSystem() {
   const addRecentFile = useCallback(
     async (handle: FileSystemFileHandle, source: FileSource) => {
       const newInfo: FileHandleInfo = { handle, source };
-      const current = (await idb.get<FileHandleInfo[]>(IDB_RECENT_FILES_KEY)) || [];
+      const current =
+        (await idb.get<FileHandleInfo[]>(IDB_RECENT_FILES_KEY)) || [];
       const filtered = current.filter((f) => f.handle.name !== handle.name);
       const next = [newInfo, ...filtered];
       await idb.set(IDB_RECENT_FILES_KEY, next);

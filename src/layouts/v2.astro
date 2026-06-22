@@ -23,6 +23,11 @@ if (hue === undefined) {
 <html lang="en" data-devmode={devMode}>
   <head>
     <SiteHead hue={hue} />
+    <style define:vars={{ hue }}>
+      :root {
+        --t-hue: var(--hue);
+      }
+    </style>
   </head>
   <body>
     <slot />

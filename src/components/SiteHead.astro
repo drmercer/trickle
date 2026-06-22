@@ -5,8 +5,6 @@ const color = '0091a0';
 const svg = `/favicon.svg`;
 const image = '';
 const webUrl = 'https://trickle.danmercer.net/';
-
-const { hue } = Astro.props;
 ---
 
 <meta charset="utf-8" />
@@ -47,9 +45,3 @@ const { hue } = Astro.props;
   rel="stylesheet"
   href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0"
 />
-{/* Techstyle */}
-<style define:vars={{ hue }}>
-  :root {
-    --t-hue: var(--hue);
-  }
-</style>

@@ -5,7 +5,7 @@ import { parseMarkdownTasks } from './parser';
 import type { V2Task } from './types';
 
 const LAYOUT_CSS = `
-  .t-fullheight {
+  .t-v2-container {
     min-height: 100svh;
     display: flex;
     flex-direction: column;
@@ -17,23 +17,23 @@ const LAYOUT_CSS = `
     margin-inline: auto;
   }
 
-  .t-fullheight:not(:has(header))::before {
+  .t-v2-container:not(:has(header))::before {
     content: "\\200b";
   }
 
-  .t-fullheight:not(:has(footer))::after {
+  .t-v2-container:not(:has(footer))::after {
     content: "\\200b";
   }
 
-  .t-fullheight p,
-  .t-fullheight pre,
-  .t-fullheight ul,
-  .t-fullheight ol {
+  .t-v2-container p,
+  .t-v2-container pre,
+  .t-v2-container ul,
+  .t-v2-container ol {
     text-align: initial;
   }
 
-  header,
-  footer {
+  .t-v2-container header,
+  .t-v2-container footer {
     display: flex;
     justify-content: space-between;
     align-items: center;
@@ -43,12 +43,12 @@ const LAYOUT_CSS = `
     width: 100%;
   }
 
-  header:has(> :only-child),
-  footer:has(> :only-child) {
+  .t-v2-container header:has(> :only-child),
+  .t-v2-container footer:has(> :only-child) {
     justify-content: center;
   }
 
-  main {
+  .t-v2-container main {
     margin-block: var(--t-spacing-around);
   }
 `;
@@ -65,7 +65,7 @@ function Layout({
   return (
     <>
       <style>{LAYOUT_CSS}</style>
-      <div className="t-fullheight">
+      <div className="t-v2-container">
         {header && <header>{header}</header>}
         <main>{children}</main>
         {footer !== undefined ? <footer>{footer}</footer> : <footer />}

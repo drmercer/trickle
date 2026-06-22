@@ -1,5 +1,5 @@
 ---
-import BaseV2 from '../../layouts/base-v2.astro';
+import V2Layout from '../../layouts/v2.astro';
 import App from './_src/App';
 
 let hue;
@@ -13,6 +13,6 @@ if (env === 'production') {
 }
 ---
 
-<BaseV2 hue={hue}>
+<V2Layout hue={hue}>
   <App client:only="react" />
-</BaseV2>
+</V2Layout>

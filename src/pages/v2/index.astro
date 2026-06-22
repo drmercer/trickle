@@ -1,5 +1,5 @@
 ---
-import Base from '../../layouts/base.astro';
+import BaseV2 from '../../layouts/base-v2.astro';
 import App from './_src/App';
 
 let hue;
@@ -13,11 +13,6 @@ if (env === 'production') {
 }
 ---
 
-<Base>
-  <style define:vars={{ hue }}>
-    :root {
-      --t-hue: var(--hue);
-    }
-  </style>
+<BaseV2 hue={hue}>
   <App client:only="react" />
-</Base>
+</BaseV2>

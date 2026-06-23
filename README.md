@@ -10,12 +10,12 @@ Features:
 * An "activity log" showing your recent task activity (completed tasks, new tasks added, etc.)
 * An extension system, powered by iframes. ✨
 
+> [!IMPORTANT]
+> Trickle v2 is now in development! See the [v2 README](./src/pages/v2/_src/README.md) for more info.
+
 ## Setting up
 
 See [`setup.md`](./docs/setup.md).
-
-> [!IMPORTANT]
-> Trickle v2 is currently in development! See the [v2 README](./src/pages/v2/_src/README.md) for more info.
 
 ## The codebase
 

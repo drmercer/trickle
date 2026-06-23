@@ -3,21 +3,9 @@ import '../css/globals.css';
 import '../deps/techstyle/techstyle-v2.css';
 import SiteHead from '../components/SiteHead.astro';
 
-const { hue: hueOverride } = Astro.props;
+const { hue } = Astro.props;
 
 const devMode = process.env.NODE_ENV === 'development';
-
-let hue = hueOverride;
-if (hue === undefined) {
-  const env = process.env.VERCEL_ENV;
-  if (env === 'production') {
-    hue = 200;
-  } else if (env === 'preview') {
-    hue = 100;
-  } else {
-    hue = 0;
-  }
-}
 ---
 
 <html lang="en" data-devmode={devMode}>

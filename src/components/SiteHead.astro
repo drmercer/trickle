@@ -1,0 +1,47 @@
+---
+const title = 'Trickle';
+const description = 'Trickle: focus management ☔';
+const color = '0091a0';
+const svg = `/favicon.svg`;
+const image = '';
+const webUrl = 'https://trickle.danmercer.net/';
+---
+
+<meta charset="utf-8" />
+<meta name="generator" content={Astro.generator} />
+<title>☔ Trickle</title>
+<meta
+  name="viewport"
+  content="minimum-scale=1, initial-scale=1, width=device-width, shrink-to-fit=no, viewport-fit=cover"
+/>
+<meta name="description" content={description} />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:url" content={webUrl} />
+<meta name="twitter:title" content={title} />
+<meta name="twitter:description" content={description} />
+{image && <meta name="twitter:image" content={image} />}
+<meta property="og:type" content="website" />
+<meta property="og:title" content={title} />
+<meta property="og:description" content={description} />
+<meta property="og:site_name" content={title} />
+<meta property="og:url" content={webUrl} />
+{image && <meta property="og:image" content={image} />}
+{/* PWA tags: */}
+<link rel="manifest" href="/manifest.json" />
+<meta name="application-name" content={title} />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="default" />
+<meta name="apple-mobile-web-app-title" content={title} />
+<meta name="format-detection" content="telephone=no" />
+<meta name="mobile-web-app-capable" content="yes" />
+<meta name="msapplication-TileColor" content={'#' + color} />
+<meta name="msapplication-tap-highlight" content="no" />
+<meta name="theme-color" content={'#' + color} />
+{/* Icons: */}
+<link rel="icon" href={svg} />
+<link rel="shortcut icon" href={svg} />
+{/* Icon font: */}
+<link
+  rel="stylesheet"
+  href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@20,700,0,0"
+/>

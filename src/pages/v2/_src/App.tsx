@@ -66,12 +66,12 @@ export default function App() {
   }, [fileInfo, hasPermission, readFile]);
 
   if (loading) {
-    return <div className="t-fullheight">Loading...</div>;
+    return <div>Loading...</div>;
   }
 
   if (!fileInfo) {
     return (
-      <div className="t-fullheight">
+      <>
         <header>
           <h1>Trickle v2</h1>
         </header>
@@ -112,13 +112,13 @@ export default function App() {
           </section>
         </main>
         <footer />
-      </div>
+      </>
     );
   }
 
   if (!hasPermission) {
     return (
-      <div className="t-fullheight">
+      <>
         <header>
           <h1>Permission Required</h1>
         </header>
@@ -139,14 +139,14 @@ export default function App() {
           </section>
         </main>
         <footer />
-      </div>
+      </>
     );
   }
 
   const firstIncomplete = tasks.find((t) => !t.completed);
 
   return (
-    <div className="t-fullheight">
+    <>
       <header>
         <h1>Trickle v2</h1>
         <button popoverTarget="main-menu">Menu</button>
@@ -248,6 +248,6 @@ export default function App() {
         )}
       </main>
       <footer />
-    </div>
+    </>
   );
 }

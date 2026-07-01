@@ -19,12 +19,9 @@ export function useTaskList(): [Task[], Project[]] | null | undefined {
 
 // TODO(someday) remove all usages of this, it's no longer needed now that there's no difference between temp IDs and real ones
 export function useStableKeyGetter(): (tid: TaskId) => string {
-  return useCallback(
-    (tid) => {
-      return `stablekey_${tid}`;
-    },
-    [],
-  );
+  return useCallback((tid) => {
+    return `stablekey_${tid}`;
+  }, []);
 }
 
 export function useTaskMutation(): (

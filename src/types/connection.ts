@@ -1,4 +1,4 @@
-import type { RecordId } from "./trckl";
+import type { RecordId } from './trckl';
 
 export type ConnectionId = RecordId<'connections'>;
 

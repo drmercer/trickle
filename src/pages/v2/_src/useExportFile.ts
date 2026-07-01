@@ -1,22 +1,6 @@
 import { useCallback } from 'react';
 
-export function useFileIO(handle: FileSystemFileHandle | undefined) {
-  const readText = useCallback(async () => {
-    if (!handle) return '';
-    const file = await handle.getFile();
-    return await file.text();
-  }, [handle]);
-
-  const writeText = useCallback(
-    async (content: string) => {
-      if (!handle) return;
-      const writable = await handle.createWritable();
-      await writable.write(content);
-      await writable.close();
-    },
-    [handle],
-  );
-
+export function useExportFile(handle: FileSystemFileHandle | undefined) {
   const exportFile = useCallback(async () => {
     if (!handle) return;
     const file = await handle.getFile();
@@ -52,5 +36,5 @@ export function useFileIO(handle: FileSystemFileHandle | undefined) {
     URL.revokeObjectURL(url);
   }, [handle]);
 
-  return { readText, writeText, exportFile };
+  return { exportFile };
 }

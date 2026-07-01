@@ -1,8 +1,8 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState } from 'react';
 import { useFileSystem } from './useFileSystem';
-import { useFileIO } from './useFileIO';
 import { parseMarkdownTasks } from './parser';
-import type { V2Task } from './types';
+import { useFileText } from './useFileText';
+import { useExportFile } from './useExportFile';
 
 export default function App() {
   const {
@@ -19,51 +19,18 @@ export default function App() {
     recentFiles,
   } = useFileSystem();
 
-  const { readText, writeText, exportFile } = useFileIO(fileInfo?.handle);
+  const { exportFile } = useExportFile(fileInfo?.handle);
 
-  const [tasks, setTasks] = useState<V2Task[]>([]);
-  const [error, setError] = useState<string | null>(null);
+  const { text, error, writeText } = useFileText({
+    handle: fileInfo?.handle,
+    enable: hasPermission,
+    formatter: (content) => content, // No formatting for now
+  });
+
+  const tasks = parseMarkdownTasks(text || '');
+
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');
-
-  const readFile = useCallback(async () => {
-    if (!fileInfo || !hasPermission) return;
-    try {
-      const content = await readText();
-      const parsedTasks = parseMarkdownTasks(content);
-      setTasks(parsedTasks);
-      setError(null);
-    } catch (err) {
-      console.error('Failed to read file', err);
-      setError('Failed to read file. Please check permissions.');
-    }
-  }, [fileInfo, hasPermission, readText]);
-
-  useEffect(() => {
-    if (fileInfo && hasPermission) {
-      readFile();
-
-      // Setup watching
-      let timer: number | undefined;
-      let observer: any;
-
-      if ('FileSystemObserver' in window) {
-        // @ts-expect-error - Experimental API
-        observer = new FileSystemObserver(() => {
-          readFile();
-        });
-        observer.observe(fileInfo.handle);
-      } else {
-        // Fallback to polling
-        timer = window.setInterval(readFile, 3000);
-      }
-
-      return () => {
-        if (observer) observer.disconnect();
-        if (timer) window.clearInterval(timer);
-      };
-    }
-  }, [fileInfo, hasPermission, readFile]);
 
   if (loading) {
     return <div>Loading...</div>;
@@ -156,8 +123,7 @@ export default function App() {
               <button
                 onClick={async () => {
                   document.getElementById('main-menu')?.hidePopover();
-                  const content = await readText();
-                  setEditContent(content);
+                  setEditContent(text || '');
                   setIsEditing(true);
                 }}
               >
@@ -217,7 +183,6 @@ export default function App() {
                   onClick={async () => {
                     await writeText(editContent);
                     setIsEditing(false);
-                    readFile();
                   }}
                 >
                   Save

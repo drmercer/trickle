@@ -1,4 +1,4 @@
-import { useAuthedUser } from '../../hooks/auth';
+import { useAuthedUser, useAuthState } from '../../hooks/auth';
 import { DebugLinks } from '../DebugLinks';
 import { Button } from '../ui/Button';
 import { Link } from '../ui/Link';
@@ -6,10 +6,15 @@ import { useExportData } from '../../hooks/export';
 
 export function UserPage() {
   const { user, isDeveloper, logOut } = useAuthedUser();
+  const { logIn } = useAuthState();
   const exportData = useExportData();
 
   const onExport = async () => {
     try {
+      if (!user) {
+        logIn({ newTab: true });
+        return;
+      }
       if (!('showSaveFilePicker' in window)) {
         alert('Your browser does not support the File System Access API');
         return;
@@ -49,13 +54,17 @@ export function UserPage() {
 
   return (
     <div>
+      {user ? (
+        <div>
+          You are logged in as <strong>{user.email || 'unknown'}</strong>
+        </div>
+      ) : (
+        <div>You are not logged in</div>
+      )}
       <div>
-        You are logged in as <strong>{user.email || 'unknown'}</strong>
-      </div>
-      <div>
-        <Button onClick={logOut}>Log out</Button>
+        {user && <Button onClick={logOut}>Log out</Button>}
         <Button onClick={() => window.location.reload()}>Reload</Button>
-        <Button onClick={onExport}>Export data</Button>
+        <Button onClick={onExport}>Export Convex data</Button>
       </div>
       {isDeveloper && (
         <div>

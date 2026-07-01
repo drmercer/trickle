@@ -1,14 +1,13 @@
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { LoadingPage } from './LoadingPage';
 import { stringifyUserDateTime } from '../../utils/userdate';
 import { useState } from 'react';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
-import type { Doc } from '../../../convex/_generated/dataModel';
 import type { ActivityEntry } from '../../types/activityentry';
+import { useAddDistraction, useRecentActivities } from '../../db/file/history';
+import type { RecordFromFile } from '../../types/trckl';
 
-type ActivityWithTask = ActivityEntry & { task: Doc<'tasks'> };
+type ActivityWithTask = ActivityEntry & { task: RecordFromFile<'tasks'> };
 
 function DistractionForm({ onClose }: { onClose: () => void }) {
   const [description, setDescription] = useState('');
@@ -16,7 +15,7 @@ function DistractionForm({ onClose }: { onClose: () => void }) {
   const now = new Date();
   now.setMinutes(now.getMinutes() - now.getTimezoneOffset());
   const [endTime, setEndTime] = useState(now.toISOString().slice(0, 16));
-  const addDistraction = useMutation(api.history.add.addDistraction);
+  const addDistraction = useAddDistraction();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -60,7 +59,7 @@ function DistractionForm({ onClose }: { onClose: () => void }) {
 }
 
 export function HistoryPage() {
-  const log = useQuery(api.history.queries.getRecentActivities, {});
+  const log = useRecentActivities();
   const [showDistractionForm, setShowDistractionForm] = useState(false);
 
   if (showDistractionForm) {

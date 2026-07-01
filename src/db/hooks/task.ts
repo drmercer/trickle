@@ -1,97 +1,34 @@
 import {
-  applyUpdates,
-  fillNewTask,
-  isRealTaskId,
   type NewTask,
-  type NewTaskWithTempId,
-  newTempTaskId,
-  type RealTaskId,
-  sortByDisplayOrder,
+  newTaskId,
   type Task,
   type TaskId,
   type TaskUpdate,
-  type TempTaskId,
 } from '../../types/task';
 import { createContext, useCallback, useContext } from 'react';
-import { transformQueryIfLoaded } from './utils';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import type { Project } from '../../types/project';
 import type { TrickleAuthParams } from '../../../convex/util/auth';
-import { useMutation, useQuery } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';
 import { useWithWaitForAuth } from './waitforauth';
-
-// Temporarily maps real task IDs to the temp IDs used when they were being created.
-// This is deliberately mutable, because it's okay. We never need to rerender because of an update to this map.
-const TaskIdMapContext = createContext(new Map<RealTaskId, TempTaskId>());
+import * as fileHooks from '../file/task';
 
 export function useTaskList(): [Task[], Project[]] | null | undefined {
-  return useQuery(api.task.list.default, {});
+  return fileHooks.useTaskList();
 }
 
+// TODO(someday) remove all usages of this, it's no longer needed now that there's no difference between temp IDs and real ones
 export function useStableKeyGetter(): (tid: TaskId) => string {
-  const taskIdMap = useContext(TaskIdMapContext);
-  return useCallback(
-    (tid) => {
-      return `stablekey_${(isRealTaskId(tid) && taskIdMap.get(tid)) || tid}`;
-    },
-    [taskIdMap],
-  );
+  return useCallback((tid) => {
+    return `stablekey_${tid}`;
+  }, []);
 }
 
 export function useTaskMutation(): (
   args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
   authParams?: TrickleAuthParams,
 ) => Promise<unknown> {
-  const taskIdMap = useContext(TaskIdMapContext);
-  const mutation = useMutation(api.task.update.default).withOptimisticUpdate(
-    (
-      localStore,
-      args: { updates?: TaskUpdate[]; newTasks?: NewTaskWithTempId[] },
-    ): void => {
-      const { updates, newTasks } = args;
-      if (newTasks) {
-        for (const t of newTasks) {
-          transformQueryIfLoaded(
-            localStore,
-            api.task.list.default,
-            {},
-            (data): [Task[], Project[]] => {
-              if (!data) {
-                return [[], []];
-              }
-              const [currentList, currentProjects] = data;
-              const { tempId, ...rest } = t;
-              const tasks = [
-                ...currentList,
-                {
-                  _id: tempId,
-                  _creationTime: Date.now(),
-                  ...fillNewTask(rest),
-                },
-              ].sort(sortByDisplayOrder);
-              return [tasks, currentProjects];
-            },
-          );
-        }
-      }
-      if (updates && updates.length) {
-        transformQueryIfLoaded(
-          localStore,
-          api.task.list.default,
-          {},
-          (data): [Task[], Project[]] => {
-            if (!data) {
-              return [[], []];
-            }
-            const [currentList, currentProjects] = data;
-            return [applyUpdates(currentList, updates), currentProjects];
-          },
-        );
-      }
-    },
-  );
+  const mutation = fileHooks.useTaskMutation();
   const open: Task[] | undefined = useTaskList()?.[0];
 
   return useWithWaitForAuth(
@@ -112,25 +49,18 @@ export function useTaskMutation(): (
           const fullAdditions = (
             newTasks?.map((t) => ({
               ...t,
-              tempId: newTempTaskId(),
+              tempId: newTaskId(),
             })) ?? []
           ).concat(dueUpdates.additions);
 
-          const result = await mutation({
+          await mutation({
             updates: fullUpdates,
             newTasks: fullAdditions,
             newHeadTaskId: dueUpdates.newHeadTaskId,
             ...authParams,
           });
-
-          // track the real IDs for the temp IDs that were used
-          if (result) {
-            for (const { newId, tempId } of result) {
-              taskIdMap.set(newId, tempId);
-            }
-          }
         },
-        [mutation, open, taskIdMap],
+        [mutation, open],
       ),
     ),
   );

@@ -1,12 +1,11 @@
 import { useState } from 'react';
-import { useMutation } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useTaskStore } from '../../db/hooks/taskstore';
 import type { ProjectId } from '../../types/project';
 import type { ExtensionWithState } from '../providers/ExtensionsProvider';
 import { DEFAULT_RULES } from '../../fn/task/priority';
+import { useUpdateExtensionRules } from '../../db/file/extension';
 
 interface ConfigureRulesProps {
   extension: ExtensionWithState;
@@ -15,7 +14,7 @@ interface ConfigureRulesProps {
 
 export function ConfigureRules({ extension, onDone }: ConfigureRulesProps) {
   const taskStore = useTaskStore();
-  const updateRules = useMutation(api.extensions.updateRules);
+  const updateRules = useUpdateExtensionRules();
   const [rules, setRules] = useState(
     extension.record.externalEventRules || DEFAULT_RULES,
   );
@@ -25,7 +24,7 @@ export function ConfigureRules({ extension, onDone }: ConfigureRulesProps) {
   const handleSave = async (newRules: typeof rules) => {
     setRules(newRules);
     try {
-      await updateRules({ id: extension.record._id, rules: newRules });
+      await updateRules(extension.record._id, newRules);
     } catch (err) {
       console.error('Failed to update rules:', err);
     }

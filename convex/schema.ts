@@ -1,5 +1,5 @@
 import { defineSchema, defineTable } from 'convex/server';
-import { v, type Validator } from 'convex/values';
+import { v } from 'convex/values';
 import { nullish } from './util/v';
 
 const timing = v.object({

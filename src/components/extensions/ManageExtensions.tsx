@@ -3,14 +3,13 @@ import {
   useRawInvalidExtensions,
   type ValidExtension,
 } from '../../db/hooks/extensions';
-import { useMutation } from 'convex/react';
-import { api } from '../../../convex/_generated/api';
 import { Button } from '../ui/Button';
 import { Input } from '../ui/Input';
 import { useExtensions } from '../providers/ExtensionsProvider';
 import { validateExtensionUrl } from '../../fn/extensionfns';
 import { useDeviceId } from '../../hooks/auth';
 import { ConfigureRules } from './ConfigureRules';
+import { useAddExtension, useRemoveExtension } from '../../db/file/extension';
 
 export function ManageExtensions() {
   const [runningExtensions] = useExtensions();
@@ -24,8 +23,8 @@ export function ManageExtensions() {
     invalidExtensions &&
     (invalidExtensions.length > 0 || runningExtensions.length > 0);
 
-  const addExtension = useMutation(api.extensions.add);
-  const removeExtension = useMutation(api.extensions.remove);
+  const addExtension = useAddExtension();
+  const removeExtension = useRemoveExtension();
 
   const deviceId = useDeviceId();
 
@@ -113,7 +112,7 @@ export function ManageExtensions() {
                 <Button
                   onClick={async () => {
                     try {
-                      await removeExtension({ id: ext.record._id });
+                      await removeExtension(ext.record._id);
                     } catch (error) {
                       console.error('Failed to remove extension:', error);
                       alert(
@@ -137,7 +136,7 @@ export function ManageExtensions() {
                 {invalidExtensions.map((ext) => (
                   <li key={ext._id} className="t-card">
                     <span>{ext.url.unsafeUrl}</span>
-                    <Button onClick={() => removeExtension({ id: ext._id })}>
+                    <Button onClick={() => removeExtension(ext._id)}>
                       Remove
                     </Button>
                     <div>{ext.url.errorMessage}</div>

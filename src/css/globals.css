@@ -2,3 +2,9 @@
   /* TODO clean up our styles and just use techstyle, so we don't need this --color-accent var */
   --color-accent: var(--t-color-fg);
 }
+
+dialog {
+  /* TODO upstream into techstyle */
+  width: min-content;
+  min-width: 50vw;
+}

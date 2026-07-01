@@ -15,8 +15,8 @@ import { Modal } from '../ui/Modal';
 import { AddTaskView } from '../newtask/AddTaskView';
 import { useExtensions } from '../providers/ExtensionsProvider';
 import { ExternalEventProcessor } from '../extensions/ExternalEventProcessor';
-import { isTempTaskId, type TaskId } from '../../types/task';
-import type { Id } from '../../types/convexid';
+import { type TaskId } from '../../types/task';
+import type { RecordId } from '../../types/trckl';
 
 export function FocusPage() {
   useBumpUrgentTasksWithSoundAndNotification();
@@ -44,14 +44,10 @@ export function FocusPage() {
   const [extensions] = useExtensions();
 
   // whenever head task changes, emit a postMessage.
-  const sentMessages = useRef<Record<Id<'extensions'>, TaskId>>({});
+  const sentMessages = useRef<Record<RecordId<'extensions'>, TaskId>>({});
   const sentMessageToWebext = useRef<TaskId | null>(null);
   useEffect(() => {
     if (headTask) {
-      if (isTempTaskId(headTask._id)) {
-        // if the head task is a temp task, we don't want to send it to extensions
-        return;
-      }
       // if the head task is set, we want to send it to all extensions that are
       // listening for headTask events.
       const listeningExtensions = extensions?.filter(
@@ -80,7 +76,8 @@ export function FocusPage() {
       }
     } else {
       // automatically go to "Plan my day" if no head task is set
-      setSelectedProject(null);
+      // disabled because it sometimes fires more than once - need to debounce/throttle it, or just remove it
+      // setSelectedProject(null);
     }
   }, [headTask, extensions, setSelectedProject]);
 

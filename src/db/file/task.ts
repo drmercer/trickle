@@ -1,12 +1,20 @@
 import { useCallback } from 'react';
 import { useFileData } from '../../fs/TrcklProvider';
 import type { Project } from '../../types/project';
-import type { Task, TaskUpdatesAndAdditions } from '../../types/task';
+import {
+  type Task,
+  sortByDisplayOrder,
+  fillNewTask,
+  type TaskUpdate,
+  type NewTaskWithTempId,
+  type TaskId,
+} from '../../types/task';
 import {
   addRecord,
   getRecords,
   patchRecord,
   type RecordPatch,
+  newRecordId,
 } from '../../types/trckl';
 
 /**
@@ -14,9 +22,13 @@ import {
  */
 export function useTaskList(): [Task[], Project[]] | null | undefined {
   const { data } = useFileData();
-  const tasks = getRecords(data, 'tasks');
-  const projects = getRecords(data, 'projects');
-  return [tasks as Task[], projects as unknown as Project[]];
+  const tasks = (getRecords(data, 'tasks') as unknown as Task[])
+    .filter((t) => !t.complete)
+    .sort(sortByDisplayOrder);
+  const projects = (
+    getRecords(data, 'projects') as unknown as Project[]
+  ).filter((p) => !p.archived);
+  return [tasks, projects];
 }
 
 /**
@@ -28,18 +40,66 @@ export function useTaskMutation() {
   const { updateData } = useFileData();
 
   return useCallback(
-    ({ updates, additions }: TaskUpdatesAndAdditions) => {
-      updateData((data) => {
+    async ({
+      updates,
+      newTasks,
+      newHeadTaskId,
+    }: {
+      updates?: TaskUpdate[];
+      newTasks?: NewTaskWithTempId[];
+      newHeadTaskId?: TaskId;
+    }) => {
+      await updateData((data) => {
         let newData = data;
-        for (const update of updates) {
-          newData = patchRecord(
-            newData,
-            'tasks',
-            update as RecordPatch<'tasks'>,
-          );
+        if (newTasks) {
+          for (const newTask of newTasks) {
+            const { tempId, ...rest } = newTask;
+            // TODO rename tempId to _id, since there's no difference between temp IDs and real IDs now
+            const id = tempId || newRecordId<'tasks'>();
+            newData = {
+              ...newData,
+              tasks: {
+                ...newData.tasks,
+                [id]: {
+                  ...fillNewTask(rest),
+                  _creationTime: Date.now(),
+                },
+              },
+            };
+
+            newData = addRecord(newData, 'activities', {
+              type: 'task_added',
+              timestamp: Date.now(),
+              taskId: id,
+            });
+          }
         }
-        for (const addition of additions) {
-          newData = addRecord(newData, 'tasks', addition);
+
+        if (updates) {
+          for (const update of updates) {
+            const orig = newData.tasks[update._id];
+            newData = patchRecord(
+              newData,
+              'tasks',
+              update as RecordPatch<'tasks'>,
+            );
+            const updated = newData.tasks[update._id];
+            if (orig && !orig.complete && updated.complete) {
+              newData = addRecord(newData, 'activities', {
+                type: 'task_completed',
+                timestamp: Date.now(),
+                taskId: update._id,
+              });
+            }
+          }
+        }
+
+        if (newHeadTaskId) {
+          newData = addRecord(newData, 'activities', {
+            type: 'new_head_task',
+            timestamp: Date.now(),
+            taskId: newHeadTaskId,
+          });
         }
         return newData;
       });

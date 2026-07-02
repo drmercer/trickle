@@ -18,8 +18,8 @@ export function useFileSystem() {
   const [loading, setLoading] = useState(true);
 
   const checkPermission = useCallback(async (handle: FileSystemFileHandle) => {
-    const options: FileSystemHandlePermissionDescriptor = { mode: 'readwrite' };
-    if ((await handle.queryPermission(options)) === 'granted') {
+    // @ts-expect-error - requestPermission is not yet in the TypeScript DOM lib
+    if ((await handle.queryPermission({ mode: 'readwrite' })) === 'granted') {
       return true;
     }
     return false;
@@ -62,8 +62,10 @@ export function useFileSystem() {
 
   const requestPermission = useCallback(async () => {
     if (!fileInfo) return;
-    const options: FileSystemHandlePermissionDescriptor = { mode: 'readwrite' };
-    const result = await fileInfo.handle.requestPermission(options);
+    // @ts-expect-error - requestPermission is not yet in the TypeScript DOM lib
+    const result = await fileInfo.handle.requestPermission({
+      mode: 'readwrite',
+    });
     if (result === 'granted') {
       setHasPermission(true);
     }
@@ -127,6 +129,7 @@ export function useFileSystem() {
 
   const chooseWebFsFile = useCallback(async () => {
     try {
+      // @ts-expect-error - showOpenFilePicker is not yet in the TypeScript DOM lib
       const [handle] = await window.showOpenFilePicker({
         types: [
           {
@@ -173,6 +176,7 @@ export function useFileSystem() {
     if (!fileInfo || fileInfo.source !== 'opfs') return;
 
     try {
+      // @ts-expect-error - showSaveFilePicker is not yet in the TypeScript DOM lib
       const newHandle = await window.showSaveFilePicker({
         suggestedName: 'tasks.md',
         types: [

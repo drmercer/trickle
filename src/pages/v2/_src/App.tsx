@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useFileSystem } from './useFileSystem';
-import { parseMarkdownTasks } from './parser';
+import { formatMarkdown, parseMarkdownTasks } from './parser';
 import { useFileText } from './useFileText';
 import { useExportFile } from './useExportFile';
 
@@ -24,10 +24,8 @@ export default function App() {
   const { text, error, writeText } = useFileText({
     handle: fileInfo?.handle,
     enable: hasPermission,
-    formatter: (content) => content, // No formatting for now
+    formatter: formatMarkdown,
   });
-
-  const tasks = parseMarkdownTasks(text || '');
 
   const [isEditing, setIsEditing] = useState(false);
   const [editContent, setEditContent] = useState('');
@@ -56,7 +54,11 @@ export default function App() {
               </menu>
             </section>
           )}
-          <section className="t-card" aria-label="Welcome to Trickle v2">
+          <section
+            className="t-card"
+            aria-label="Welcome to Trickle v2"
+            style={{ maxWidth: '600px', margin: '0 auto' }}
+          >
             <p>Choose how you want to store your tasks.</p>
             <menu>
               <li>
@@ -110,6 +112,7 @@ export default function App() {
     );
   }
 
+  const tasks = parseMarkdownTasks(text || '');
   const firstIncomplete = tasks.find((t) => !t.completed);
 
   return (

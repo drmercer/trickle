@@ -1,5 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 
+const LOCK_NAME = 'file-io';
+
 export interface UseFileTextArgs {
   handle: FileSystemFileHandle | undefined;
   /**
@@ -19,15 +21,13 @@ export function useFileText(args: UseFileTextArgs) {
   const [error, setError] = useState<string | null>(null);
   const formatterState = useRef({});
 
-  /** Writes text that has already been formatted to the file */
-  const writeFormattedText = useCallback(
+  /** Writes text that has already been formatted to the file, WITHOUT locking */
+  const _writeFormattedTextUNSAFE = useCallback(
     async (formatted: string) => {
       if (!handle) return;
-      await navigator.locks.request('writing-to-disk', async () => {
-        const writable = await handle.createWritable();
-        await writable.write(formatted);
-        await writable.close();
-      });
+      const writable = await handle.createWritable();
+      await writable.write(formatted);
+      await writable.close();
     },
     [handle],
   );
@@ -37,9 +37,11 @@ export function useFileText(args: UseFileTextArgs) {
     async (content: string) => {
       if (!handle) return;
       const formatted = formatter(content, formatterState.current);
-      await writeFormattedText(formatted);
+      await navigator.locks.request(LOCK_NAME, async () => {
+        await _writeFormattedTextUNSAFE(formatted);
+      });
     },
-    [handle, formatter, writeFormattedText],
+    [handle, formatter, _writeFormattedTextUNSAFE],
   );
 
   useEffect(() => {
@@ -48,22 +50,25 @@ export function useFileText(args: UseFileTextArgs) {
 
     async function loadText() {
       try {
-        if (!handle) return undefined;
-        if (enable === false) return undefined;
-        console.log('Loading text from file', { handle });
+        await navigator.locks.request(LOCK_NAME, async () => {
+          if (!handle) return undefined;
+          if (enable === false) return undefined;
+          console.log('Loading text from file', { handle });
 
-        const file = await handle.getFile();
-        const text = await file.text();
+          const file = await handle.getFile();
+          const text = await file.text();
 
-        const formatted = formatter(text, formatterState.current);
+          const formatted = formatter(text, formatterState.current);
 
-        console.log('Loaded text from file', { text, formatted });
+          console.log('Loaded text from file', { text, formatted });
 
-        setText(formatted);
-        if (formatted !== text) {
-          // If the formatter changed the content, write it back to the file
-          await writeFormattedText(formatted);
-        }
+          setText(formatted);
+          if (formatted !== text) {
+            // If the formatter changed the content, write it back to the file
+            await _writeFormattedTextUNSAFE(formatted);
+            console.log('Wrote formatted text back to file', { formatted });
+          }
+        });
       } catch (err) {
         console.error('Error reading file:', err);
         setError(
@@ -94,7 +99,7 @@ export function useFileText(args: UseFileTextArgs) {
       if (observer) observer.disconnect();
       if (timer) window.clearInterval(timer);
     };
-  }, [handle, formatter, enable, writeFormattedText]);
+  }, [handle, formatter, enable, _writeFormattedTextUNSAFE]);
 
   return { text, error, writeText };
 }

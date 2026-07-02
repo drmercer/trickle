@@ -1,4 +1,4 @@
-/* Source: https://github.com/drmercer/techstyle/blob/1338f3112caa3dc671ea9a6e9510ab1e3fbf96db/src/techstyle.css */
+/* Source: https://github.com/drmercer/techstyle/blob/1ff2411bc295d868f33b0d062d2ff9a78d725248/src/techstyle.css */
 /*!
 @see https://techstyle.danmercer.net/
 
@@ -145,6 +145,7 @@ SOFTWARE.
   body {
     margin: 0;
     line-height: 1.4;
+    padding: var(--t-spacing-around);
 
     /* when it's supported, add margin-trim: block */
     > :first-child {
@@ -404,13 +405,8 @@ SOFTWARE.
     border: 2px solid currentColor;
     border-radius: var(--t-spacing-within);
     padding: var(--t-spacing-within);
-
-    /* when it's supported, add margin-trim: block */
-    > :first-child {
-      margin-top: 0;
-    }
-    > :last-child {
-      margin-bottom: 0;
+    &:is(dialog) {
+      padding: var(--t-spacing-around);
     }
 
     &[aria-label] {

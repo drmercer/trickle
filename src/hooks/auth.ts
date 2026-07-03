@@ -26,7 +26,7 @@ export function useAuthState() {
   const logIn = useCallback(
     (args?: { newTab?: boolean }) => {
       if (args?.newTab) {
-        window.open(window.location.href, '_blank');
+        loginWithPopup();
         return;
       }
       if (window.top === window) {

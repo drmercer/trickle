@@ -23,20 +23,9 @@ export function useAuthState() {
   const cache = useContext(LocalCacheContext);
 
   const tokenIsSet = !!convexUser;
-  const logIn = useCallback(
-    (args?: { newTab?: boolean }) => {
-      if (args?.newTab) {
-        loginWithPopup();
-        return;
-      }
-      if (window.top === window) {
-        loginWithRedirect();
-      } else {
-        loginWithPopup();
-      }
-    },
-    [loginWithRedirect, loginWithPopup],
-  );
+  const logIn = useCallback(() => {
+    loginWithRedirect();
+  }, [loginWithRedirect]);
   const logOut = useCallback(() => {
     cache.clear();
     return logout({

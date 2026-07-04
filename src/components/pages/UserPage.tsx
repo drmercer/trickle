@@ -12,7 +12,7 @@ export function UserPage() {
   const onExport = async () => {
     try {
       if (!user) {
-        logIn({ newTab: true });
+        logIn();
         return;
       }
       if (!('showSaveFilePicker' in window)) {

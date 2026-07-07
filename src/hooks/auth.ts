@@ -24,12 +24,8 @@ export function useAuthState() {
 
   const tokenIsSet = !!convexUser;
   const logIn = useCallback(() => {
-    if (window.top === window) {
-      loginWithRedirect();
-    } else {
-      loginWithPopup();
-    }
-  }, [loginWithRedirect, loginWithPopup]);
+    loginWithRedirect();
+  }, [loginWithRedirect]);
   const logOut = useCallback(() => {
     cache.clear();
     return logout({
@@ -67,10 +63,10 @@ export function useAuthState() {
     };
   }, []);
   useEffect(() => {
-    if (isAuthed) {
+    if (isAuthed || isLoading === false) {
       resolveAuth();
     }
-  }, [isAuthed, resolveAuth]);
+  }, [isAuthed, isLoading, resolveAuth]);
 
   return {
     isAuthedOrCached,
@@ -87,13 +83,16 @@ export function useAuthState() {
 }
 
 export function useAuthedUser() {
-  const { auth0User, convexUser, logOut } = useAuthState();
-  if (!convexUser || !auth0User) {
-    debugger;
-    throw new Error(
-      'Cannot use useAuthedUser here! Need to ensure the user is logged in before rendering this component. Try wrapping this page in LoggedInPage',
-    );
+  const { auth0User, convexUser, logOut, isAuthedOrCached } = useAuthState();
+
+  if (!isAuthedOrCached || !convexUser || !auth0User) {
+    return {
+      user: null,
+      logOut,
+      isDeveloper: false,
+    };
   }
+
   return {
     user: {
       ...auth0User,

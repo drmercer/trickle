@@ -17,10 +17,8 @@ export function LoggedInPage({ children }: LoggedInPageProps) {
     <AuthPromiseContext.Provider value={authPromise}>
       {isLoadingAndNotCached ? (
         <LoadingPage why={`Waiting for auth: ${isLoadingAndNotCached}`} />
-      ) : isAuthedOrCached ? (
-        <>{children}</>
       ) : (
-        <LoginPage />
+        <>{children}</>
       )}
     </AuthPromiseContext.Provider>
   );

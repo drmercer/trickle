@@ -1,6 +1,4 @@
-import type { GenericId } from 'convex/values';
-
-export type UserId = GenericId<'users'>;
+export type UserId = string;
 
 export interface User {
   _id: UserId;

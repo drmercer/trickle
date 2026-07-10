@@ -15,7 +15,10 @@ Features:
 
 ## Setting up
 
-See [`setup.md`](./docs/setup.md).
+Trickle is a local-first application that stores your data in your browser's Origin Private File System (OPFS).
+
+1. Install dependencies: `pnpm install`
+2. Run the development server: `pnpm run dev`
 
 ## The codebase
 
@@ -23,7 +26,6 @@ This is an Astro app with Preact islands for the app pages. The main app's route
 
 Styles are provided by [`techstyle.css`](https://techstyle.danmercer.net). See [its readme](https://github.com/drmercer/techstyle?tab=readme-ov-file#readme) for more info on how to use it.
 
-* `convex/` is where all the database logic lives. For docs on Convex see [here](`docs/for_copilot/convex.md`).
 * `src/components/` is where Preact components currently live
 * `src/db/hooks/` contains the Preact hooks for accessing the database from the frontend
 * `src/pages/` is the Astro routes.

@@ -8,7 +8,6 @@ import {
 import * as idb from 'idb-keyval';
 import { DefaultTrickleJsonFile } from '../types/trckl';
 import { LoadingPage } from '../components/pages/LoadingPage';
-import { useExportData } from '../hooks/export';
 
 export interface FileHandle {
   name: string;
@@ -34,7 +33,6 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
   const [currentOpenFile, setCurrentOpenFile] = useState<FileHandle | null>(
     null,
   );
-  const exportData = useExportData();
 
   const loadFiles = useCallback(async () => {
     try {
@@ -46,14 +44,15 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
       let fs: FileHandle[] = stored || [];
 
       if (fs.length === 0) {
-        // Automatically create a new file with exported data
+        // Automatically create a new empty file
         try {
-          const data = await exportData();
           const root = await navigator.storage.getDirectory();
           const handle = await root.getFileHandle('My data', { create: true });
           const writable = await handle.createWritable();
           try {
-            await writable.write(JSON.stringify(data, null, 2));
+            await writable.write(
+              JSON.stringify(DefaultTrickleJsonFile, null, 2),
+            );
           } finally {
             await writable.close();
           }
@@ -65,12 +64,7 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
           await idb.set('files', fs);
           await idb.set('lastOpenedFile', newFile.name);
         } catch (err) {
-          // If the user is not authenticated or the network is down, we might not be able to export data yet.
-          // That's fine, we'll try again later or the user can manually add a file.
-          console.warn(
-            'Failed to automatically export data on first load',
-            err,
-          );
+          console.warn('Failed to automatically create default file', err);
         }
       }
 
@@ -90,7 +84,7 @@ export function FileProvider({ children }: { children: React.ReactNode }) {
     } finally {
       setLoading(false);
     }
-  }, [files.length, exportData]);
+  }, [files.length]);
 
   useEffect(() => {
     loadFiles();

@@ -1,19 +1,9 @@
-import { useAuth0 } from '@auth0/auth0-react';
-import { ConvexReactClient, useConvex, useConvexAuth } from 'convex/react';
 import { useEffect, useState } from 'react';
 import { useSavingState } from '../components/providers/SavingStateProvider';
 
 export interface NetworkState {
   failed: boolean;
   stuckSaves: boolean;
-  auth0: {
-    isLoading: boolean;
-    isAuthenticated: boolean;
-  };
-  convex: {
-    isLoading: boolean;
-    isAuthenticated: boolean;
-  };
   polled: null | {
     onLine: boolean;
     connectionState: {
@@ -23,9 +13,12 @@ export interface NetworkState {
   };
 }
 
-function pollNetworkState(convex: ConvexReactClient) {
+function pollNetworkState() {
   const polled: NetworkState['polled'] = {
-    connectionState: convex.connectionState(),
+    connectionState: {
+      hasInflightRequests: false,
+      isWebSocketConnected: true,
+    },
     onLine: navigator.onLine,
   };
   return JSON.stringify(polled);
@@ -33,15 +26,11 @@ function pollNetworkState(convex: ConvexReactClient) {
 
 export function useNetworkState(): NetworkState {
   const [stuckSaves, setStuckSaves] = useState(false);
-  const { user, ...auth0 } = useAuth0(); // drop user for privacy
-  const convexAuth = useConvexAuth();
-
-  const convex = useConvex();
   const [networkState, setNetworkState] = useState('null');
 
   useEffect(() => {
     function poll() {
-      setNetworkState(pollNetworkState(convex));
+      setNetworkState(pollNetworkState());
     }
     const interval = setInterval(poll, 1000);
     return () => clearInterval(interval);
@@ -52,22 +41,20 @@ export function useNetworkState(): NetworkState {
   useEffect(() => {
     if (pendingSaves) {
       const timeout = setTimeout(() => {
-        setNetworkState(pollNetworkState(convex));
+        setNetworkState(pollNetworkState());
         setStuckSaves(true);
       }, 1_500);
       return () => clearTimeout(timeout);
     } else {
       setStuckSaves(false);
     }
-  }, [pendingSaves, convex]);
+  }, [pendingSaves]);
 
   const polled = JSON.parse(networkState);
 
   return {
     failed: stuckSaves || (polled && !polled.onLine) || false,
     stuckSaves,
-    auth0,
-    convex: convexAuth,
     polled,
   };
 }

@@ -5,12 +5,10 @@ import {
   type TaskId,
   type TaskUpdate,
 } from '../../types/task';
-import { createContext, useCallback, useContext } from 'react';
+import { useCallback } from 'react';
 import { useWithSavingState } from '../../components/providers/SavingStateProvider';
 import type { Project } from '../../types/project';
-import type { TrickleAuthParams } from '../../../convex/util/auth';
 import { getMutationTriggeredUpdates } from '../../fn/task/doable';
-import { useWithWaitForAuth } from './waitforauth';
 import * as fileHooks from '../file/task';
 
 export function useTaskList(): [Task[], Project[]] | null | undefined {
@@ -24,58 +22,45 @@ export function useStableKeyGetter(): (tid: TaskId) => string {
   }, []);
 }
 
-export function useTaskMutation(): (
-  args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
-  authParams?: TrickleAuthParams,
-) => Promise<unknown> {
+export function useTaskMutation(): (args: {
+  updates?: TaskUpdate[];
+  newTasks?: NewTask[];
+}) => Promise<unknown> {
   const mutation = fileHooks.useTaskMutation();
   const open: Task[] | undefined = useTaskList()?.[0];
 
-  return useWithWaitForAuth(
-    useWithSavingState(
-      useCallback(
-        async (
-          args: { updates?: TaskUpdate[]; newTasks?: NewTask[] },
-          authParams?: TrickleAuthParams,
-        ) => {
-          const { updates, newTasks } = args;
-          const dueUpdates = getMutationTriggeredUpdates(
-            open ?? [],
-            updates ?? [],
-            Date.now(),
-          );
-          const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
+  return useWithSavingState(
+    useCallback(
+      async (args: { updates?: TaskUpdate[]; newTasks?: NewTask[] }) => {
+        const { updates, newTasks } = args;
+        const dueUpdates = getMutationTriggeredUpdates(
+          open ?? [],
+          updates ?? [],
+          Date.now(),
+        );
+        const fullUpdates = (updates ?? []).concat(dueUpdates.updates);
 
-          const fullAdditions = (
-            newTasks?.map((t) => ({
-              ...t,
-              tempId: newTaskId(),
-            })) ?? []
-          ).concat(dueUpdates.additions);
+        const fullAdditions = (
+          newTasks?.map((t) => ({
+            ...t,
+            tempId: newTaskId(),
+          })) ?? []
+        ).concat(dueUpdates.additions);
 
-          await mutation({
-            updates: fullUpdates,
-            newTasks: fullAdditions,
-            newHeadTaskId: dueUpdates.newHeadTaskId,
-            ...authParams,
-          });
-        },
-        [mutation, open],
-      ),
+        await mutation({
+          updates: fullUpdates,
+          newTasks: fullAdditions,
+          newHeadTaskId: dueUpdates.newHeadTaskId,
+        });
+      },
+      [mutation, open],
     ),
   );
 }
 
-export function useTaskAdd(): (
-  params: NewTask,
-  authParams?: TrickleAuthParams,
-) => Promise<unknown> {
+export function useTaskAdd(): (params: NewTask) => Promise<unknown> {
   const mutate = useTaskMutation();
-  return useCallback(
-    (t: NewTask, authParams?: TrickleAuthParams) =>
-      mutate({ newTasks: [t] }, authParams),
-    [mutate],
-  );
+  return useCallback((t: NewTask) => mutate({ newTasks: [t] }), [mutate]);
 }
 
 export function useTaskUpdates(): (updates: TaskUpdate[]) => Promise<unknown> {

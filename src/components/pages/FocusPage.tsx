@@ -43,6 +43,14 @@ export function FocusPage() {
 
   const [extensions] = useExtensions();
 
+  useEffect(() => {
+    if (headTask) {
+      document.title = `${stripLink(headTask.text)} - ☔ Trickle`;
+    } else {
+      document.title = '☔ Trickle';
+    }
+  }, [headTask]);
+
   // whenever head task changes, emit a postMessage.
   const sentMessages = useRef<Record<RecordId<'extensions'>, TaskId>>({});
   const sentMessageToWebext = useRef<TaskId | null>(null);

@@ -18,18 +18,15 @@ export function Index() {
       </div>
       <footer>
         <span>
-          Built by <a href="https://danmercer.net">Dan Mercer</a>. Styled with{' '}
-          <a href="https://techstyle.danmercer.net">
-            <code>techstyle.css</code>
-          </a>
-          .
-        </span>
-        <span>
-          {' '}
-          View the source{' '}
+          Built by <a href="https://danmercer.net">Dan Mercer</a>. View the
+          source{' '}
           <Link href="https://github.com/drmercer/trickle" target="_blank">
             on GitHub
           </Link>
+          . Styled with{' '}
+          <a href="https://techstyle.danmercer.net">
+            <code>techstyle.css</code>
+          </a>
           .
         </span>
       </footer>

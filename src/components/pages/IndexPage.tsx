@@ -24,6 +24,14 @@ export function Index() {
           </a>
           .
         </span>
+        <span>
+          {' '}
+          View the source{' '}
+          <Link href="https://github.com/drmercer/trickle" target="_blank">
+            on GitHub
+          </Link>
+          .
+        </span>
       </footer>
     </div>
   );

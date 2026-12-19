@@ -1,21 +1,22 @@
 # Trickle
 
-A web app to help you prioritize your tasks and focus on one thing at a time. You enter a prioritized task list and it displays one task at a time.
+[trickle.danmercer.net](https://trickle.danmercer.net/)
+
+A web app to help you prioritize your tasks and focus on one thing at a time. You enter a prioritized task list and it displays one task at a time as you work through them.
 
 Features:
 * "Urgent tasks" that move to the top of your list at a certain time
 * Tasks can be "doable after" a certain time - if you get to them working through your list, you'll skip them until after they're doable
-* (experimental) Projects (soon to be replaced by a subtasks feature) allows you to group all your work-related tasks under a "Work" project, for example.
 * Everything other than your current "head task" is hidden, unless you are in "planning mode" (which is actually just a special kind of task!)
 * An "activity log" showing your recent task activity (completed tasks, new tasks added, etc.)
-* An extension system, powered by iframes. ✨
+* An [extension system](src/pages/docs/extensions.md), powered by iframes! Extensions can do a few different things:
+  * Read your current active task and react when it changes
+  * Provide a way to import tasks from external sources
+  * Watch external events, which you can then map into tasks in your plan
 
-> [!IMPORTANT]
-> Trickle v2 is now in development! See the [v2 README](./src/pages/v2/_src/README.md) for more info.
+Trickle is a local-first application that stores your data in your browser; you don't need an account.
 
-## Setting up
-
-Trickle is a local-first application that stores your data in your browser's Origin Private File System (OPFS).
+## Local development
 
 1. Install dependencies: `pnpm install`
 2. Run the development server: `pnpm run dev`
